@@ -1,0 +1,12 @@
+  /* Cores da logo: cada uso define --anel, --jota, --nome e --sub */
+  .logo-cor    { --anel:#1E6B38; --jota:#7BB638; --nome:#1E6B38; --sub:#58595B; }
+  .logo-branca { --anel:#fff; --jota:#fff; --nome:#fff; --sub:#fff; }
+
+  /* Degradê radial da pasta institucional */
+  .degrade-hero { background: radial-gradient(circle at 92% 12%, #7BB638 0%, #4C9238 34%, #1E6B38 72%); }
+  @media (max-width: 1023px) { .hero-ficha { background: radial-gradient(circle at 50% 0%, #7BB638 0%, #4C9238 34%, #1E6B38 72%); } }
+  .degrade-rodape { background: radial-gradient(ellipse 70% 120% at 12% 0%, #2F7D3A 0%, #1E6B38 60%); }
+
+  /* Validação dos formulários */
+  .erro { margin-top:.375rem; font-size:.875rem; font-weight:500; line-height:1.4; color:#A32A1E; }
+  .campo[aria-invalid="true"] { border-color:#A32A1E; box-shadow:inset 0 0 0 1px #A32A1E; }

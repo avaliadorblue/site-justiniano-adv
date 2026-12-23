@@ -1,0 +1,32 @@
+  section[id] { scroll-margin-top: 5rem; }
+  :focus-visible { outline: 3px solid #7BB638; outline-offset: 3px; }
+  h1, h2, h3 { text-wrap: balance; }
+  p, dd, li { text-wrap: pretty; }
+  .font-titulo { font-variant-numeric: lining-nums; }
+
+  .nav-link { border-bottom: 2px solid transparent; }
+  .nav-link:hover, .nav-link[aria-current] { color:#1E6B38; border-color:#7BB638; }
+
+  /* FAQ: sem JavaScript, todas as respostas ficam visíveis */
+  .js .faq-resposta { display:grid; grid-template-rows:0fr; visibility:hidden; transition:grid-template-rows .3s ease, visibility .3s; }
+  .js .faq-resposta.aberta { grid-template-rows:1fr; visibility:visible; }
+  .faq-resposta > div { overflow:hidden; }
+  .faq-sinal { transition:transform .3s ease; }
+  [aria-expanded="true"] .faq-sinal { transform:rotate(45deg); }
+
+  /* Triagem */
+  textarea.campo { resize:vertical; }
+  #t-cidade { margin-top:1rem; }
+  .campo { display:block; width:100%; margin-top:.5rem; min-height:3rem; padding:.625rem .875rem; border:1px solid #58595B; border-radius:.25rem; background:#fff; color:#12301D; font-size:1rem; }
+  .campo::placeholder { color:#6B6C6E; opacity:1; }
+  .opcao { display:flex; align-items:center; gap:.75rem; min-height:3.25rem; padding:.625rem .875rem; border:1px solid rgba(88,89,91,.45); border-radius:.25rem; background:#fff; line-height:1.35; cursor:pointer; }
+  .opcao:hover { border-color:#1E6B38; }
+  .opcao:has(:checked) { border-color:#1E6B38; box-shadow:inset 0 0 0 1px #1E6B38; color:#12301D; font-weight:500; }
+
+  /* Espaço para a barra fixa do celular */
+  @media (max-width: 767px) { html { scroll-padding-bottom:5rem; } body { padding-bottom:4.25rem; background:#1E6B38; } }
+
+  @media (prefers-reduced-motion: reduce) {
+    html { scroll-behavior:auto !important; }
+    *, *::before, *::after { transition:none !important; }
+  }

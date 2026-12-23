@@ -1,0 +1,21 @@
+{
+  "name": "justiniano-advocacia-site",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Site estático da Justiniano Advocacia e Consultoria (Cloudflare, sem servidor)",
+  "scripts": {
+    "build": "node scripts/build.mjs && node scripts/verificar.mjs",
+    "preview": "npm run build && wrangler dev",
+    "deploy": "npm run build && wrangler deploy"
+  },
+  "engines": {
+    "node": ">=22"
+  },
+  "devDependencies": {
+    "esbuild": "^0.28.2",
+    "postcss": "^8.5.35",
+    "tailwindcss": "^3.4.19",
+    "wrangler": "^4.177.0"
+  }
+}

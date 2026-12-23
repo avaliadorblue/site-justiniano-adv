@@ -1,0 +1,62 @@
+  section[id] { scroll-margin-top: 7.25rem; }
+  :focus-visible { outline: 3px solid #7BB638; outline-offset: 3px; }
+  h1, h2, h3 { text-wrap: balance; }
+  p, dd, li { text-wrap: pretty; }
+  .font-titulo { font-variant-numeric: lining-nums; }
+
+  .nav-link { border-bottom: 2px solid transparent; }
+  .nav-link:hover, .nav-link[aria-current] { color:#1E6B38; border-color:#7BB638; }
+
+  /* FAQ: sem JavaScript, todas as respostas ficam visíveis */
+  .js .faq-resposta { display:grid; grid-template-rows:0fr; visibility:hidden; transition:grid-template-rows .3s ease, visibility .3s; }
+  .js .faq-resposta.aberta { grid-template-rows:1fr; visibility:visible; }
+  .faq-resposta > div { overflow:hidden; }
+  .faq-sinal { transition:transform .3s ease; }
+  [aria-expanded="true"] .faq-sinal { transform:rotate(45deg); }
+
+  .campo { display:block; width:100%; margin-top:.5rem; min-height:3rem; padding:.625rem .875rem; border:1px solid #58595B; border-radius:.25rem; background:#fff; color:#12301D; font-size:1rem; }
+
+  .campo::placeholder { color:#6B6C6E; opacity:1; }
+  textarea.campo { resize:vertical; }
+  .seta { transition:transform .2s ease; }
+  details[open] .seta { transform:rotate(180deg); }
+
+  /* Barras de prazo: um traço por ano */
+  .anos { display:flex; gap:3px; }
+  .anos i { flex:1; height:1.5rem; background:#E3EAE5; }
+  .anos .fixo { background:#1E6B38; }
+  .anos .redutivel { background:#7BB638; }
+
+  /* Comparativo: no celular, cada critério vira um bloco */
+  .comparativo tbody tr + tr > * { border-top:1px solid rgba(30,107,56,.2); }
+  .comparativo .destaque { background:#EAF3EC; color:#12301D; }
+  @media (min-width: 768px) { .comparativo tbody tr:last-child .destaque { border-bottom:3px solid #1E6B38; } }
+  @media (max-width: 767px) {
+    .comparativo, .comparativo tbody, .comparativo tr, .comparativo th, .comparativo td { display:block; width:auto; }
+    .comparativo thead { position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%); }
+    .comparativo tbody tr { background:#fff; border:1px solid rgba(30,107,56,.25); }
+    .comparativo tbody tr + tr { margin-top:1rem; }
+    .comparativo tbody tr + tr > * { border-top:0; }
+    .comparativo tbody th { padding:1.25rem 1.25rem .875rem; font-size:1.125rem; }
+    .comparativo tbody td { padding:1rem 1.25rem; }
+    .comparativo td::before { content:attr(data-via); display:block; font-weight:600; color:#1E6B38; }
+  }
+
+  /* Indicador de continuidade da posse */
+  .continuidade { padding-right:1rem; }
+  .trilho { position:relative; height:4px; margin:1rem 0 .75rem 6px; background:repeating-linear-gradient(90deg,#58595B 0 4px,transparent 4px 8px); }
+  .trilho b { position:absolute; inset:0 12.5% 0 0; background:#7BB638; transform-origin:left; animation:avancar 1.4s ease-out both; }
+  .trilho i { position:absolute; top:50%; width:12px; height:12px; margin:-6px 0 0 -6px; border-radius:50%; background:#1E6B38; box-shadow:0 0 0 2px #fff; }
+  .trilho .hoje { background:#fff; border:1.5px dashed #58595B; }
+  .marcos { position:relative; height:1.25rem; margin-left:6px; font-size:.8125rem; line-height:1.25rem; font-weight:500; color:#12301D; }
+  .marcos span { position:absolute; transform:translateX(-50%); }
+  @keyframes avancar { from { transform:scaleX(0); } }
+
+  /* Espaço para a barra fixa do celular */
+  @media (max-width: 767px) { html { scroll-padding-bottom:5rem; } body { padding-bottom:4.25rem; background:#1E6B38; } }
+
+  @media (prefers-reduced-motion: reduce) { .trilho b { animation:none; } }
+  @media (prefers-reduced-motion: reduce) {
+    html { scroll-behavior:auto !important; }
+    *, *::before, *::after { transition:none !important; }
+  }

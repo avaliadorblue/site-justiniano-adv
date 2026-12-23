@@ -1,0 +1,13 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "justiniano-advocacia",
+  "compatibility_date": "2026-12-01",
+  // Só arquivos estáticos: não há "main", portanto nenhum código roda no servidor.
+  "assets": {
+    "directory": "./dist",
+    // /inventario abre dist/inventario.html; /inventario/ e /inventario.html redirecionam para ele
+    "html_handling": "auto-trailing-slash",
+    // Endereço inexistente: responde 404 com dist/404.html
+    "not_found_handling": "404-page"
+  }
+}
