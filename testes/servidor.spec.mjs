@@ -90,3 +90,13 @@ test('cabeçalhos e cache', async ({ request, page }) => {
   expect((await request.get(js)).headers()['cache-control']).toContain('immutable');
   expect(r.headers()['cache-control'] ?? '').not.toContain('immutable');
 });
+
+test('API no Worker real: desligada por padrão e fechada a outros sites', async ({ request, baseURL }) => {
+  const post = (rota, data, origin = baseURL) => request.post(rota, { data, headers: { origin } });
+  const lead = { event_name: 'Lead', event_id: '11111111-2222-4333-8444-555555555555', pagina: 'usucapiao', consentimento_marketing: true };
+  expect((await post('/api/tracking/meta-capi', lead)).status()).toBe(204);
+  expect((await post('/api/tracking/meta-capi', lead, 'https://outro.teste')).status()).toBe(403);
+  expect((await post('/api/newsletter/subscribe', { email: 'a@exemplo.com', aceite: true, ms: 5000, pagina: 'index', event_id: lead.event_id })).status()).toBe(503);
+  expect((await request.get('/api/newsletter/subscribe')).status()).toBe(405);
+  expect((await request.get('/api/outra')).status()).toBe(404);
+});

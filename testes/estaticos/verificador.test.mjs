@@ -72,8 +72,19 @@ for (const v of ['ads', 'gtm']) test(`mídia (${v}) com a política em minuta é
   const nome = `estatico-${v}`, { dir: copia, verificacao } = simularMidia(v, nome, { aprovarPolitica: false });
   fs.rmSync(copia, { recursive: true, force: true });
   assert.equal(verificacao.ok, false);
-  assert.match(verificacao.saida, /mídia ativa com o aviso de privacidade em minuta/);
+  assert.match(verificacao.saida, /ligados com o aviso de privacidade em minuta/);
 });
+for (const [nome, env, msg] of [
+  ['sem aprovação registrada', { RASTREAMENTO_APROVACAO: '' }, /RASTREAMENTO_APROVACAO/],
+  ['com ID fora do formato', { PUBLIC_GA4_ID: 'UA-123' }, /PUBLIC_GA4_ID inválido/],
+  ['com Google Ads sem rótulo', { PUBLIC_GOOGLE_ADS_CONVERSION_LABEL: '' }, /juntos/],
+]) test(`build recusa rastreamento ${nome}`, () => {
+  const { dir: copia, build } = simularMidia('ads', 'estatico-recusa', { env });
+  fs.rmSync(copia, { recursive: true, force: true });
+  assert.equal(build.ok, false);
+  assert.match(build.saida, msg);
+});
+reprova('identificador escrito no código', 'src/rastreamento/config.ts', s => s + "\nconst x = 'GTM-ABCDE12';", /identificador ou segredo escrito/);
 // Build: arquivo ausente e marcador esquecido interrompem a geração
 for (const [nome, trecho, msg] of [['recurso ausente', '<img src="/assets/fachada.jpg" alt="">', /falta src\/assets\/fachada\.jpg/], ['marcador desconhecido', '{{NAO_EXISTE}}', /marcador não preenchido/]])
   test(`build recusa ${nome}`, () => {

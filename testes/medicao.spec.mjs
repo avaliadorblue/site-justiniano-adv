@@ -68,6 +68,7 @@ test('toque duplo e botão do meio contam uma tentativa', async ({ page }) => {
 test('a triagem usada, mesmo sem abrir o WhatsApp, não gera tentativa', async ({ page }) => {
   await page.goto('/inventario');
   await abrirTriagem(page);
+  await expect.poll(async () => (await eventos(page)).length, 'o navegador avisa a abertura de forma assíncrona').toBe(1);
   await page.fill('#f-nome', DADOS.nome);
   expect((await eventos(page)).map(e => e.evento)).toEqual(['triagem_aberta', 'formulario_inicio']);
 });

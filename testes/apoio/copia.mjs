@@ -9,7 +9,7 @@ export function copiar(nome) {
   const destino = path.join(RAIZ, '.testes', nome);
   fs.rmSync(destino, { recursive: true, force: true });
   fs.mkdirSync(destino, { recursive: true });
-  for (const item of ['src', 'scripts', 'package.json', 'site.config.json', 'tailwind.config.cjs', 'wrangler.jsonc']) fs.cpSync(path.join(RAIZ, item), path.join(destino, item), { recursive: true });
+  for (const item of ['src', 'servidor', 'scripts', 'package.json', 'site.config.json', 'tailwind.config.cjs', 'wrangler.jsonc']) fs.cpSync(path.join(RAIZ, item), path.join(destino, item), { recursive: true });
   return destino; // as dependências vêm de node_modules da raiz, que o Node encontra subindo as pastas
 }
 
@@ -20,7 +20,9 @@ export function trocar(arquivo, antes, depois) {
   fs.writeFileSync(arquivo, partes.join(depois));
 }
 
-export function rodar(script, cwd) {
-  const r = spawnSync(process.execPath, [path.join('scripts', script)], { cwd, encoding: 'utf8' });
+/** Ambiente sem nenhuma configuração de rastreamento herdada do computador */
+export const LIMPO = Object.fromEntries(Object.entries(process.env).filter(([k]) => !/^(PUBLIC_|META_|EMAIL_MARKETING_|RASTREAMENTO_)/.test(k)));
+export function rodar(script, cwd, env = {}) {
+  const r = spawnSync(process.execPath, [path.join('scripts', script)], { cwd, encoding: 'utf8', env: { ...LIMPO, ...env } });
   return { ok: r.status === 0, saida: r.stdout + r.stderr };
 }
