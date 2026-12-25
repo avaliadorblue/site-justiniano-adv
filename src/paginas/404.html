@@ -1,10 +1,10 @@
-<!--pagina {"saudacao": "Olá, gostaria de conversar com o escritório sobre um atendimento."}-->
+<!--pagina {"saudacao": "Olá, gostaria de conversar com o escritório sobre um atendimento.", "barra": {"rotulo": "Ver Contatos", "destino": "/#contato"}}-->
 <!DOCTYPE html>
 <html lang="pt-BR" class="scroll-smooth">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Página não encontrada | Justiniano Advocacia e Consultoria</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Página não encontrada | Justiniano</title>
 <meta name="description" content="A página procurada não existe ou mudou de endereço.">
 <meta name="robots" content="noindex">
 <meta name="theme-color" content="#1E6B38">
@@ -15,24 +15,19 @@
 <style>{{TAILWIND}}
 {{>estilos-comuns.css}}{{>estilos-principal.css}}</style>
 {{>rastreamento}}
-<script>document.documentElement.classList.add('js')</script>
 </head>
 
-<body data-area="Direito Imobiliário, Notarial e Registral" class="font-texto text-base leading-relaxed text-grafite antialiased">
+<body data-pagina="{{PAGINA}}" data-tipo="{{TIPO_PAGINA}}" data-area="Direito Imobiliário, Notarial e Registral" class="font-texto text-base leading-relaxed text-grafite antialiased">
 <a href="#conteudo" class="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[60] focus:bg-white focus:px-4 focus:py-3 focus:text-verde">Ir para o conteúdo</a>
 
 <!-- ==================== 1. HEADER FIXO ==================== -->
 <header id="topo" class="fixed inset-x-0 top-0 z-50 border-b border-verde/10 bg-white">
   <div class="mx-auto flex h-20 max-w-7xl items-center justify-between gap-4 px-5 lg:px-8">
 
-    <!-- INSERIR LOGO JUSTINIANO AQUI -->
-    <!-- Já preenchido com a logo vetorizada. Para usar o arquivo oficial, troque os dois <svg> por:
-         <img src="/assets/logo-justiniano.svg" alt="Justiniano Advocacia e Consultoria" class="h-14 w-auto"> -->
-    <a href="/" class="logo-cor flex shrink-0 items-center gap-3" aria-label="Justiniano Advocacia e Consultoria, início">
-      <svg class="h-12 w-12 sm:h-14 sm:w-14" viewBox="386 -1 364 364" aria-hidden="true"><use href="/assets/logo.svg#logo-monograma"/></svg>
-      <svg class="h-7 w-auto sm:h-8" viewBox="0 414 1136 216" aria-hidden="true"><use href="/assets/logo.svg#logo-nome"/></svg>
+    <a href="/" class="logo-cor flex min-w-0 items-center gap-3 xl:shrink-0" aria-label="Justiniano Advocacia e Consultoria, início">
+      <svg class="h-12 w-12 shrink-0 sm:h-14 sm:w-14" viewBox="386 -1 364 364" aria-hidden="true"><use href="/assets/logo.svg#logo-monograma"/></svg>
+      <svg class="h-7 w-auto min-w-0 shrink sm:h-8" viewBox="0 414 1136 216" aria-hidden="true"><use href="/assets/logo.svg#logo-nome"/></svg>
     </a>
-    <!-- FIM DA LOGO -->
 
     <nav class="hidden items-center gap-7 text-sm font-medium xl:flex" aria-label="Principal">
       <a class="nav-link py-1" href="/#advogado">O Advogado</a>
@@ -44,7 +39,8 @@
 
     <div class="flex items-center gap-3">
       <a href="{{WA}}" target="_blank" rel="noopener" class="hidden whitespace-nowrap rounded bg-verde px-5 py-3 text-sm font-semibold text-white transition-colors hover:bg-claro hover:text-tinta md:inline-block">Falar com o Escritório</a>
-      <button id="menu-botao" type="button" class="grid h-11 w-11 place-items-center rounded text-verde xl:hidden" aria-expanded="false" aria-controls="menu-movel" aria-label="Abrir menu">
+      <a id="menu-link" href="#navegacao" class="grid min-h-[2.75rem] place-items-center px-1 font-semibold text-verde underline underline-offset-4 xl:hidden">Menu</a>
+      <button id="menu-botao" type="button" hidden class="grid h-11 w-11 place-items-center rounded text-verde xl:hidden" aria-expanded="false" aria-controls="menu-movel" aria-label="Abrir menu">
         <svg class="h-7 w-7" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path id="menu-icone" d="M4 7h16M4 12h16M4 17h16"/></svg>
       </button>
     </div>
@@ -77,16 +73,12 @@
     <div class="grid gap-12 md:grid-cols-2 lg:grid-cols-12">
 
       <div class="lg:col-span-4">
-        <!-- INSERIR LOGO JUSTINIANO AQUI -->
-        <!-- Versão branca. Para usar o arquivo oficial, troque o <svg> por:
-             <img src="/assets/logo-justiniano-branca.svg" alt="Justiniano Advocacia e Consultoria" class="w-60"> -->
-        <svg class="logo-branca w-60" viewBox="0 -1 1136 632" role="img" aria-label="Justiniano Advocacia e Consultoria"><use href="/assets/logo.svg#logo-monograma"/><use href="/assets/logo.svg#logo-nome"/></svg>
-        <!-- FIM DA LOGO -->
+        <svg class="logo-branca w-60 max-w-full" viewBox="0 -1 1136 632" role="img" aria-label="Justiniano Advocacia e Consultoria"><use href="/assets/logo.svg#logo-monograma"/><use href="/assets/logo.svg#logo-nome"/></svg>
       </div>
 
 {{>contato}}
 
-      <nav class="lg:col-span-3" aria-label="Rodapé">
+      <nav id="navegacao" tabindex="-1" class="lg:col-span-3" aria-label="Rodapé">
         <ul>
           <li><a class="inline-block py-1.5 hover:underline" href="/#advogado">O Advogado</a></li>
           <li><a class="inline-block py-1.5 hover:underline" href="/#atuacao">Atuação</a></li>
@@ -103,18 +95,8 @@
   </div>
 </footer>
 
-<!-- ==================== 9. WHATSAPP FLUTUANTE ==================== -->
-<a href="{{WA}}" target="_blank" rel="noopener" aria-label="Conversar pelo WhatsApp" class="fixed bottom-5 right-5 z-40 hidden h-14 w-14 place-items-center rounded-full bg-verde text-white shadow-lg ring-2 ring-white transition-colors hover:bg-claro hover:text-tinta md:grid">
-  <svg class="h-7 w-7" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="{{WAICON}}"/></svg>
-</a>
-
-<!-- Barra fixa, apenas no celular -->
-<div class="fixed inset-x-0 bottom-0 z-40 grid grid-cols-2 gap-3 border-t border-white/25 bg-verde px-4 py-2.5 md:hidden">
-  <a href="/#contato" class="grid min-h-[2.75rem] place-items-center whitespace-nowrap rounded bg-white px-2 text-[15px] font-semibold text-verde">Enviar Mensagem</a>
-  <a href="{{WA}}" target="_blank" rel="noopener" class="flex min-h-[2.75rem] items-center justify-center gap-2 whitespace-nowrap rounded border border-white px-2 text-[15px] font-semibold text-white">
-    <svg class="h-5 w-5" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="{{WAICON}}"/></svg>WhatsApp</a>
-</div>
-
+<!-- ==================== 9. CONTATO RÁPIDO E AVISOS ==================== -->
+{{>contato-rapido}}
 <script src="/assets/site.js" defer></script>
 
 </body>

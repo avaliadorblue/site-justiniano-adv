@@ -6,6 +6,12 @@
   "description": "Site estático da Justiniano Advocacia e Consultoria (Cloudflare, sem servidor)",
   "scripts": {
     "build": "node scripts/build.mjs && node scripts/verificar.mjs",
+    "lint": "eslint .",
+    "test": "npm run lint && npm run build && npm run test:estatico && playwright test",
+    "test:estatico": "node --test \"testes/estaticos/*.test.mjs\"",
+    "test:comportamento": "npm run build && playwright test --project=comportamento --project=midia-ads --project=midia-gtm",
+    "test:acessibilidade": "npm run build && playwright test --project=acessibilidade",
+    "test:provas": "node testes/provas.mjs",
     "preview": "npm run build && wrangler dev",
     "deploy": "npm run build && wrangler deploy"
   },
@@ -13,7 +19,13 @@
     "node": ">=22"
   },
   "devDependencies": {
+    "@axe-core/playwright": "^4.14.1",
+    "@eslint/js": "^10.0.1",
+    "@playwright/test": "1.63.0",
+    "axe-core": "^4.14.1",
     "esbuild": "^0.28.2",
+    "eslint": "^10.17.0",
+    "globals": "^17.15.1",
     "postcss": "^8.5.35",
     "tailwindcss": "^3.4.19",
     "wrangler": "^4.177.0"

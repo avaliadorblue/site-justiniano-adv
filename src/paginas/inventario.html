@@ -1,18 +1,19 @@
-<!--pagina {"saudacao": "Olá, gostaria de orientação sobre inventário de imóvel."}-->
+<!--pagina {"saudacao": "Olá, gostaria de orientação sobre inventário de imóvel.", "barra": {"rotulo": "Ver Contatos", "destino": "#analise"}}-->
 <!DOCTYPE html>
 <html lang="pt-BR" class="scroll-smooth">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Inventário de Imóveis em Itu/SP: Cartório e Justiça | Justiniano Advocacia e Consultoria</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Inventário de imóveis em Itu/SP | Justiniano</title>
 <meta name="description" content="Inventário e partilha de imóveis: quando pode ser feito em cartório, prazos, ITCMD em São Paulo, documentos e etapas. Atuação jurídica em Itu/SP e região.">
-<link rel="canonical" href="{{SITE}}/inventario">
+<link rel="canonical" href="{{URL}}">
 <meta name="theme-color" content="#1E6B38">
 <meta property="og:type" content="website">
 <meta property="og:locale" content="pt_BR">
-<meta property="og:title" content="Inventário de Imóveis em Itu/SP: Cartório e Justiça | Justiniano Advocacia e Consultoria">
-<meta property="og:description" content="Inventário e partilha de imóveis: quando pode ser feito em cartório, prazos, ITCMD em São Paulo, documentos e etapas. Atuação jurídica em Itu/SP e região.">
-<meta property="og:url" content="{{SITE}}/inventario">
+<meta property="og:site_name" content="Justiniano Advocacia e Consultoria">
+<meta property="og:title" content="{{TITULO}}">
+<meta property="og:description" content="{{DESCRICAO}}">
+<meta property="og:url" content="{{URL}}">
 <meta property="og:image" content="{{SITE}}/compartilhamento.jpg">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
@@ -25,10 +26,9 @@
 <style>{{TAILWIND}}
 {{>estilos-comuns.css}}{{>estilos-servicos.css}}</style>
 {{>rastreamento}}
-<script>document.documentElement.classList.add('js')</script>
 </head>
 
-<body data-area="Inventário e Partilha de Imóveis" class="font-texto text-base leading-relaxed text-grafite antialiased">
+<body data-pagina="{{PAGINA}}" data-tipo="{{TIPO_PAGINA}}" data-area="Inventário e Partilha de Imóveis" class="font-texto text-base leading-relaxed text-grafite antialiased">
 <a href="#conteudo" class="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[60] focus:bg-white focus:px-4 focus:py-3 focus:text-verde">Ir para o conteúdo</a>
 
 <!-- ==================== 1. HEADER FIXO ==================== -->
@@ -41,14 +41,10 @@
   </div>
   <div class="mx-auto flex h-20 max-w-7xl items-center justify-between gap-4 px-5 lg:px-8">
 
-    <!-- INSERIR LOGO JUSTINIANO AQUI -->
-    <!-- Já preenchido com a logo vetorizada. Para usar o arquivo oficial, troque os dois <svg> por:
-         <img src="/assets/logo-justiniano.svg" alt="Justiniano Advocacia e Consultoria" class="h-14 w-auto"> -->
-    <a href="/" class="logo-cor flex shrink-0 items-center gap-3" aria-label="Justiniano Advocacia e Consultoria, início">
-      <svg class="h-12 w-12 sm:h-14 sm:w-14" viewBox="386 -1 364 364" aria-hidden="true"><use href="/assets/logo.svg#logo-monograma"/></svg>
-      <svg class="h-7 w-auto sm:h-8" viewBox="0 414 1136 216" aria-hidden="true"><use href="/assets/logo.svg#logo-nome"/></svg>
+    <a href="/" class="logo-cor flex min-w-0 items-center gap-3 xl:shrink-0" aria-label="Justiniano Advocacia e Consultoria, início">
+      <svg class="h-12 w-12 shrink-0 sm:h-14 sm:w-14" viewBox="386 -1 364 364" aria-hidden="true"><use href="/assets/logo.svg#logo-monograma"/></svg>
+      <svg class="h-7 w-auto min-w-0 shrink sm:h-8" viewBox="0 414 1136 216" aria-hidden="true"><use href="/assets/logo.svg#logo-nome"/></svg>
     </a>
-    <!-- FIM DA LOGO -->
 
     <nav class="hidden items-center gap-7 text-sm font-medium xl:flex" aria-label="Principal">
       <a class="nav-link whitespace-nowrap py-1" href="#quando-cabe">Quando Cabe</a>
@@ -59,8 +55,9 @@
     </nav>
 
     <div class="flex items-center gap-3">
-      <a href="#analise" class="hidden whitespace-nowrap rounded bg-verde px-5 py-3 text-sm font-semibold text-white transition-colors hover:bg-claro hover:text-tinta md:inline-block">Avaliar Meu Caso</a>
-      <button id="menu-botao" type="button" class="grid h-11 w-11 place-items-center rounded text-verde xl:hidden" aria-expanded="false" aria-controls="menu-movel" aria-label="Abrir menu">
+      <a href="#analise" class="hidden whitespace-nowrap rounded bg-verde px-5 py-3 text-sm font-semibold text-white transition-colors hover:bg-claro hover:text-tinta md:inline-block">Ver Contatos</a>
+      <a id="menu-link" href="#navegacao" class="grid min-h-[2.75rem] place-items-center px-1 font-semibold text-verde underline underline-offset-4 xl:hidden">Menu</a>
+      <button id="menu-botao" type="button" hidden class="grid h-11 w-11 place-items-center rounded text-verde xl:hidden" aria-expanded="false" aria-controls="menu-movel" aria-label="Abrir menu">
         <svg class="h-7 w-7" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path id="menu-icone" d="M4 7h16M4 12h16M4 17h16"/></svg>
       </button>
     </div>
@@ -72,7 +69,7 @@
     <a class="block border-b border-verde/10 py-4 font-medium" href="#cartorio-ou-justica">Cartório ou Justiça</a>
     <a class="block border-b border-verde/10 py-4 font-medium" href="#passo-a-passo">Passo a Passo</a>
     <a class="block py-4 font-medium" href="#faq">FAQ</a>
-    <a href="#analise" class="mt-3 block rounded bg-verde px-5 py-4 text-center font-semibold text-white md:hidden">Avaliar Meu Caso</a>
+    <a href="#analise" class="mt-3 block rounded bg-verde px-5 py-4 text-center font-semibold text-white md:hidden">Ver Contatos</a>
 {{>menu-identificacao}}
   </nav>
 </header>
@@ -84,11 +81,11 @@
   <div class="degrade-hero absolute bottom-0 right-0 top-[7.25rem] hidden w-[36%] lg:block" aria-hidden="true"></div>
   <div class="relative mx-auto grid max-w-7xl items-center lg:min-h-[min(44rem,calc(100vh-7.25rem))] lg:grid-cols-12 lg:gap-10 lg:px-8">
     <div class="px-5 py-14 sm:py-20 lg:col-span-7 lg:px-0 lg:pr-6">
-      <p class="text-[13px] font-semibold tracking-wide text-grafite">INVENTÁRIO E PARTILHA • ITU/SP E REGIÃO</p>
+      <p class="text-[0.8125rem] font-semibold tracking-wide text-grafite">INVENTÁRIO E PARTILHA • ITU/SP E REGIÃO</p>
       <h1 class="mt-5 font-titulo text-[2.4rem] font-semibold leading-[1.08] text-verde sm:text-5xl xl:text-[3.6rem]">O imóvel da família ainda está no nome de quem faleceu?</h1>
       <p class="mt-6 max-w-xl text-lg">Sem inventário e registro da partilha, os herdeiros têm direito à herança, mas em regra não conseguem vender, financiar ou dividir o imóvel. Entenda os caminhos em cartório e na Justiça.</p>
       <div class="mt-9 flex flex-col gap-5 sm:flex-row sm:items-center sm:gap-7">
-        <a href="#analise" class="rounded bg-verde px-7 py-4 text-center font-semibold text-white transition-colors hover:bg-claro hover:text-tinta">Solicitar Análise do Inventário</a>
+        <a href="{{WA}}" target="_blank" rel="noopener" class="rounded bg-verde px-7 py-4 text-center font-semibold text-white transition-colors hover:bg-claro hover:text-tinta">Conversar pelo WhatsApp</a>
         <a href="#prazos" class="py-2 text-center font-medium text-verde underline decoration-claro decoration-2 underline-offset-8 hover:decoration-verde">Ver prazos e imposto</a>
       </div>
       <p class="mt-9 max-w-xl border-t border-verde/20 pt-5 text-sm leading-relaxed">Advogado responsável: Diego Justiniano da Silva, <span class="whitespace-nowrap font-semibold text-tinta">OAB/SP nº 376.601</span></p>
@@ -173,12 +170,12 @@
       <h2 class="font-titulo text-4xl font-semibold leading-tight text-verde sm:text-5xl">Inventário em cartório ou na Justiça</h2>
       <p class="mt-5 text-lg">Com consenso entre os herdeiros, o inventário pode ser feito por escritura pública. Desde 2024, as normas do CNJ admitem essa via também em alguns casos com menores, incapazes ou testamento.</p>
     </div>
-    <p class="mt-8 inline-block rounded-sm bg-verde px-2.5 py-1 text-[13px] font-semibold text-white md:hidden">Extrajudicial (Cartório): costuma ser mais célere quando há consenso</p>
+    <p class="mt-8 inline-block rounded-sm bg-verde px-2.5 py-1 text-[0.8125rem] font-semibold text-white md:hidden">Extrajudicial (Cartório): costuma ser mais célere quando há consenso</p>
     <table class="comparativo mt-5 w-full border-collapse text-left md:mt-12 md:bg-white">
       <thead>
         <tr class="align-bottom">
           <th scope="col" class="w-1/5 bg-suave p-6"><span class="sr-only">Critério</span></th>
-          <th scope="col" class="w-2/5 bg-verde p-6 text-white"><span class="mb-3 inline-block rounded-sm bg-white px-2.5 py-1 text-[13px] font-semibold leading-snug text-verde">Costuma ser mais célere quando há consenso</span><span class="block font-titulo text-3xl font-semibold leading-tight">Extrajudicial (Cartório)</span></th>
+          <th scope="col" class="w-2/5 bg-verde p-6 text-white"><span class="mb-3 inline-block rounded-sm bg-white px-2.5 py-1 text-[0.8125rem] font-semibold leading-snug text-verde">Costuma ser mais célere quando há consenso</span><span class="block font-titulo text-3xl font-semibold leading-tight">Extrajudicial (Cartório)</span></th>
           <th scope="col" class="w-2/5 border-b-2 border-verde p-6 font-titulo text-3xl font-semibold leading-tight text-verde">Judicial</th>
         </tr>
       </thead>
@@ -215,7 +212,7 @@
         </tr>
       </tbody>
     </table>
-    <p class="mt-8 max-w-3xl">Em qualquer dos caminhos, a transferência só se completa com o registro da partilha na matrícula do imóvel.</p>
+    <p class="mt-8 max-w-3xl">Em qualquer dos caminhos, a partilha precisa ser registrada na matrícula. A herança passa aos herdeiros com o falecimento (Código Civil, art. 1.784), mas é o registro que atualiza a titularidade e permite, em regra, vender ou financiar o imóvel.</p>
   </div>
 </section>
 
@@ -255,25 +252,23 @@
 </section>
 
 <!-- ==================== ANÁLISE DE VIABILIDADE (formulário) ====================
-     Não envia nem armazena dados: as respostas apenas montam o texto da mensagem de WhatsApp. -->
+     Não envia nem armazena dados: as respostas apenas montam o resumo exibido na tela. -->
 <section id="analise" class="bg-suave py-20 lg:py-28">
   <div class="mx-auto grid max-w-7xl gap-12 px-5 lg:grid-cols-12 lg:gap-16 lg:px-8">
     <div class="lg:col-span-5">
-      <h2 class="font-titulo text-4xl font-semibold leading-tight text-verde sm:text-5xl">Solicite a análise do inventário</h2>
-      <p class="mt-5 text-lg">Responda ao que souber. As informações entram na mensagem de WhatsApp, que você pode ler e alterar aqui mesmo, antes de enviar. Os campos com * são obrigatórios.</p>
+      <h2 class="font-titulo text-4xl font-semibold leading-tight text-verde sm:text-5xl">Contato para análise do inventário</h2>
+      <p class="mt-5 text-lg">Fale direto pelo WhatsApp ou por telefone. Se preferir, organize as informações antes de conversar.</p>
+{{>contato-direto}}
     </div>
 
-    <form id="form-analise" data-lead action="https://wa.me/{{WHATSAPP}}" method="get" target="_blank" class="bg-white p-6 sm:p-10 lg:col-span-7">
+    <details id="organizar" class="self-start bg-white lg:col-span-7">
+{{>organizar-titulo}}
+    <form id="form-analise" data-lead method="dialog" hidden class="px-6 pb-8 sm:px-10 sm:pb-10">
+{{>aviso-privacidade}}
       <div class="grid gap-6 sm:grid-cols-2">
-        <div>
-          <label for="f-nome" class="font-semibold text-tinta">Seu nome <span aria-hidden="true">*</span></label>
-          <input id="f-nome" data-rotulo="Nome" data-valida="nome" type="text" maxlength="80" autocomplete="name" required aria-describedby="e-f-nome" class="campo">
-          <p id="e-f-nome" class="erro" hidden></p>
-        </div>
-        <div>
-          <label for="f-telefone" class="font-semibold text-tinta">Telefone com DDD <span aria-hidden="true">*</span></label>
-          <input id="f-telefone" data-rotulo="Telefone" data-valida="telefone" type="tel" inputmode="tel" maxlength="20" autocomplete="tel" placeholder="(11) 99999-9999" required aria-describedby="e-f-telefone" class="campo">
-          <p id="e-f-telefone" class="erro" hidden></p>
+        <div class="sm:col-span-2">
+          <label for="f-nome" class="font-semibold text-tinta">Seu nome</label>
+          <input id="f-nome" data-rotulo="Nome" type="text" maxlength="80" autocomplete="name" class="campo">
         </div>
         <div>
           <label for="f-campo-1" class="font-semibold text-tinta">Situação do inventário</label>
@@ -293,10 +288,10 @@
         </div>
       </div>
       <div class="mt-6">
-        <label for="f-resumo" class="font-semibold text-tinta">Resumo do caso <span aria-hidden="true">*</span></label>
-        <textarea id="f-resumo" data-rotulo="Resumo do caso" data-valida="resumo" rows="4" maxlength="600" required aria-describedby="e-f-resumo" placeholder="Conte em poucas linhas o que aconteceu com o imóvel." class="campo"></textarea>
-        <p id="e-f-resumo" class="erro" hidden></p>
+        <label for="f-resumo" class="font-semibold text-tinta">Resumo do caso</label>
+        <textarea id="f-resumo" data-rotulo="Resumo do caso" rows="4" maxlength="600" placeholder="Conte em poucas linhas o que aconteceu com o imóvel." class="campo"></textarea>
       </div>
+{{>telefone-alternativo}}
       <fieldset data-grupo="Documentos" data-exclusivo class="mt-8">
         <legend class="font-semibold text-tinta">Documentos que você já tem</legend>
         <div class="mt-3 grid gap-x-6 sm:grid-cols-2">
@@ -308,21 +303,11 @@
           <label class="flex min-h-[2.75rem] items-center gap-3"><input id="f-prova-6" type="checkbox" value="Ainda não reuni nada" class="h-5 w-5 shrink-0 accent-verde">Ainda não reuni nada</label>
         </div>
       </fieldset>
-      <!-- Prévia recolhível e editável da mensagem -->
-      <details id="f-previa" class="mt-8 border-y border-verde/20">
-        <summary class="flex min-h-[3.25rem] cursor-pointer list-none items-center justify-between gap-4 py-3 font-semibold text-verde [&::-webkit-details-marker]:hidden">Ver e editar a mensagem antes de enviar
-          <svg class="seta h-5 w-5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
-        </summary>
-        <div class="pb-5">
-          <label for="f-texto" class="text-sm">Este é o texto que será aberto no WhatsApp. Altere o que quiser.</label>
-          <textarea id="f-texto" name="text" rows="9" maxlength="1800" class="campo leading-relaxed">Olá, gostaria de orientação sobre inventário de imóvel.</textarea>
-          <p id="f-editada" class="mt-3 text-sm" hidden>Você editou o texto, então novas respostas não entram nele.<br><button id="f-refazer" type="button" class="min-h-[2.75rem] font-semibold text-verde underline decoration-claro decoration-2 underline-offset-4">Refazer com as respostas</button></p>
-        </div>
-      </details>
-      <button type="submit" class="mt-8 block w-full rounded bg-verde px-7 py-4 text-center font-semibold text-white transition-colors hover:bg-claro hover:text-tinta">Continuar no WhatsApp</button>
+{{>resumo}}
       <p class="mt-5 border-l-4 border-claro pl-4 font-medium text-tinta">Atendimento presencial em Itu/SP e 100% digital para clientes de todo o Brasil.</p>
-      <p class="mt-4 text-sm">Este site não armazena suas respostas: elas seguem apenas na mensagem que você envia pelo WhatsApp. Prefere telefone? Ligue para <a href="tel:{{TEL_LINK}}" class="whitespace-nowrap font-medium text-verde underline underline-offset-4">{{TELEFONE}}</a>.</p>
+      <p class="mt-4 text-sm">Prefere telefone? Ligue para <a href="tel:{{TEL_LINK}}" class="whitespace-nowrap font-medium text-verde underline underline-offset-4">{{TELEFONE}}</a>.</p>
     </form>
+    </details>
   </div>
 </section>
 
@@ -338,38 +323,38 @@
     </div>
     <div class="border-t border-verde/20 lg:col-span-8">
       <div class="border-b border-verde/20">
-        <h3><button type="button" class="faq-pergunta flex w-full items-center justify-between gap-6 py-6 text-left font-semibold text-verde sm:text-lg" aria-expanded="true" aria-controls="faq-1">
+        <h3><span class="faq-pergunta flex w-full items-center justify-between gap-6 py-6 text-left font-semibold text-verde sm:text-lg" data-resposta="faq-1">
           Perdi o prazo. Ainda posso fazer o inventário?
-          <svg class="faq-sinal h-6 w-6 shrink-0" viewBox="0 0 24 24" fill="none" stroke="#1E6B38" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
-        </button></h3>
+          <svg hidden class="faq-sinal h-6 w-6 shrink-0" viewBox="0 0 24 24" fill="none" stroke="#1E6B38" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
+        </span></h3>
         <div id="faq-1" class="faq-resposta aberta"><div><p class="max-w-2xl pb-7">Sim. O atraso não impede o inventário nem faz os herdeiros perderem, por si só, o direito à herança. Ele pode gerar multa e juros sobre o ITCMD, e a demora costuma dificultar a reunião de documentos e assinaturas.</p></div></div>
       </div>
       <div class="border-b border-verde/20">
-        <h3><button type="button" class="faq-pergunta flex w-full items-center justify-between gap-6 py-6 text-left font-semibold text-verde sm:text-lg" aria-expanded="false" aria-controls="faq-2">
+        <h3><span class="faq-pergunta flex w-full items-center justify-between gap-6 py-6 text-left font-semibold text-verde sm:text-lg" data-resposta="faq-2">
           Um herdeiro não quer assinar. O que acontece?
-          <svg class="faq-sinal h-6 w-6 shrink-0" viewBox="0 0 24 24" fill="none" stroke="#1E6B38" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
-        </button></h3>
+          <svg hidden class="faq-sinal h-6 w-6 shrink-0" viewBox="0 0 24 24" fill="none" stroke="#1E6B38" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
+        </span></h3>
         <div id="faq-2" class="faq-resposta"><div><p class="max-w-2xl pb-7">Sem consenso, a escritura em cartório não é possível, e o inventário segue pela via judicial. Nela, os demais herdeiros são chamados ao processo e o juiz decide os pontos em conflito. Um acordo pode ser feito a qualquer momento.</p></div></div>
       </div>
       <div class="border-b border-verde/20">
-        <h3><button type="button" class="faq-pergunta flex w-full items-center justify-between gap-6 py-6 text-left font-semibold text-verde sm:text-lg" aria-expanded="false" aria-controls="faq-3">
+        <h3><span class="faq-pergunta flex w-full items-center justify-between gap-6 py-6 text-left font-semibold text-verde sm:text-lg" data-resposta="faq-3">
           É possível vender o imóvel antes de terminar o inventário?
-          <svg class="faq-sinal h-6 w-6 shrink-0" viewBox="0 0 24 24" fill="none" stroke="#1E6B38" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
-        </button></h3>
+          <svg hidden class="faq-sinal h-6 w-6 shrink-0" viewBox="0 0 24 24" fill="none" stroke="#1E6B38" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
+        </span></h3>
         <div id="faq-3" class="faq-resposta"><div><p class="max-w-2xl pb-7">Há caminhos, com cuidados específicos. O herdeiro pode ceder direitos hereditários por escritura pública, e a venda do próprio bem pode depender de autorização judicial ou do atendimento às regras do CNJ para a via em cartório. O comprador precisa saber que a propriedade depende do registro.</p></div></div>
       </div>
       <div class="border-b border-verde/20">
-        <h3><button type="button" class="faq-pergunta flex w-full items-center justify-between gap-6 py-6 text-left font-semibold text-verde sm:text-lg" aria-expanded="false" aria-controls="faq-4">
+        <h3><span class="faq-pergunta flex w-full items-center justify-between gap-6 py-6 text-left font-semibold text-verde sm:text-lg" data-resposta="faq-4">
           Quem mora no imóvel há anos pode ficar com ele sem inventário?
-          <svg class="faq-sinal h-6 w-6 shrink-0" viewBox="0 0 24 24" fill="none" stroke="#1E6B38" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
-        </button></h3>
+          <svg hidden class="faq-sinal h-6 w-6 shrink-0" viewBox="0 0 24 24" fill="none" stroke="#1E6B38" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
+        </span></h3>
         <div id="faq-4" class="faq-resposta"><div><p class="max-w-2xl pb-7">O simples fato de morar não transfere a parte dos demais. Em situações específicas, com posse exclusiva, como dono e sem oposição dos outros herdeiros, pode-se avaliar o usucapião. Fora disso, o caminho tende a ser o inventário.</p></div></div>
       </div>
       <div class="border-b border-verde/20">
-        <h3><button type="button" class="faq-pergunta flex w-full items-center justify-between gap-6 py-6 text-left font-semibold text-verde sm:text-lg" aria-expanded="false" aria-controls="faq-5">
+        <h3><span class="faq-pergunta flex w-full items-center justify-between gap-6 py-6 text-left font-semibold text-verde sm:text-lg" data-resposta="faq-5">
           Quanto custa um inventário?
-          <svg class="faq-sinal h-6 w-6 shrink-0" viewBox="0 0 24 24" fill="none" stroke="#1E6B38" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
-        </button></h3>
+          <svg hidden class="faq-sinal h-6 w-6 shrink-0" viewBox="0 0 24 24" fill="none" stroke="#1E6B38" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
+        </span></h3>
         <div id="faq-5" class="faq-resposta"><div><p class="max-w-2xl pb-7">O valor reúne imposto, emolumentos do cartório ou custas judiciais, certidões e honorários. O imposto depende do valor dos bens, e os emolumentos seguem tabela estadual. A estimativa é feita depois da análise dos documentos.</p></div></div>
       </div>
     </div>
@@ -401,16 +386,12 @@
     <div class="grid gap-12 md:grid-cols-2 lg:grid-cols-12">
 
       <div class="lg:col-span-4">
-        <!-- INSERIR LOGO JUSTINIANO AQUI -->
-        <!-- Versão branca. Para usar o arquivo oficial, troque o <svg> por:
-             <img src="/assets/logo-justiniano-branca.svg" alt="Justiniano Advocacia e Consultoria" class="w-60"> -->
-        <svg class="logo-branca w-60" viewBox="0 -1 1136 632" role="img" aria-label="Justiniano Advocacia e Consultoria"><use href="/assets/logo.svg#logo-monograma"/><use href="/assets/logo.svg#logo-nome"/></svg>
-        <!-- FIM DA LOGO -->
+        <svg class="logo-branca w-60 max-w-full" viewBox="0 -1 1136 632" role="img" aria-label="Justiniano Advocacia e Consultoria"><use href="/assets/logo.svg#logo-monograma"/><use href="/assets/logo.svg#logo-nome"/></svg>
       </div>
 
 {{>contato}}
 
-      <nav class="lg:col-span-3" aria-label="Rodapé">
+      <nav id="navegacao" tabindex="-1" class="lg:col-span-3" aria-label="Rodapé">
         <ul>
           <li><a class="inline-block py-1.5 hover:underline" href="/">Início</a></li>
           <li><a class="inline-block py-1.5 hover:underline" href="#quando-cabe">Quando Cabe</a></li>
@@ -428,18 +409,8 @@
   </div>
 </footer>
 
-<!-- ==================== 9. WHATSAPP FLUTUANTE ==================== -->
-<a href="{{WA}}" target="_blank" rel="noopener" aria-label="Conversar pelo WhatsApp" class="fixed bottom-5 right-5 z-40 hidden h-14 w-14 place-items-center rounded-full bg-verde text-white shadow-lg ring-2 ring-white transition-colors hover:bg-claro hover:text-tinta md:grid">
-  <svg class="h-7 w-7" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="{{WAICON}}"/></svg>
-</a>
-
-<!-- Barra fixa, apenas no celular -->
-<div class="fixed inset-x-0 bottom-0 z-40 grid grid-cols-[3fr_2fr] gap-2.5 border-t border-white/25 bg-verde px-4 py-2.5 md:hidden">
-  <a href="#analise" class="grid min-h-[2.75rem] place-items-center whitespace-nowrap rounded bg-white px-2 text-[15px] font-semibold text-verde">Verificar Meu Caso</a>
-  <a href="{{WA}}" target="_blank" rel="noopener" class="flex min-h-[2.75rem] items-center justify-center gap-1.5 whitespace-nowrap rounded border border-white px-2 text-[15px] font-semibold text-white">
-    <svg class="h-[1.125rem] w-[1.125rem] shrink-0" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="{{WAICON}}"/></svg>WhatsApp</a>
-</div>
-
+<!-- ==================== 9. CONTATO RÁPIDO E AVISOS ==================== -->
+{{>contato-rapido}}
 <script src="/assets/site.js" defer></script>
 
 </body>

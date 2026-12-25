@@ -1,0 +1,209 @@
+<!--pagina {"saudacao": "Olá, gostaria de conversar com o escritório sobre um atendimento.", "situacao": "minuta"}-->
+<!DOCTYPE html>
+<html lang="pt-BR" class="scroll-smooth">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Aviso de privacidade | Justiniano</title>
+<meta name="description" content="Como este site trata dados: o que fica no seu aparelho, o que segue ao WhatsApp, o que evitar no primeiro contato e quais são os seus direitos.">
+<!-- Fora do Google e do sitemap até "situacao": "aprovada", na primeira linha -->
+{{#minuta}}
+<meta name="robots" content="noindex">
+{{/minuta}}
+<link rel="canonical" href="{{URL}}">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="pt_BR">
+<meta property="og:site_name" content="Justiniano Advocacia e Consultoria">
+<meta property="og:title" content="{{TITULO}}">
+<meta property="og:description" content="{{DESCRICAO}}">
+<meta property="og:url" content="{{URL}}">
+<meta property="og:image" content="{{SITE}}/compartilhamento.jpg">
+<meta name="theme-color" content="#1E6B38">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='12' fill='%231E6B38'/%3E%3Ccircle cx='32' cy='32' r='23' fill='none' stroke='white' stroke-width='3'/%3E%3Cpath d='M41 17 27 45q-4 6-9 4' fill='none' stroke='%237BB638' stroke-width='5' stroke-linecap='round'/%3E%3C/svg%3E">
+{{>fontes}}
+
+{{>empresa}}
+
+
+<style>{{TAILWIND}}
+{{>estilos-comuns.css}}{{>estilos-principal.css}}</style>
+{{>rastreamento}}
+</head>
+
+<body data-pagina="{{PAGINA}}" data-tipo="{{TIPO_PAGINA}}" data-area="Institucional" class="font-texto text-base leading-relaxed text-grafite antialiased">
+<a href="#conteudo" class="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[60] focus:bg-white focus:px-4 focus:py-3 focus:text-verde">Ir para o conteúdo</a>
+
+<!-- ==================== 1. HEADER FIXO ==================== -->
+<header id="topo" class="fixed inset-x-0 top-0 z-50 border-b border-verde/10 bg-white">
+  <div class="mx-auto flex h-20 max-w-7xl items-center justify-between gap-4 px-5 lg:px-8">
+
+    <a href="/" class="logo-cor flex min-w-0 items-center gap-3 xl:shrink-0" aria-label="Justiniano Advocacia e Consultoria, início">
+      <svg class="h-12 w-12 shrink-0 sm:h-14 sm:w-14" viewBox="386 -1 364 364" aria-hidden="true"><use href="/assets/logo.svg#logo-monograma"/></svg>
+      <svg class="h-7 w-auto min-w-0 shrink sm:h-8" viewBox="0 414 1136 216" aria-hidden="true"><use href="/assets/logo.svg#logo-nome"/></svg>
+    </a>
+
+    <nav class="hidden items-center gap-7 text-sm font-medium xl:flex" aria-label="Principal">
+      <a class="nav-link py-1" href="/#advogado">O Advogado</a>
+      <a class="nav-link py-1" href="/#atuacao">Atuação</a>
+      <a class="nav-link py-1" href="/#atendimento">Atendimento Online</a>
+      <a class="nav-link py-1" href="/#faq">Dúvidas</a>
+      <a class="nav-link py-1" href="/#contato">Contato</a>
+    </nav>
+
+    <div class="flex items-center gap-3">
+      <a href="{{WA}}" target="_blank" rel="noopener" class="hidden whitespace-nowrap rounded bg-verde px-5 py-3 text-sm font-semibold text-white transition-colors hover:bg-claro hover:text-tinta md:inline-block">Falar com o Escritório</a>
+      <a id="menu-link" href="#navegacao" class="grid min-h-[2.75rem] place-items-center px-1 font-semibold text-verde underline underline-offset-4 xl:hidden">Menu</a>
+      <button id="menu-botao" type="button" hidden class="grid h-11 w-11 place-items-center rounded text-verde xl:hidden" aria-expanded="false" aria-controls="menu-movel" aria-label="Abrir menu">
+        <svg class="h-7 w-7" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path id="menu-icone" d="M4 7h16M4 12h16M4 17h16"/></svg>
+      </button>
+    </div>
+  </div>
+
+  <nav id="menu-movel" class="hidden max-h-[calc(100vh-5rem)] overflow-y-auto border-t border-verde/10 bg-white px-5 pb-6 pt-2 xl:hidden" aria-label="Menu móvel">
+    <a class="block border-b border-verde/10 py-4 font-medium" href="/#advogado">O Advogado</a>
+    <a class="block border-b border-verde/10 py-4 font-medium" href="/#atuacao">Atuação</a>
+    <a class="block border-b border-verde/10 py-4 font-medium" href="/#atendimento">Atendimento Online</a>
+    <a class="block border-b border-verde/10 py-4 font-medium" href="/#faq">Dúvidas</a>
+    <a class="block border-b border-verde/10 py-4 font-medium" href="/#contato">Contato</a>
+    <a href="{{WA}}" target="_blank" rel="noopener" class="mt-3 block rounded bg-verde px-5 py-4 text-center font-semibold text-white md:hidden">Falar com o Escritório</a>
+{{>menu-identificacao}}
+  </nav>
+</header>
+
+<main id="conteudo" class="bg-white">
+  <div class="mx-auto max-w-7xl px-5 pb-20 pt-32 lg:px-8 lg:pt-40">
+    <h1 class="max-w-3xl font-titulo text-[2.4rem] font-semibold leading-[1.08] text-verde sm:text-5xl">Aviso de privacidade</h1>
+    <p class="mt-6 max-w-2xl text-lg">Este site não recebe o que você escreve nele. Seus dados chegam ao escritório quando você envia uma mensagem ou liga. Abaixo está o caminho completo.</p>
+{{#minuta}}
+    <p id="minuta" class="mb-14 mt-8 max-w-2xl border-l-4 border-claro bg-suave p-5 text-tinta"><strong class="font-semibold">Minuta em revisão.</strong> O texto descreve o funcionamento atual do site, mas ainda não passou por validação jurídica. O que está marcado como “a confirmar” depende do escritório.</p>
+{{/minuta}}
+    <section id="no-aparelho" class="grid gap-4 border-t border-verde/20 py-10 lg:grid-cols-12 lg:gap-16">
+      <h2 class="font-titulo text-3xl font-semibold leading-tight text-verde lg:col-span-4">O que fica no seu aparelho</h2>
+      <div class="space-y-4 lg:col-span-8">
+        <p>Em “Organizar informações”, suas respostas ficam na memória da página aberta no navegador. O site não grava esse texto em cookies nem em outro armazenamento e não o envia ao escritório. Ao recarregar ou fechar a página, o rascunho é descartado.</p>
+        <p>A página também sinaliza internamente ações como “tocou no botão do WhatsApp”, sem guardar histórico. O sinal não inclui o que você escreveu.{{^midia}} Hoje nenhum serviço o recebe.{{/midia}}{{#midia}} Só o toque no botão do WhatsApp pode ser informado a {{PROVEDORES}}, e apenas se você autorizar a medição de anúncios.{{/midia}}</p>
+        <p>{{^midia}}O código do site não cria cookies.{{/midia}}{{#midia}}Sem a sua autorização, o site não usa cookies de publicidade. A sua escolha, aceitar ou recusar, fica guardada no navegador para não perguntarmos de novo.{{/midia}} O navegador pode guardar imagens e fontes do site para abrir mais rápido, e o preenchimento automático segue as configurações do seu aparelho.</p>
+      </div>
+    </section>
+    <section id="copia" class="grid gap-4 border-t border-verde/20 py-10 lg:grid-cols-12 lg:gap-16">
+      <h2 class="font-titulo text-3xl font-semibold leading-tight text-verde lg:col-span-4">Quando você copia o resumo</h2>
+      <div class="space-y-4 lg:col-span-8">
+        <p>A cópia é uma escolha sua. O texto vai para a área de transferência do aparelho, onde outros aplicativos ou recursos de sincronização podem ter acesso, conforme as suas configurações. O site não acompanha o que você faz com ele depois.</p>
+      </div>
+    </section>
+    <section id="whatsapp" class="grid gap-4 border-t border-verde/20 py-10 lg:grid-cols-12 lg:gap-16">
+      <h2 class="font-titulo text-3xl font-semibold leading-tight text-verde lg:col-span-4">Quando você abre o WhatsApp</h2>
+      <div class="space-y-4 lg:col-span-8">
+        <p>O link leva ao WhatsApp o número do escritório e uma saudação pronta, que indica o assunto da página em que você está. O resumo não vai junto.</p>
+        <p>Ao abrir o link, o WhatsApp também recebe dados técnicos da conexão, como o endereço IP e o tipo de navegador, e pode receber o endereço principal deste site como origem do acesso. Isso acontece antes mesmo de você enviar a mensagem.</p>
+        <p>O WhatsApp trata esses dados segundo as próprias regras, na <a href="https://www.whatsapp.com/legal/privacy-policy?lang=pt_BR" target="_blank" rel="noopener" class="font-medium text-verde underline underline-offset-4">política de privacidade do serviço</a>.</p>
+      </div>
+    </section>
+    <section id="depois-do-envio" class="grid gap-4 border-t border-verde/20 py-10 lg:grid-cols-12 lg:gap-16">
+      <h2 class="font-titulo text-3xl font-semibold leading-tight text-verde lg:col-span-4">Depois que você envia a mensagem</h2>
+      <div class="space-y-4 lg:col-span-8">
+        <p>A mensagem deixa de estar só no seu aparelho. O WhatsApp faz a entrega, e o escritório passa a ver o conteúdo, o seu número e os dados do seu perfil que as suas configurações permitirem.</p>
+        <p>O escritório usa o que recebe para entender o pedido e responder. O contato inicial não gera contratação. Se houver contratação, os documentos e as informações do caso terão regras próprias, que este aviso não cobre.</p>
+        <p>Quem tem acesso às mensagens dentro do escritório e onde elas ficam guardadas: <strong data-pendente class="font-semibold text-tinta">a confirmar</strong>.</p>
+      </div>
+    </section>
+    <section id="primeiro-contato" class="grid gap-4 border-t border-verde/20 py-10 lg:grid-cols-12 lg:gap-16">
+      <h2 class="font-titulo text-3xl font-semibold leading-tight text-verde lg:col-span-4">O que não enviar no primeiro contato</h2>
+      <div class="space-y-4 lg:col-span-8">
+        <ul class="list-disc space-y-2 pl-5">
+          <li>Fotos ou números de documentos, como RG, CPF, matrícula ou certidões.</li>
+          <li>Nome e outros dados de familiares, vizinhos, herdeiros, vendedores ou outras pessoas.</li>
+          <li>Dados sensíveis: saúde, religião, opinião política, origem racial ou étnica, filiação a sindicato, vida sexual, genética ou biometria.</li>
+          <li>Senhas, dados bancários ou de cartão.</li>
+        </ul>
+        <p>Para começar, basta dizer em poucas linhas qual é a situação do imóvel e a cidade. Se algum documento for necessário, o escritório pedirá depois.</p>
+      </div>
+    </section>
+    <section id="quem-participa" class="grid gap-4 border-t border-verde/20 py-10 lg:grid-cols-12 lg:gap-16">
+      <h2 class="font-titulo text-3xl font-semibold leading-tight text-verde lg:col-span-4">Hospedagem, atendimento e publicidade</h2>
+      <div class="space-y-4 lg:col-span-8">
+        <dl class="space-y-6">
+          <div><dt class="font-semibold text-tinta">Hospedagem do site</dt><dd class="mt-1">O site foi preparado para ficar hospedado na Cloudflare. Para entregar qualquer página, a hospedagem recebe dados técnicos da conexão, como endereço IP, navegador, página pedida e horário. A finalidade é exibir o site e mantê-lo em funcionamento. Quais registros são guardados e por quanto tempo: <strong data-pendente class="font-semibold text-tinta">a confirmar</strong>.</dd></div>
+          <div><dt class="font-semibold text-tinta">Atendimento</dt><dd class="mt-1">Começa quando você envia uma mensagem ou liga. Participam o escritório e o serviço que você escolheu, WhatsApp ou telefonia. A finalidade é responder ao seu pedido.</dd></div>
+          <div><dt class="font-semibold text-tinta">Publicidade e medição</dt><dd class="mt-1">{{^midia}}Não há código de publicidade ou de medição ativo neste site. O site está preparado para recebê-lo, mas ele só pode ser ligado depois de aprovação do escritório e de atualização deste aviso. Mesmo assim, ficará bloqueado até você aceitar, com a opção de recusar no mesmo destaque e de mudar de ideia depois. Recusar não impede o contato com o escritório.{{/midia}}{{#midia}}Se você aceitar, {{PROVEDORES}} recebem um sinal quando você toca no botão do WhatsApp, com a posição do botão e se a triagem foi usada. Recebem também dados técnicos da conexão, como o endereço IP, podem usar cookies e podem identificar a página visitada. A finalidade é medir o resultado de anúncios. O que você escreve não é enviado. Antes da escolha, ou se você recusar, nada disso é carregado. Você pode rever a decisão em “Medição de anúncios”, no rodapé de qualquer página: retirar a autorização interrompe novos envios, mas não apaga o que o serviço já recebeu. Recusar não impede o contato com o escritório.{{/midia}}</dd></div>
+          <div><dt class="font-semibold text-tinta">Links externos</dt><dd class="mt-1">Instagram, Google e mapa só recebem dados do seu acesso quando você toca no link, e seguem as próprias regras.</dd></div>
+        </dl>
+      </div>
+    </section>
+    <section id="responsavel" class="grid gap-4 border-t border-verde/20 py-10 lg:grid-cols-12 lg:gap-16">
+      <h2 class="font-titulo text-3xl font-semibold leading-tight text-verde lg:col-span-4">Quem responde pelos dados</h2>
+      <div class="space-y-4 lg:col-span-8">
+        <p>Este site é da Justiniano Advocacia e Consultoria. O advogado responsável é Diego Justiniano da Silva, OAB/SP nº&nbsp;376.601, com atendimento na Avenida Prudente de Moraes, 1092, Jardim do Estádio, Itu/SP, CEP 13.309-300.</p>
+        <p>Identificação jurídica completa do controlador, a quem cabem as decisões sobre os dados: <strong data-pendente class="font-semibold text-tinta">a confirmar</strong>.</p>
+        <p>Encarregado pelo tratamento de dados, se houver indicação: <strong data-pendente class="font-semibold text-tinta">a confirmar</strong>.</p>
+        <p>Hipótese legal de cada tratamento: <strong data-pendente class="font-semibold text-tinta">a confirmar</strong>. A proposta está em análise e não foi aprovada.</p>
+      </div>
+    </section>
+    <section id="prazo" class="grid gap-4 border-t border-verde/20 py-10 lg:grid-cols-12 lg:gap-16">
+      <h2 class="font-titulo text-3xl font-semibold leading-tight text-verde lg:col-span-4">Por quanto tempo</h2>
+      <div class="space-y-4 lg:col-span-8">
+        <p>O rascunho do site dura enquanto a página estiver aberta.</p>
+        <p>Mensagens e registros do atendimento que não resulte em contratação: <strong data-pendente class="font-semibold text-tinta">a confirmar</strong>.</p>
+        <p>Documentos e registros de clientes: <strong data-pendente class="font-semibold text-tinta">a confirmar</strong>.</p>
+        <p>O WhatsApp e a hospedagem têm prazos próprios. Você também pode apagar mensagens no seu aparelho, o que não garante a exclusão da cópia de quem as recebeu.</p>
+      </div>
+    </section>
+    <section id="direitos" class="grid gap-4 border-t border-verde/20 py-10 lg:grid-cols-12 lg:gap-16">
+      <h2 class="font-titulo text-3xl font-semibold leading-tight text-verde lg:col-span-4">Seus direitos</h2>
+      <div class="space-y-4 lg:col-span-8">
+        <p>A Lei Geral de Proteção de Dados (Lei nº 13.709/2018) prevê, entre outros, o direito de pedir ao responsável pelos dados:</p>
+        <ul class="list-disc space-y-2 pl-5">
+          <li>a confirmação de que há tratamento e o acesso aos dados;</li>
+          <li>a correção de dados incompletos, inexatos ou desatualizados;</li>
+          <li>a anonimização, o bloqueio ou a eliminação do que for desnecessário, excessivo ou tratado em desacordo com a lei;</li>
+          <li>a portabilidade, conforme a regulamentação;</li>
+          <li>informações sobre com quem os dados foram compartilhados;</li>
+          <li>quando o tratamento depender de consentimento: saber que pode recusar, conhecer as consequências, revogar a autorização e pedir a eliminação dos dados, com as exceções da lei.</li>
+        </ul>
+        <p>Também é possível se opor a tratamento feito em desacordo com a lei e apresentar petição à Agência Nacional de Proteção de Dados (ANPD). Alguns pedidos podem ter limites legais, como o dever de guardar certos registros.</p>
+        <p>Canal próprio para esses pedidos: <strong data-pendente class="font-semibold text-tinta">a confirmar</strong>. Os contatos do escritório publicados hoje são o telefone <a href="tel:{{TEL_LINK}}" class="whitespace-nowrap font-medium text-verde underline underline-offset-4">{{TELEFONE}}</a> e o <a href="{{WA}}" target="_blank" rel="noopener" class="font-medium text-verde underline underline-offset-4">WhatsApp</a>. Não envie documentos no primeiro pedido.</p>
+      </div>
+    </section>
+    <section id="versao" class="grid gap-4 border-t border-verde/20 py-10 lg:grid-cols-12 lg:gap-16">
+      <h2 class="font-titulo text-3xl font-semibold leading-tight text-verde lg:col-span-4">Versão deste aviso</h2>
+      <div class="space-y-4 lg:col-span-8">
+        <p>Minuta de 24 de dezembro de 2026, sem aprovação final. A data será atualizada a cada mudança relevante.</p>
+      </div>
+    </section>
+  </div>
+</main>
+
+<!-- ==================== 8. RODAPÉ ==================== -->
+<footer class="degrade-rodape text-white">
+  <div class="mx-auto max-w-7xl px-5 pb-12 pt-16 lg:px-8 lg:pb-12 lg:pt-20">
+    <div class="grid gap-12 md:grid-cols-2 lg:grid-cols-12">
+
+      <div class="lg:col-span-4">
+        <svg class="logo-branca w-60 max-w-full" viewBox="0 -1 1136 632" role="img" aria-label="Justiniano Advocacia e Consultoria"><use href="/assets/logo.svg#logo-monograma"/><use href="/assets/logo.svg#logo-nome"/></svg>
+      </div>
+
+{{>contato}}
+
+      <nav id="navegacao" tabindex="-1" class="lg:col-span-3" aria-label="Rodapé">
+        <ul>
+          <li><a class="inline-block py-1.5 hover:underline" href="/#advogado">O Advogado</a></li>
+          <li><a class="inline-block py-1.5 hover:underline" href="/#atuacao">Atuação</a></li>
+          <li><a class="inline-block py-1.5 hover:underline" href="/#atendimento">Atendimento Online</a></li>
+          <li><a class="inline-block py-1.5 hover:underline" href="/#faq">Dúvidas</a></li>
+          <li><a class="inline-block py-1.5 hover:underline" href="/#contato">Contato</a></li>
+        </ul>
+      </nav>
+    </div>
+
+    <div class="mt-14 border-t border-white/25 pt-8 text-sm lg:pr-24">
+{{>identificacao}}
+    </div>
+  </div>
+</footer>
+
+<!-- ==================== 9. CONTATO RÁPIDO E AVISOS ==================== -->
+{{>contato-rapido}}
+<script src="/assets/site.js" defer></script>
+
+</body>
+</html>

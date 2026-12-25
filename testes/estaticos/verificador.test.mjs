@@ -1,0 +1,86 @@
+// O verificador do build precisa reprovar cada erro abaixo. Não usa navegador. Uso: npm run test:estatico
+import { test, before, after } from 'node:test';
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import path from 'node:path';
+import { copiar, rodar, trocar } from '../apoio/copia.mjs';
+import { simularMidia } from '../apoio/simular-midia.mjs';
+
+let dir;
+const arq = (...p) => path.join(dir, ...p);
+before(() => { dir = copiar('estatico'); const r = rodar('build.mjs', dir); assert.ok(r.ok, r.saida); });
+after(() => fs.rmSync(dir, { recursive: true, force: true }));
+
+test('o site correto é aprovado', () => { const r = rodar('verificar.mjs', dir); assert.ok(r.ok, r.saida); });
+
+/** Altera um arquivo da cópia, exige a reprovação com a mensagem certa e desfaz. */
+function reprova(nome, arquivo, mudar, mensagem) {
+  test(nome, () => {
+    const alvo = arq(...arquivo.split('/')), original = fs.readFileSync(alvo);
+    try {
+      const depois = mudar(original.toString('utf8'));
+      assert.notEqual(depois, original.toString('utf8'), 'a alteração simulada não mudou o arquivo');
+      fs.writeFileSync(alvo, depois);
+      const r = rodar('verificar.mjs', dir);
+      assert.equal(r.ok, false, 'o verificador aprovou o erro');
+      assert.match(r.saida, mensagem);
+    } finally { fs.writeFileSync(alvo, original); }
+  });
+}
+const antesDe = (marca, trecho) => h => h.replace(marca, trecho + marca);
+const noCorpo = trecho => antesDe('</footer>', trecho);
+const D = JSON.parse(fs.readFileSync(path.resolve(import.meta.dirname, '..', '..', 'site.config.json'), 'utf8')).dominio;
+
+// Links e recursos
+reprova('link interno quebrado', 'dist/inventario.html', noCorpo('<a href="/nao-existe">x</a>'), /destino inexistente \/nao-existe/);
+reprova('âncora de outra página', 'dist/inventario.html', noCorpo('<a href="/usucapiao#nao-existe">x</a>'), /âncora inexistente/);
+reprova('URL absoluta do próprio domínio sem página', 'dist/index.html', noCorpo(`<a href="${D}/nao-existe">x</a>`), /endereço absoluto sem página/);
+reprova('URL absoluta com .html', 'dist/index.html', noCorpo(`<a href="${D}/usucapiao.html">x</a>`), /endereço absoluto sem página/);
+reprova('URL absoluta com âncora inexistente', 'dist/index.html', noCorpo(`<a href="${D}/usucapiao#nada">x</a>`), /endereço absoluto com âncora/);
+reprova('próprio domínio sem www ou em http', 'dist/index.html', noCorpo(`<a href="${D.replace('https://www.', 'http://')}/usucapiao">x</a>`), /endereço do próprio site fora de/);
+reprova('srcset com arquivo ausente', 'dist/index.html', h => h.replace(/srcset="[^",]+ 480w/, 'srcset="/assets/ausente.webp 480w'), /srcset com recurso inexistente/);
+reprova('símbolo de SVG inexistente', 'dist/usucapiao.html', h => h.replace('#logo-nome', '#logo-antigo'), /símbolo de SVG inexistente/);
+reprova('fonte ausente no CSS', 'dist/usucapiao.html', h => h.replace(/url\([^)]*montserrat[^)]*\)/, 'url(/assets/outra.woff2)'), /url\(\) do CSS inexistente/);
+reprova('FAQ ou rótulo sem destino', 'dist/inventario.html', h => h.replace('id="faq-2"', 'id="faq-x"'), /aponta para id inexistente "faq-2"/);
+reprova('exemplo comentado com arquivo ausente', 'src/paginas/index.html', antesDe('</header>', '<!-- <img src="/assets/logo-justiniano.svg" alt=""> -->\n'), /referência a arquivo ausente src\/assets\/logo-justiniano\.svg/);
+// Páginas e indexação
+test('página publicada que some', () => {
+  const de = arq('dist', 'inventario.html'), para = arq('dist', 'inventario.txt');
+  fs.renameSync(de, para);
+  try { const r = rodar('verificar.mjs', dir); assert.equal(r.ok, false); assert.match(r.saida, /falta a página inventario\.html/); } finally { fs.renameSync(para, de); }
+});
+reprova('página de tema disfarçada de institucional', 'dist/inventario.html', h => h.replace('data-tipo="tema"', 'data-tipo="institucional"'), /data-tipo diferente/);
+reprova('canonical de outra rota', 'dist/inventario.html', h => h.replace(/(rel="canonical" href="[^"]*)inventario/, '$1usucapiao'), /canonical e og:url/);
+reprova('sitemap incompleto', 'dist/sitemap.xml', h => h.replace(/ {2}<url>.*inventario.*\n/, ''), /sitemap\.xml/);
+reprova('robots bloqueando o site', 'dist/robots.txt', h => h.replace('Allow: /', 'Disallow: /'), /robots\.txt/);
+reprova('404 indexável', 'dist/404.html', h => h.replace('content="noindex"', 'content="index"'), /404 deve ter noindex/);
+// Contato, privacidade e medição
+reprova('respostas no link do WhatsApp', 'dist/inventario.html', h => h.replace(/(wa\.me\/\d+\?text=[^"]*)"/, '$1%0ANome"'), /link do WhatsApp diferente/);
+reprova('saudação escrita em outro lugar', 'src/parciais/contato-direto.html', s => s + '<p>Olá, gostaria de orientação sobre inventário de imóvel.</p>', /saudação repetida/);
+reprova('link do WhatsApp escrito à mão', 'src/parciais/contato-direto.html', s => s + '<a href="https://wa.me/5511">x</a>', /use \{\{WA\}\}/);
+reprova('formulário com envio nativo', 'dist/inventario.html', h => h.replace('method="dialog"', 'method="post" action="/x"'), /envio nativo/);
+reprova('página dependente de JavaScript', 'dist/inventario.html', h => h.replace(/<html/, '<html class="js"'), /classe js aplicada antes/);
+reprova('telefone obrigatório', 'dist/inventario.html', h => h.replace('id="f-telefone"', 'id="f-telefone" required'), /campo obrigatório/);
+reprova('rastreador externo', 'dist/index.html', antesDe('</head>', '<script src="https://www.googletagmanager.com/gtm.js"></script>'), /rastreador ou recurso externo/);
+reprova('minuta indexável', 'dist/privacidade.html', h => h.replace('content="noindex"', 'content="index"'), /minuta sem o aviso visível ou sem noindex/);
+reprova('promessa vedada', 'dist/index.html', noCorpo('<p>Resultado garantido</p>'), /alegação vedada/);
+test('conversão confirmada no cliente', () => {
+  const nome = fs.readdirSync(arq('dist', 'assets')).find(f => f.startsWith('site.')), alvo = arq('dist', 'assets', nome), original = fs.readFileSync(alvo, 'utf8');
+  try { fs.writeFileSync(alvo, original + ';medir("generate_lead")'); const r = rodar('verificar.mjs', dir); assert.equal(r.ok, false); assert.match(r.saida, /não pode registrar lead/); } finally { fs.writeFileSync(alvo, original); }
+});
+for (const v of ['ads', 'gtm']) test(`mídia (${v}) com a política em minuta é recusada`, () => {
+  const nome = `estatico-${v}`, { dir: copia, verificacao } = simularMidia(v, nome, { aprovarPolitica: false });
+  fs.rmSync(copia, { recursive: true, force: true });
+  assert.equal(verificacao.ok, false);
+  assert.match(verificacao.saida, /mídia ativa com o aviso de privacidade em minuta/);
+});
+// Build: arquivo ausente e marcador esquecido interrompem a geração
+for (const [nome, trecho, msg] of [['recurso ausente', '<img src="/assets/fachada.jpg" alt="">', /falta src\/assets\/fachada\.jpg/], ['marcador desconhecido', '{{NAO_EXISTE}}', /marcador não preenchido/]])
+  test(`build recusa ${nome}`, () => {
+    const copia = copiar('estatico-build');
+    trocar(path.join(copia, 'src', 'paginas', 'index.html'), '</header>', trecho + '</header>');
+    const r = rodar('build.mjs', copia);
+    fs.rmSync(copia, { recursive: true, force: true });
+    assert.equal(r.ok, false);
+    assert.match(r.saida, msg);
+  });

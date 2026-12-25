@@ -1,0 +1,18 @@
+{{#midia}}
+<!-- Escolha sobre publicidade. Só existe com a mídia ativa; os dois botões têm o mesmo destaque. -->
+<section id="midia-escolha" class="midia" aria-labelledby="midia-titulo" hidden>
+  <div id="midia-perguntas">
+    <h2 id="midia-titulo" tabindex="-1" class="font-semibold">Medição de anúncios</h2>
+    <p class="mt-2 text-[0.9375rem]">Podemos avisar {{PROVEDORES}} quando alguém toca no botão do WhatsApp, para medir o resultado de anúncios? O serviço também recebe dados técnicos da conexão e pode usar cookies. O que você escreve não é enviado, e o atendimento é igual se você recusar.</p>
+    <div class="mt-3 grid grid-cols-2 gap-3">
+      <button id="midia-recusar" type="button" class="min-h-[2.75rem] rounded border-2 border-verde bg-white px-4 font-semibold text-verde hover:bg-verde hover:text-white">Recusar</button>
+      <button id="midia-aceitar" type="button" class="min-h-[2.75rem] rounded border-2 border-verde bg-white px-4 font-semibold text-verde hover:bg-verde hover:text-white">Aceitar</button>
+    </div>
+    <p class="mt-2 text-sm"><a href="/privacidade#quem-participa" target="_blank" rel="noopener" class="inline-block py-2 font-medium text-verde underline underline-offset-4">Saiba mais (abre em nova aba)</a></p>
+  </div>
+  <div id="midia-recarregar-bloco" hidden>
+    <p class="text-[0.9375rem]">Autorização retirada: nenhum novo aviso será enviado. Para descarregar também o código já aberto, recarregue a página. O rascunho será descartado, então copie antes o que quiser guardar.</p>
+    <button id="midia-recarregar" type="button" class="mt-3 min-h-[2.75rem] rounded border-2 border-verde bg-white px-4 font-semibold text-verde hover:bg-verde hover:text-white">Recarregar página</button>
+  </div>
+</section>
+{{/midia}}

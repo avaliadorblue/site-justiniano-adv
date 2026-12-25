@@ -1,18 +1,19 @@
-<!--pagina {"saudacao": "Olá, gostaria de agendar uma análise documental de imóvel."}-->
+<!--pagina {"saudacao": "Olá, gostaria de agendar uma análise documental de imóvel.", "barra": {"rotulo": "Ver Contatos", "destino": "#triagem"}}-->
 <!DOCTYPE html>
 <html lang="pt-BR" class="scroll-smooth">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Regularização de Imóveis em Itu/SP | Justiniano Advocacia e Consultoria</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Regularização de imóveis em Itu/SP | Justiniano</title>
 <meta name="description" content="Atuação jurídica em regularização de imóveis em Itu/SP e região: usucapião, inventário, adjudicação compulsória, averbações e retificação de área.">
-<link rel="canonical" href="{{SITE}}/regularizacao-de-imoveis">
+<link rel="canonical" href="{{URL}}">
 <meta name="theme-color" content="#1E6B38">
 <meta property="og:type" content="website">
 <meta property="og:locale" content="pt_BR">
-<meta property="og:title" content="Regularização de Imóveis em Itu/SP | Justiniano Advocacia e Consultoria">
-<meta property="og:description" content="Informações sobre regularização imobiliária em cartório e na via judicial, em Itu/SP e região.">
-<meta property="og:url" content="{{SITE}}/regularizacao-de-imoveis">
+<meta property="og:site_name" content="Justiniano Advocacia e Consultoria">
+<meta property="og:title" content="{{TITULO}}">
+<meta property="og:description" content="{{DESCRICAO}}">
+<meta property="og:url" content="{{URL}}">
 <meta property="og:image" content="{{SITE}}/compartilhamento.jpg">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
@@ -25,28 +26,23 @@
 <style>{{TAILWIND}}
 {{>estilos-comuns.css}}{{>estilos-principal.css}}</style>
 {{>rastreamento}}
-<script>document.documentElement.classList.add('js')</script>
 </head>
 
-<body data-area="Regularização de Imóveis" class="font-texto text-base leading-relaxed text-grafite antialiased">
+<body data-pagina="{{PAGINA}}" data-tipo="{{TIPO_PAGINA}}" data-area="Regularização de Imóveis" class="font-texto text-base leading-relaxed text-grafite antialiased">
 <a href="#conteudo" class="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[60] focus:bg-white focus:px-4 focus:py-3 focus:text-verde">Ir para o conteúdo</a>
 
 <!-- ==================== 1. HEADER FIXO ==================== -->
 <header id="topo" class="fixed inset-x-0 top-0 z-50 border-b border-verde/10 bg-white">
   <div class="mx-auto flex h-20 max-w-7xl items-center justify-between gap-4 px-5 lg:px-8">
 
-    <!-- INSERIR LOGO JUSTINIANO AQUI -->
-    <!-- Já preenchido com a logo vetorizada. Para usar o arquivo oficial, troque os dois <svg> por:
-         <img src="/assets/logo-justiniano.svg" alt="Justiniano Advocacia e Consultoria" class="h-14 w-auto"> -->
-    <a href="/" class="logo-cor flex shrink-0 items-center gap-3" aria-label="Justiniano Advocacia e Consultoria, início">
-      <svg class="h-12 w-12 sm:h-14 sm:w-14" viewBox="386 -1 364 364" aria-hidden="true"><use href="/assets/logo.svg#logo-monograma"/></svg>
-      <svg class="h-7 w-auto sm:h-8" viewBox="0 414 1136 216" aria-hidden="true"><use href="/assets/logo.svg#logo-nome"/></svg>
+    <a href="/" class="logo-cor flex min-w-0 items-center gap-3 xl:shrink-0" aria-label="Justiniano Advocacia e Consultoria, início">
+      <svg class="h-12 w-12 shrink-0 sm:h-14 sm:w-14" viewBox="386 -1 364 364" aria-hidden="true"><use href="/assets/logo.svg#logo-monograma"/></svg>
+      <svg class="h-7 w-auto min-w-0 shrink sm:h-8" viewBox="0 414 1136 216" aria-hidden="true"><use href="/assets/logo.svg#logo-nome"/></svg>
     </a>
-    <!-- FIM DA LOGO -->
 
     <nav class="hidden items-center gap-7 text-sm font-medium xl:flex" aria-label="Principal">
       <a class="nav-link py-1" href="/">Início</a>
-      <a class="nav-link py-1" href="#problema">O Problema</a>
+      <a class="nav-link py-1" href="#problema">Pendências</a>
       <a class="nav-link py-1" href="#servicos">Serviços</a>
       <a class="nav-link py-1" href="#como-funciona">Como Funciona</a>
       <a class="nav-link py-1" href="#escritorio">O Escritório</a>
@@ -54,8 +50,9 @@
     </nav>
 
     <div class="flex items-center gap-3">
-      <a href="{{WA}}" target="_blank" rel="noopener" class="hidden whitespace-nowrap rounded bg-verde px-5 py-3 text-sm font-semibold text-white transition-colors hover:bg-claro hover:text-tinta md:inline-block">Agendar Análise Documental</a>
-      <button id="menu-botao" type="button" class="grid h-11 w-11 place-items-center rounded text-verde xl:hidden" aria-expanded="false" aria-controls="menu-movel" aria-label="Abrir menu">
+      <a href="{{WA}}" target="_blank" rel="noopener" class="hidden whitespace-nowrap rounded bg-verde px-5 py-3 text-sm font-semibold text-white transition-colors hover:bg-claro hover:text-tinta md:inline-block">Falar com o Escritório</a>
+      <a id="menu-link" href="#navegacao" class="grid min-h-[2.75rem] place-items-center px-1 font-semibold text-verde underline underline-offset-4 xl:hidden">Menu</a>
+      <button id="menu-botao" type="button" hidden class="grid h-11 w-11 place-items-center rounded text-verde xl:hidden" aria-expanded="false" aria-controls="menu-movel" aria-label="Abrir menu">
         <svg class="h-7 w-7" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path id="menu-icone" d="M4 7h16M4 12h16M4 17h16"/></svg>
       </button>
     </div>
@@ -63,12 +60,12 @@
 
   <nav id="menu-movel" class="hidden max-h-[calc(100vh-5rem)] overflow-y-auto border-t border-verde/10 bg-white px-5 pb-6 pt-2 xl:hidden" aria-label="Menu móvel">
     <a class="block border-b border-verde/10 py-4 font-medium" href="/">Início</a>
-    <a class="block border-b border-verde/10 py-4 font-medium" href="#problema">O Problema</a>
+    <a class="block border-b border-verde/10 py-4 font-medium" href="#problema">Pendências</a>
     <a class="block border-b border-verde/10 py-4 font-medium" href="#servicos">Serviços</a>
     <a class="block border-b border-verde/10 py-4 font-medium" href="#como-funciona">Como Funciona</a>
     <a class="block border-b border-verde/10 py-4 font-medium" href="#escritorio">O Escritório</a>
     <a class="block py-4 font-medium" href="#faq">FAQ</a>
-    <a href="{{WA}}" target="_blank" rel="noopener" class="mt-3 block rounded bg-verde px-5 py-4 text-center font-semibold text-white md:hidden">Agendar Análise Documental</a>
+    <a href="{{WA}}" target="_blank" rel="noopener" class="mt-3 block rounded bg-verde px-5 py-4 text-center font-semibold text-white md:hidden">Falar com o Escritório</a>
 {{>menu-identificacao}}
   </nav>
 </header>
@@ -81,14 +78,15 @@
   <div class="relative mx-auto grid max-w-7xl items-center lg:min-h-[min(44rem,calc(100vh-5rem))] lg:grid-cols-12 lg:gap-10 lg:px-8">
 
     <div class="px-5 py-14 sm:py-20 lg:col-span-7 lg:px-0 lg:pr-6">
-      <h1 class="font-titulo text-[2.6rem] font-semibold leading-[1.06] text-verde sm:text-6xl xl:text-[4.1rem]">Seu imóvel só é realmente seu quando está devidamente registrado na matrícula.</h1>
-      <p class="mt-7 max-w-xl text-lg">A Justiniano Advocacia e Consultoria atua em Itu/SP e região na regularização de imóveis: identifica o que falta na documentação e conduz as providências para destravar pendências em cartório ou na Justiça.</p>
+      <h1 class="font-titulo text-[2.6rem] font-semibold leading-[1.06] text-verde sm:text-6xl xl:text-[4.1rem]">O que a matrícula revela sobre a situação do seu imóvel?</h1>
+      <p class="mt-7 max-w-xl text-lg">A matrícula mostra quem consta como proprietário, como o imóvel está descrito e quais ônus existem. Compras não registradas, heranças e posses antigas podem não aparecer nela.</p>
+      <p class="mt-4 max-w-xl">A Justiniano Advocacia e Consultoria atua em Itu/SP e região na análise dessa documentação e no acompanhamento das providências em cartório ou na Justiça.</p>
       <div class="mt-9 flex flex-col gap-5 sm:flex-row sm:items-center sm:gap-7">
-        <a href="{{WA}}" target="_blank" rel="noopener" class="rounded bg-verde px-7 py-4 text-center font-semibold text-white transition-colors hover:bg-claro hover:text-tinta">Solicitar diagnóstico documental</a>
+        <a href="{{WA}}" target="_blank" rel="noopener" class="rounded bg-verde px-7 py-4 text-center font-semibold text-white transition-colors hover:bg-claro hover:text-tinta">Conversar pelo WhatsApp</a>
         <a href="#como-funciona" class="py-2 text-center font-medium text-verde underline decoration-claro decoration-2 underline-offset-8 hover:decoration-verde">Ver como funciona</a>
       </div>
       <!-- Faixa de credibilidade técnica -->
-      <p class="mt-9 max-w-xl border-t border-verde/20 pt-5 text-sm leading-relaxed">Atuação em Itu/SP e Região&nbsp;· Atendimento Presencial e 100% Digital&nbsp;· Especialização em Direito Notarial, Registral e Regularização Imobiliária&nbsp;· <span class="whitespace-nowrap font-semibold text-tinta">OAB/SP nº 376.601</span></p>
+      <p class="mt-9 max-w-xl border-t border-verde/20 pt-5 text-sm leading-relaxed">Atuação em Itu/SP e Região&nbsp;· Atendimento Presencial e 100% Digital&nbsp;· Pós-graduação em Direito Notarial e Registral e em Regularização Imobiliária&nbsp;· <span class="whitespace-nowrap font-semibold text-tinta">OAB/SP nº 376.601</span></p>
     </div>
 
     <!-- Ilustração: ficha de matrícula com pendências (exemplo fictício) -->
@@ -125,28 +123,54 @@
   </div>
 </section>
 
-<!-- ==================== 3. OS RISCOS ==================== -->
+<!-- ==================== FORMAS DE AQUISIÇÃO ==================== -->
+<section id="aquisicao" class="border-t border-verde/15 bg-white py-20 lg:py-28">
+  <div class="mx-auto max-w-7xl px-5 lg:px-8">
+    <div class="max-w-2xl">
+      <h2 class="font-titulo text-4xl font-semibold leading-tight text-verde sm:text-5xl">Como a propriedade de um imóvel é adquirida</h2>
+      <p class="mt-5 text-lg">O papel do registro muda conforme a origem do direito. Estas são as três situações mais ligadas à regularização.</p>
+    </div>
+    <div class="mt-12 grid gap-10 lg:grid-cols-3">
+      <article class="border-t border-verde/20 pt-6">
+        <h3 class="font-titulo text-3xl font-semibold leading-tight text-verde">Compra, doação ou permuta</h3>
+        <p class="mt-4">Entre pessoas vivas, a propriedade passa ao novo titular com o registro do título na matrícula. Enquanto isso não ocorre, quem vendeu ou doou continua a constar como dono.</p>
+        <p class="mt-4 text-sm"><strong class="font-semibold text-tinta">Base legal:</strong> Código Civil, art. 1.245</p>
+      </article>
+      <article class="border-t border-verde/20 pt-6">
+        <h3 class="font-titulo text-3xl font-semibold leading-tight text-verde">Herança</h3>
+        <p class="mt-4">A herança passa aos herdeiros no momento do falecimento, antes de qualquer registro. O inventário e o registro da partilha definem a parte de cada um e atualizam a matrícula.</p>
+        <p class="mt-4 text-sm"><strong class="font-semibold text-tinta">Base legal:</strong> Código Civil, art. 1.784</p>
+      </article>
+      <article class="border-t border-verde/20 pt-6">
+        <h3 class="font-titulo text-3xl font-semibold leading-tight text-verde">Usucapião</h3>
+        <p class="mt-4">A propriedade é adquirida pela posse, no prazo e nas condições da lei. A decisão, na Justiça ou no cartório, reconhece esse direito e permite levá-lo à matrícula.</p>
+        <p class="mt-4 text-sm"><strong class="font-semibold text-tinta">Base legal:</strong> Código Civil, art. 1.238, entre outros</p>
+      </article>
+    </div>
+    <p class="mt-10 max-w-3xl">Por isso, uma matrícula desatualizada não significa, por si só, falta de direito. Ela indica que é preciso examinar os documentos e a história do imóvel.</p>
+  </div>
+</section>
+
+<!-- ==================== 3. AS PENDÊNCIAS ==================== -->
 <section id="problema" class="bg-suave py-20 lg:py-28">
   <div class="mx-auto max-w-7xl px-5 lg:px-8">
     <div class="max-w-2xl">
-      <h2 class="font-titulo text-4xl font-semibold leading-tight text-verde sm:text-5xl">Os riscos do imóvel irregular</h2>
-      <p class="mt-5 text-lg">A irregularidade costuma passar despercebida no dia a dia. Ela aparece na venda, no financiamento ou na sucessão, quando há menos tempo para resolver.</p>
+      <h2 class="font-titulo text-4xl font-semibold leading-tight text-verde sm:text-5xl">Como as pendências podem afetar o imóvel</h2>
+      <p class="mt-5 text-lg">Os efeitos variam conforme o tipo de pendência. Costumam ser notados na venda, no financiamento ou na sucessão.</p>
     </div>
 
     <div class="mt-12 grid gap-6 lg:grid-cols-3">
       <article class="border-t-4 border-claro bg-white p-8">
-        <!-- Fonte secundária (imprensa). Se obtiver o levantamento original da Anoreg-BR, troque o link abaixo. -->
-        <h3 class="font-titulo text-[2rem] font-semibold leading-tight text-verde">Desvalorização de 35% a 50%</h3>
-        <p class="mt-4">É quanto um imóvel irregular pode perder do valor de mercado na hora da venda. A falta de documentação reduz o número de interessados e pesa na negociação.</p>
-        <p class="mt-4 text-sm">Fonte: levantamento da Anoreg-BR, citado pelo <a class="underline decoration-claro underline-offset-4 hover:decoration-verde" href="https://atarde.com.br/imobiliario/imoveis-perdem-ate-50-do-valor-de-mercado-por-detalhe-importante-1330852" target="_blank" rel="noopener">jornal A Tarde</a>. Varia conforme o imóvel, a região e o tipo de pendência.</p>
+        <h3 class="font-titulo text-[2rem] font-semibold leading-tight text-verde">Como a documentação pode afetar a venda</h3>
+        <p class="mt-4">Pendências na matrícula podem limitar as formas de pagamento, alongar a negociação e exigir providências antes da escritura. O efeito sobre o preço depende do imóvel, da pendência e do acordo entre as partes.</p>
       </article>
       <article class="border-t-4 border-claro bg-white p-8">
-        <h3 class="font-titulo text-[2rem] font-semibold leading-tight text-verde">Comprador sem financiamento</h3>
-        <p class="mt-4">O banco recebe o próprio imóvel em garantia e, por isso, analisa a matrícula. Com pendências no registro, o crédito tende a ser recusado e a venda fica restrita a quem paga à vista.</p>
+        <h3 class="font-titulo text-[2rem] font-semibold leading-tight text-verde">Análise do financiamento</h3>
+        <p class="mt-4">O banco recebe o próprio imóvel em garantia e, por isso, analisa a matrícula. Conforme a pendência e as regras da instituição, o crédito pode ser recusado ou depender de regularização prévia.</p>
       </article>
       <article class="border-t-4 border-claro bg-white p-8">
-        <h3 class="font-titulo text-[2rem] font-semibold leading-tight text-verde">Patrimônio exposto</h3>
-        <p class="mt-4">Se o imóvel continua em nome de terceiro, pode sofrer penhora ou bloqueio judicial por dívidas que não são suas. Na sucessão, a pendência passa para os herdeiros e pode gerar conflitos.</p>
+        <h3 class="font-titulo text-[2rem] font-semibold leading-tight text-verde">Dívidas e sucessão</h3>
+        <p class="mt-4">Se a compra não foi registrada, dívidas de quem consta na matrícula podem levar a penhora ou bloqueio do imóvel. Existem meios de defesa, que dependem de prova. Na sucessão, a pendência passa a ser tratada pelos herdeiros.</p>
       </article>
     </div>
   </div>
@@ -163,7 +187,7 @@
     <!-- Ícones: traço principal #1E6B38, detalhe #7BB638 -->
     <div class="mt-14 grid gap-x-12 gap-y-12 md:grid-cols-2 lg:grid-cols-3">
       <article class="flex flex-col items-start border-t border-verde/20 pt-6">
-        <p class="mb-6 rounded-sm bg-suave px-2.5 py-1 text-[13px] font-medium lg:max-xl:text-xs leading-snug text-verde">Cartório ou Justiça</p>
+        <p class="mb-6 rounded-sm bg-suave px-2.5 py-1 text-[0.8125rem] font-medium lg:max-xl:text-xs leading-snug text-verde">Cartório ou Justiça</p>
         <svg class="h-12 w-12" viewBox="0 0 48 48" fill="none" stroke="#1E6B38" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 22 24 7l18 15M11 18v23h26V18"/><g stroke="#7BB638"><circle cx="24" cy="25" r="4"/><path d="M24 29v8m0-3h3.5"/></g></svg>
         <h3 class="mt-5 font-titulo text-2xl font-semibold leading-tight text-verde">Usucapião (extrajudicial e judicial)</h3>
         <p class="mt-3">Reconhecimento da propriedade para quem exerce a posse pelo tempo e nas condições previstos em lei, em cartório ou por ação judicial.</p>
@@ -171,35 +195,35 @@
         <a href="/usucapiao" class="mt-auto inline-block pt-5 font-semibold leading-snug text-verde underline decoration-claro decoration-2 underline-offset-[6px] hover:decoration-verde">Ver modalidades, prazos e requisitos&nbsp;→</a>
       </article>
       <article class="flex flex-col items-start border-t border-verde/20 pt-6">
-        <p class="mb-6 rounded-sm bg-suave px-2.5 py-1 text-[13px] font-medium lg:max-xl:text-xs leading-snug text-verde">Via Extrajudicial ou Judicial</p>
+        <p class="mb-6 rounded-sm bg-suave px-2.5 py-1 text-[0.8125rem] font-medium lg:max-xl:text-xs leading-snug text-verde">Via Extrajudicial ou Judicial</p>
         <svg class="h-12 w-12" viewBox="0 0 48 48" fill="none" stroke="#1E6B38" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m13 15 11-9 11 9v9H13z"/><g stroke="#7BB638"><path d="M24 24v7M10 36v-5h28v5M24 31v5"/><circle cx="10" cy="39" r="3"/><circle cx="24" cy="39" r="3"/><circle cx="38" cy="39" r="3"/></g></svg>
         <h3 class="mt-5 font-titulo text-2xl font-semibold leading-tight text-verde">Inventário e partilha de imóveis</h3>
-        <p class="mt-3">Transferência dos bens aos herdeiros, por escritura pública ou processo judicial, com o registro da partilha na matrícula de cada imóvel.</p>
+        <p class="mt-3">Formalização da partilha entre os herdeiros, por escritura pública ou processo judicial, com o registro da partilha na matrícula de cada imóvel.</p>
         <a href="/inventario" class="mt-auto inline-block pt-5 font-semibold leading-snug text-verde underline decoration-claro decoration-2 underline-offset-[6px] hover:decoration-verde">Ver prazos, imposto e etapas&nbsp;→</a>
       </article>
       <article class="flex flex-col items-start border-t border-verde/20 pt-6">
-        <p class="mb-6 rounded-sm bg-suave px-2.5 py-1 text-[13px] font-medium lg:max-xl:text-xs leading-snug text-verde">Para compra quitada sem escritura</p>
+        <p class="mb-6 rounded-sm bg-suave px-2.5 py-1 text-[0.8125rem] font-medium lg:max-xl:text-xs leading-snug text-verde">Para compra quitada sem escritura</p>
         <svg class="h-12 w-12" viewBox="0 0 48 48" fill="none" stroke="#1E6B38" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M36 22V13l-8-8H9v38h15M28 5v8h8M15 20h13M15 27h9"/><g stroke="#7BB638"><circle cx="35" cy="33" r="7"/><path d="m32 33 2.2 2.2 4-4.4"/></g></svg>
         <h3 class="mt-5 font-titulo text-2xl font-semibold leading-tight text-verde">Adjudicação compulsória</h3>
         <p class="mt-3">Para quem pagou o imóvel e não recebeu a escritura, porque o vendedor se recusa, faleceu ou não é localizado. Pode tramitar em cartório ou em juízo.</p>
         <a href="/adjudicacao-compulsoria" class="mt-auto inline-block pt-5 font-semibold leading-snug text-verde underline decoration-claro decoration-2 underline-offset-[6px] hover:decoration-verde">Ver requisitos e etapas&nbsp;→</a>
       </article>
       <article class="flex flex-col items-start border-t border-verde/20 pt-6">
-        <p class="mb-6 rounded-sm bg-suave px-2.5 py-1 text-[13px] font-medium lg:max-xl:text-xs leading-snug text-verde">Regularização na Prefeitura e Matrícula</p>
+        <p class="mb-6 rounded-sm bg-suave px-2.5 py-1 text-[0.8125rem] font-medium lg:max-xl:text-xs leading-snug text-verde">Regularização na Prefeitura e Matrícula</p>
         <svg class="h-12 w-12" viewBox="0 0 48 48" fill="none" stroke="#1E6B38" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 42h38M9 42V22L21 12l12 10v20M17 42V31h8v11"/><g stroke="#7BB638"><path d="M38 6v12M32 12h12M38 28h6"/></g></svg>
         <h3 class="mt-5 font-titulo text-2xl font-semibold leading-tight text-verde">Averbação de construção e demolição</h3>
         <p class="mt-3">Atualização da matrícula para que ela descreva o que de fato existe no terreno: casa, ampliação, reforma com acréscimo ou demolição.</p>
         <a href="/averbacao-de-construcao" class="mt-auto inline-block pt-5 font-semibold leading-snug text-verde underline decoration-claro decoration-2 underline-offset-[6px] hover:decoration-verde">Ver documentos e etapas&nbsp;→</a>
       </article>
       <article class="flex flex-col items-start border-t border-verde/20 pt-6">
-        <p class="mb-6 rounded-sm bg-suave px-2.5 py-1 text-[13px] font-medium lg:max-xl:text-xs leading-snug text-verde">Em conjunto com Engenheiro/Topógrafo</p>
+        <p class="mb-6 rounded-sm bg-suave px-2.5 py-1 text-[0.8125rem] font-medium lg:max-xl:text-xs leading-snug text-verde">Em conjunto com Engenheiro/Topógrafo</p>
         <svg class="h-12 w-12" viewBox="0 0 48 48" fill="none" stroke="#1E6B38" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 14 26-5 5 27-31 4z"/><g fill="#fff" stroke="#7BB638"><circle cx="9" cy="14" r="3.5"/><circle cx="35" cy="9" r="3.5"/><circle cx="40" cy="36" r="3.5"/><circle cx="9" cy="40" r="3.5"/></g></svg>
         <h3 class="mt-5 font-titulo text-2xl font-semibold leading-tight text-verde">Retificação de área e georreferenciamento</h3>
         <p class="mt-3">Correção de medidas, divisas e confrontações que não correspondem à realidade, em conjunto com o profissional técnico responsável pelo levantamento.</p>
         <a href="/retificacao-de-area" class="mt-auto inline-block pt-5 font-semibold leading-snug text-verde underline decoration-claro decoration-2 underline-offset-[6px] hover:decoration-verde">Ver quando cabe e etapas&nbsp;→</a>
       </article>
       <article class="flex flex-col items-start border-t border-verde/20 pt-6">
-        <p class="mb-6 rounded-sm bg-suave px-2.5 py-1 text-[13px] font-medium lg:max-xl:text-xs leading-snug text-verde">Abertura de Matrícula</p>
+        <p class="mb-6 rounded-sm bg-suave px-2.5 py-1 text-[0.8125rem] font-medium lg:max-xl:text-xs leading-snug text-verde">Abertura de Matrícula</p>
         <svg class="h-12 w-12" viewBox="0 0 48 48" fill="none" stroke="#1E6B38" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9h36v30H6z"/><g stroke="#7BB638"><path d="M24 9v30" stroke-dasharray="4 4"/><path d="M19 24h-7m3-3-3 3 3 3M29 24h7m-3-3 3 3-3 3"/></g></svg>
         <h3 class="mt-5 font-titulo text-2xl font-semibold leading-tight text-verde">Desmembramento, unificação e contratos de gaveta</h3>
         <p class="mt-3">Divisão ou junção de terrenos, com abertura das matrículas correspondentes, e regularização de <a href="/adjudicacao-compulsoria" class="text-verde underline decoration-claro underline-offset-4 hover:decoration-verde">compras feitas por contrato particular</a> sem registro.</p>
@@ -241,7 +265,7 @@
       </li>
       <li class="relative pl-24 lg:p-0">
         <span class="absolute left-0 top-0 grid h-16 w-16 place-items-center rounded-full border-[3px] border-verde bg-verde font-titulo text-3xl font-bold text-white lg:relative">3</span>
-        <h3 class="font-titulo text-2xl font-semibold leading-tight text-verde lg:mt-7">Protocolo, acompanhamento e registro definitivo</h3>
+        <h3 class="font-titulo text-2xl font-semibold leading-tight text-verde lg:mt-7">Protocolo, acompanhamento e registro</h3>
         <p class="mt-3">Protocolo do pedido, resposta às exigências do cartório ou do juízo e acompanhamento até a decisão. Se o pedido for deferido, o ato é levado à matrícula.</p>
       </li>
     </ol>
@@ -249,19 +273,19 @@
 </section>
 
 <!-- ==================== TRIAGEM INICIAL DO IMÓVEL ====================
-     Não envia nem armazena dados: as respostas apenas montam o texto da mensagem de WhatsApp. -->
+     Não envia nem armazena dados: as respostas apenas montam o resumo exibido na tela. -->
 <section id="triagem" class="bg-white py-20 lg:py-28">
   <div class="mx-auto grid max-w-7xl gap-12 px-5 lg:grid-cols-12 lg:gap-16 lg:px-8">
     <div class="lg:col-span-5">
-      <h2 class="font-titulo text-4xl font-semibold leading-tight text-verde sm:text-5xl">Triagem Inicial do Imóvel</h2>
-      <p class="mt-5 text-lg">Responda ao que souber, em quatro passos. O resumo entra na mensagem de WhatsApp, que você pode ler e alterar antes de enviar. Os campos com * são obrigatórios.</p>
-      <div class="mt-10 hidden border-l-4 border-claro pl-6 lg:block">
-        <p class="font-semibold text-verde">Sua mensagem até aqui</p>
-        <p id="t-previa" class="mt-3 whitespace-pre-line break-words">Olá, gostaria de agendar uma análise documental de imóvel.</p>
-      </div>
+      <h2 class="font-titulo text-4xl font-semibold leading-tight text-verde sm:text-5xl">Contato para análise do imóvel</h2>
+      <p class="mt-5 text-lg">Fale direto pelo WhatsApp ou por telefone. Se preferir, organize as informações antes de conversar.</p>
+{{>contato-direto}}
     </div>
 
-    <form id="form-triagem" data-lead action="https://wa.me/{{WHATSAPP}}" method="get" target="_blank" class="bg-suave p-6 sm:p-10 lg:col-span-7">
+    <details id="organizar" class="self-start bg-suave lg:col-span-7">
+{{>organizar-titulo}}
+    <form id="form-triagem" data-lead method="dialog" hidden class="px-6 pb-8 sm:px-10 sm:pb-10">
+{{>aviso-privacidade}}
       <fieldset data-grupo="Situação">
         <legend class="font-titulo text-2xl font-semibold leading-tight text-verde">1. Qual é a situação principal?</legend>
         <div class="mt-4 grid gap-3 sm:grid-cols-2">
@@ -290,27 +314,21 @@
       <fieldset class="mt-9">
         <legend class="font-titulo text-2xl font-semibold leading-tight text-verde">4. Seus dados e o resumo do caso</legend>
         <div class="mt-4 grid gap-6 sm:grid-cols-2">
-        <div>
-          <label for="f-nome" class="block font-semibold text-tinta">Seu nome <span aria-hidden="true">*</span></label>
-          <input id="f-nome" data-rotulo="Nome" data-valida="nome" type="text" maxlength="80" autocomplete="name" required aria-describedby="e-f-nome" class="campo">
-          <p id="e-f-nome" class="erro" hidden></p>
-        </div>
-        <div>
-          <label for="f-telefone" class="block font-semibold text-tinta">Telefone com DDD <span aria-hidden="true">*</span></label>
-          <input id="f-telefone" data-rotulo="Telefone" data-valida="telefone" type="tel" inputmode="tel" maxlength="20" autocomplete="tel" placeholder="(11) 99999-9999" required aria-describedby="e-f-telefone" class="campo">
-          <p id="e-f-telefone" class="erro" hidden></p>
+        <div class="sm:col-span-2">
+          <label for="f-nome" class="block font-semibold text-tinta">Seu nome</label>
+          <input id="f-nome" data-rotulo="Nome" type="text" maxlength="80" autocomplete="name" class="campo">
         </div>
         </div>
         <div class="mt-6">
-        <label for="f-resumo" class="block font-semibold text-tinta">Resumo do caso <span aria-hidden="true">*</span></label>
-        <textarea id="f-resumo" data-rotulo="Resumo do caso" data-valida="resumo" rows="4" maxlength="600" required aria-describedby="e-f-resumo" placeholder="Conte em poucas linhas o que aconteceu com o imóvel." class="campo"></textarea>
-        <p id="e-f-resumo" class="erro" hidden></p>
+        <label for="f-resumo" class="block font-semibold text-tinta">Resumo do caso</label>
+        <textarea id="f-resumo" data-rotulo="Resumo do caso" rows="4" maxlength="600" placeholder="Conte em poucas linhas o que aconteceu com o imóvel." class="campo"></textarea>
         </div>
+{{>telefone-alternativo}}
       </fieldset>
-      <input type="hidden" name="text" value="Olá, gostaria de agendar uma análise documental de imóvel.">
-      <button type="submit" class="mt-9 block w-full rounded bg-verde px-7 py-4 text-center font-semibold text-white transition-colors hover:bg-claro hover:text-tinta">Iniciar conversa no WhatsApp com esse resumo</button>
-      <p class="mt-4 text-sm">Este site não armazena suas respostas: elas seguem apenas na mensagem que você envia pelo WhatsApp. A triagem é informativa e não substitui a análise jurídica. Prefere telefone? Ligue para <a href="tel:{{TEL_LINK}}" class="whitespace-nowrap font-medium text-verde underline underline-offset-4">{{TELEFONE}}</a>.</p>
+{{>resumo}}
+      <p class="mt-4 text-sm">A triagem é informativa e não substitui a análise jurídica. Prefere telefone? Ligue para <a href="tel:{{TEL_LINK}}" class="whitespace-nowrap font-medium text-verde underline underline-offset-4">{{TELEFONE}}</a>.</p>
     </form>
+    </details>
   </div>
 </section>
 
@@ -319,28 +337,25 @@
   <div class="mx-auto grid max-w-7xl gap-8 px-5 lg:grid-cols-12 lg:gap-16 lg:px-8">
     <div class="lg:col-span-5">
       <h2 class="font-titulo text-4xl font-semibold leading-tight text-verde sm:text-5xl">Um escritório de Itu para quem precisa regularizar o imóvel</h2>
-      <!-- INSERIR FOTO DA FACHADA OU EQUIPE AQUI (opcional). Retire os sinais de comentário desta linha:
-      <img src="/assets/fachada.jpg" alt="Fachada do escritório Justiniano em Itu/SP" class="mt-8 aspect-[4/3] w-full object-cover" loading="lazy">
-      -->
     </div>
     <div class="lg:col-span-7">
       <div class="space-y-5 text-lg">
-        <p>A Justiniano Advocacia e Consultoria une a tradição da advocacia, feita de estudo e proximidade com o cliente, à prática do direito imobiliário e registral.</p>
+        <p>A Justiniano Advocacia e Consultoria atua em direito imobiliário, notarial e registral, com foco na regularização de imóveis.</p>
         <p>O trabalho começa pela matrícula. A partir dela, o escritório organiza os documentos, traduz as exigências do cartório e indica o procedimento adequado, para que você decida com informação.</p>
       </div>
       <dl class="mt-10 divide-y divide-verde/15 border-y border-verde/15">
         <div class="py-5 sm:grid sm:grid-cols-5 sm:gap-6"><dt class="font-semibold text-verde sm:col-span-2">Presencial e 100% digital</dt><dd class="mt-1 sm:col-span-3 sm:mt-0">O escritório atende presencialmente em Itu/SP e de forma 100% digital quem está em outras cidades e estados do Brasil.</dd></div>
-        <div class="py-5 sm:grid sm:grid-cols-5 sm:gap-6"><dt class="font-semibold text-verde sm:col-span-2">Atendimento personalizado</dt><dd class="mt-1 sm:col-span-3 sm:mt-0">Cada imóvel tem um histórico, e a análise é individual.</dd></div>
-        <div class="py-5 sm:grid sm:grid-cols-5 sm:gap-6"><dt class="font-semibold text-verde sm:col-span-2">Segurança jurídica</dt><dd class="mt-1 sm:col-span-3 sm:mt-0">Orientação baseada na lei e nas normas dos cartórios, com os riscos expostos desde o início.</dd></div>
-        <div class="py-5 sm:grid sm:grid-cols-5 sm:gap-6"><dt class="font-semibold text-verde sm:col-span-2">Desburocratização</dt><dd class="mt-1 sm:col-span-3 sm:mt-0">Quando a lei permite, a via extrajudicial é avaliada como alternativa ao processo.</dd></div>
+        <div class="py-5 sm:grid sm:grid-cols-5 sm:gap-6"><dt class="font-semibold text-verde sm:col-span-2">Análise individual</dt><dd class="mt-1 sm:col-span-3 sm:mt-0">Cada imóvel tem um histórico, e a orientação depende dos seus documentos.</dd></div>
+        <div class="py-5 sm:grid sm:grid-cols-5 sm:gap-6"><dt class="font-semibold text-verde sm:col-span-2">Riscos informados</dt><dd class="mt-1 sm:col-span-3 sm:mt-0">Orientação baseada na lei e nas normas dos cartórios, com os riscos expostos desde o início.</dd></div>
+        <div class="py-5 sm:grid sm:grid-cols-5 sm:gap-6"><dt class="font-semibold text-verde sm:col-span-2">Cartório ou Justiça</dt><dd class="mt-1 sm:col-span-3 sm:mt-0">Quando a lei permite, a via extrajudicial é avaliada como alternativa ao processo.</dd></div>
       </dl>
     </div>
   </div>
 
   <!-- ========== CURRÍCULO DO ADVOGADO ========== -->
   <div id="curriculo" class="mx-auto mt-20 grid max-w-7xl items-start gap-10 px-5 lg:mt-28 lg:grid-cols-12 lg:gap-16 lg:px-8">
-    <!-- FOTO DO ADVOGADO (embutida no arquivo) -->
-    <img src="/assets/diego-justiniano-900.webp" srcset="/assets/diego-justiniano-480.webp 480w, /assets/diego-justiniano-900.webp 900w" sizes="(min-width: 1024px) 470px, (min-width: 490px) 448px, calc(100vw - 40px)" width="900" height="1190" loading="lazy" decoding="async" alt="Retrato de Diego Justiniano da Silva, de terno escuro e gravata azul, com os braços cruzados" class="h-auto w-full max-w-md border-b-4 border-claro lg:sticky lg:top-28 lg:col-span-5 lg:max-w-none">
+    <!-- FOTO DO ADVOGADO -->
+    <img src="/assets/diego-justiniano-900.webp" srcset="/assets/diego-justiniano-480.webp 480w, /assets/diego-justiniano-900.webp 900w" sizes="(min-width: 64em) 470px, (min-width: 30.625em) 448px, calc(100vw - 40px)" width="900" height="1190" loading="lazy" decoding="async" alt="Retrato de Diego Justiniano da Silva, de terno escuro e gravata azul, com os braços cruzados" class="h-auto w-full max-w-md border-b-4 border-claro lg:sticky lg:top-28 lg:col-span-5 lg:max-w-none">
     <div class="lg:col-span-7">
       <h3 class="font-titulo text-4xl font-semibold leading-tight text-verde">Diego Justiniano da Silva</h3>
       <p class="mt-2 font-semibold text-tinta">Advogado responsável<br>OAB/SP nº&nbsp;376.601</p>
@@ -358,57 +373,57 @@
     <div class="lg:col-span-4">
       <h2 class="font-titulo text-4xl font-semibold leading-tight text-verde sm:text-5xl">Perguntas frequentes</h2>
       <p class="mt-5">As respostas são gerais e informativas. A orientação para o seu caso depende da análise dos documentos.</p>
-      <a href="{{WA}}" target="_blank" rel="noopener" class="mt-7 inline-block font-semibold text-verde underline decoration-claro decoration-2 underline-offset-8 hover:decoration-verde">Agendar análise documental</a>
+      <a href="{{WA}}" target="_blank" rel="noopener" class="mt-7 inline-block font-semibold text-verde underline decoration-claro decoration-2 underline-offset-8 hover:decoration-verde">Conversar pelo WhatsApp</a>
     </div>
 
     <div class="border-t border-verde/20 lg:col-span-8">
       <div class="border-b border-verde/20">
-        <h3><button type="button" class="faq-pergunta flex w-full items-center justify-between gap-6 py-6 text-left font-semibold text-verde sm:text-lg" aria-expanded="true" aria-controls="faq-1">
+        <h3><span class="faq-pergunta flex w-full items-center justify-between gap-6 py-6 text-left font-semibold text-verde sm:text-lg" data-resposta="faq-1">
           Contrato de gaveta garante a propriedade do imóvel?
-          <svg class="faq-sinal h-6 w-6 shrink-0" viewBox="0 0 24 24" fill="none" stroke="#1E6B38" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
-        </button></h3>
-        <div id="faq-1" class="faq-resposta aberta"><div><p class="max-w-2xl pb-7">Não. O contrato vale entre as partes que o assinaram, mas a propriedade de um imóvel comprado só se transfere com o registro do título na matrícula (art. 1.245 do Código Civil). Até lá, o vendedor continua sendo o dono perante terceiros. O contrato, porém, é um documento relevante e pode servir de base para a regularização, por escritura, adjudicação compulsória ou usucapião, conforme o caso.</p></div></div>
+          <svg hidden class="faq-sinal h-6 w-6 shrink-0" viewBox="0 0 24 24" fill="none" stroke="#1E6B38" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
+        </span></h3>
+        <div id="faq-1" class="faq-resposta aberta"><div><p class="max-w-2xl pb-7">Não. O contrato vale entre as partes que o assinaram, mas a propriedade de um imóvel comprado se transfere com o registro do título na matrícula (art. 1.245 do Código Civil). Até o registro, o vendedor continua a ser tratado como dono. O contrato, porém, é um documento relevante e pode servir de base para a regularização, por escritura, adjudicação compulsória ou usucapião, conforme o caso.</p></div></div>
       </div>
       <div class="border-b border-verde/20">
-        <h3><button type="button" class="faq-pergunta flex w-full items-center justify-between gap-6 py-6 text-left font-semibold text-verde sm:text-lg" aria-expanded="false" aria-controls="faq-2">
+        <h3><span class="faq-pergunta flex w-full items-center justify-between gap-6 py-6 text-left font-semibold text-verde sm:text-lg" data-resposta="faq-2">
           É possível fazer usucapião diretamente em cartório?
-          <svg class="faq-sinal h-6 w-6 shrink-0" viewBox="0 0 24 24" fill="none" stroke="#1E6B38" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
-        </button></h3>
+          <svg hidden class="faq-sinal h-6 w-6 shrink-0" viewBox="0 0 24 24" fill="none" stroke="#1E6B38" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
+        </span></h3>
         <div id="faq-2" class="faq-resposta"><div><p class="max-w-2xl pb-7">Sim. O art. 216-A da Lei de Registros Públicos (Lei nº 6.015/1973) permite o pedido diretamente no Cartório de Registro de Imóveis, com representação obrigatória por advogado ou defensor público. São exigidos, entre outros documentos, ata notarial, planta com memorial descritivo e certidões. Se houver impugnação fundamentada ou se os requisitos não forem atendidos, a questão pode ser levada à via judicial.</p></div></div>
       </div>
       <div class="border-b border-verde/20">
-        <h3><button type="button" class="faq-pergunta flex w-full items-center justify-between gap-6 py-6 text-left font-semibold text-verde sm:text-lg" aria-expanded="false" aria-controls="faq-3">
+        <h3><span class="faq-pergunta flex w-full items-center justify-between gap-6 py-6 text-left font-semibold text-verde sm:text-lg" data-resposta="faq-3">
           Como regularizar uma construção que não consta na matrícula?
-          <svg class="faq-sinal h-6 w-6 shrink-0" viewBox="0 0 24 24" fill="none" stroke="#1E6B38" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
-        </button></h3>
+          <svg hidden class="faq-sinal h-6 w-6 shrink-0" viewBox="0 0 24 24" fill="none" stroke="#1E6B38" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
+        </span></h3>
         <div id="faq-3" class="faq-resposta"><div><p class="max-w-2xl pb-7">Por meio da averbação da construção no Cartório de Registro de Imóveis. Em geral, é preciso regularizar a obra na Prefeitura, obter o habite-se ou documento equivalente e apresentar a certidão de regularidade fiscal da obra, quando exigida. Se a construção não atende às normas municipais, avalia-se antes a possibilidade de adequação ou de regularização específica no município.</p></div></div>
       </div>
       <div class="border-b border-verde/20">
-        <h3><button type="button" class="faq-pergunta flex w-full items-center justify-between gap-6 py-6 text-left font-semibold text-verde sm:text-lg" aria-expanded="false" aria-controls="faq-4">
+        <h3><span class="faq-pergunta flex w-full items-center justify-between gap-6 py-6 text-left font-semibold text-verde sm:text-lg" data-resposta="faq-4">
           Posso vender um imóvel recebido de herança antes do inventário?
-          <svg class="faq-sinal h-6 w-6 shrink-0" viewBox="0 0 24 24" fill="none" stroke="#1E6B38" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
-        </button></h3>
+          <svg hidden class="faq-sinal h-6 w-6 shrink-0" viewBox="0 0 24 24" fill="none" stroke="#1E6B38" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
+        </span></h3>
         <div id="faq-4" class="faq-resposta"><div><p class="max-w-2xl pb-7">Sem inventário, a venda não pode ser registrada em nome do comprador da forma habitual. Existem alternativas previstas em lei, como a cessão de direitos hereditários por escritura pública e a venda pelo inventariante durante o inventário, com autorização judicial ou, no inventário em cartório, mediante os requisitos das normas do CNJ. Cada uma tem condições e riscos próprios, que devem ser avaliados antes de assinar qualquer documento.</p></div></div>
       </div>
       <div class="border-b border-verde/20">
-        <h3><button type="button" class="faq-pergunta flex w-full items-center justify-between gap-6 py-6 text-left font-semibold text-verde sm:text-lg" aria-expanded="false" aria-controls="faq-5">
+        <h3><span class="faq-pergunta flex w-full items-center justify-between gap-6 py-6 text-left font-semibold text-verde sm:text-lg" data-resposta="faq-5">
           Quais documentos devo separar para a análise?
-          <svg class="faq-sinal h-6 w-6 shrink-0" viewBox="0 0 24 24" fill="none" stroke="#1E6B38" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
-        </button></h3>
+          <svg hidden class="faq-sinal h-6 w-6 shrink-0" viewBox="0 0 24 24" fill="none" stroke="#1E6B38" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
+        </span></h3>
         <div id="faq-5" class="faq-resposta"><div><p class="max-w-2xl pb-7">Se tiver, separe a matrícula atualizada do imóvel, o contrato ou a escritura, os recibos de pagamento, o carnê de IPTU ou o ITR e os seus documentos pessoais. Em caso de herança, inclua a certidão de óbito e os documentos dos herdeiros. A falta de algum deles não impede a primeira análise, pois parte pode ser obtida nos órgãos competentes.</p></div></div>
       </div>
       <div class="border-b border-verde/20">
-        <h3><button type="button" class="faq-pergunta flex w-full items-center justify-between gap-6 py-6 text-left font-semibold text-verde sm:text-lg" aria-expanded="false" aria-controls="faq-6">
+        <h3><span class="faq-pergunta flex w-full items-center justify-between gap-6 py-6 text-left font-semibold text-verde sm:text-lg" data-resposta="faq-6">
           Moro em outra cidade ou estado. O escritório pode me atender?
-          <svg class="faq-sinal h-6 w-6 shrink-0" viewBox="0 0 24 24" fill="none" stroke="#1E6B38" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
-        </button></h3>
+          <svg hidden class="faq-sinal h-6 w-6 shrink-0" viewBox="0 0 24 24" fill="none" stroke="#1E6B38" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
+        </span></h3>
         <div id="faq-6" class="faq-resposta"><div><p class="max-w-2xl pb-7">Sim. O escritório atende presencialmente em Itu/SP e de forma 100% digital clientes de todo o Brasil. As conversas podem ser por telefone, WhatsApp ou videochamada, e os documentos podem ser enviados em formato digital. Se algum ato do cartório ou do processo exigir comparecimento ou via original, isso é informado com antecedência.</p></div></div>
       </div>
       <div class="border-b border-verde/20">
-        <h3><button type="button" class="faq-pergunta flex w-full items-center justify-between gap-6 py-6 text-left font-semibold text-verde sm:text-lg" aria-expanded="false" aria-controls="faq-7">
+        <h3><span class="faq-pergunta flex w-full items-center justify-between gap-6 py-6 text-left font-semibold text-verde sm:text-lg" data-resposta="faq-7">
           Quanto tempo leva a regularização?
-          <svg class="faq-sinal h-6 w-6 shrink-0" viewBox="0 0 24 24" fill="none" stroke="#1E6B38" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
-        </button></h3>
+          <svg hidden class="faq-sinal h-6 w-6 shrink-0" viewBox="0 0 24 24" fill="none" stroke="#1E6B38" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
+        </span></h3>
         <div id="faq-7" class="faq-resposta"><div><p class="max-w-2xl pb-7">Não há prazo único. Ele depende do tipo de pendência, da documentação disponível, das exigências do cartório ou da Prefeitura e, na via judicial, do andamento do processo. A análise documental permite indicar as etapas previstas e os fatores que podem alongar o procedimento.</p></div></div>
       </div>
     </div>
@@ -422,19 +437,15 @@
     <div class="grid gap-12 md:grid-cols-2 lg:grid-cols-12">
 
       <div class="lg:col-span-4">
-        <!-- INSERIR LOGO JUSTINIANO AQUI -->
-        <!-- Versão branca. Para usar o arquivo oficial, troque o <svg> por:
-             <img src="/assets/logo-justiniano-branca.svg" alt="Justiniano Advocacia e Consultoria" class="w-60"> -->
-        <svg class="logo-branca w-60" viewBox="0 -1 1136 632" role="img" aria-label="Justiniano Advocacia e Consultoria"><use href="/assets/logo.svg#logo-monograma"/><use href="/assets/logo.svg#logo-nome"/></svg>
-        <!-- FIM DA LOGO -->
+        <svg class="logo-branca w-60 max-w-full" viewBox="0 -1 1136 632" role="img" aria-label="Justiniano Advocacia e Consultoria"><use href="/assets/logo.svg#logo-monograma"/><use href="/assets/logo.svg#logo-nome"/></svg>
       </div>
 
 {{>contato}}
 
-      <nav class="lg:col-span-3" aria-label="Rodapé">
+      <nav id="navegacao" tabindex="-1" class="lg:col-span-3" aria-label="Rodapé">
         <ul>
           <li><a class="inline-block py-1.5 hover:underline" href="/">Início</a></li>
-          <li><a class="inline-block py-1.5 hover:underline" href="#problema">O Problema</a></li>
+          <li><a class="inline-block py-1.5 hover:underline" href="#problema">Pendências</a></li>
           <li><a class="inline-block py-1.5 hover:underline" href="#servicos">Serviços</a></li>
           <li><a class="inline-block py-1.5 hover:underline" href="#como-funciona">Como Funciona</a></li>
           <li><a class="inline-block py-1.5 hover:underline" href="#escritorio">O Escritório</a></li>
@@ -449,18 +460,8 @@
   </div>
 </footer>
 
-<!-- ==================== 9. WHATSAPP FLUTUANTE ==================== -->
-<a href="{{WA}}" target="_blank" rel="noopener" aria-label="Conversar pelo WhatsApp" class="fixed bottom-5 right-5 z-40 hidden h-14 w-14 place-items-center rounded-full bg-verde text-white shadow-lg ring-2 ring-white transition-colors hover:bg-claro hover:text-tinta md:grid">
-  <svg class="h-7 w-7" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="{{WAICON}}"/></svg>
-</a>
-
-<!-- Barra fixa, apenas no celular -->
-<div class="fixed inset-x-0 bottom-0 z-40 grid grid-cols-2 gap-3 border-t border-white/25 bg-verde px-4 py-2.5 md:hidden">
-  <a href="#triagem" class="grid min-h-[2.75rem] place-items-center whitespace-nowrap rounded bg-white px-2 text-[15px] font-semibold text-verde">Fazer Triagem</a>
-  <a href="{{WA}}" target="_blank" rel="noopener" class="flex min-h-[2.75rem] items-center justify-center gap-2 whitespace-nowrap rounded border border-white px-2 text-[15px] font-semibold text-white">
-    <svg class="h-5 w-5" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="{{WAICON}}"/></svg>WhatsApp</a>
-</div>
-
+<!-- ==================== 9. CONTATO RÁPIDO E AVISOS ==================== -->
+{{>contato-rapido}}
 <script src="/assets/site.js" defer></script>
 
 </body>

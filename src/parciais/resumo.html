@@ -1,0 +1,19 @@
+      <!-- Resumo editável e ações. Nada do que está no formulário entra em link ou é enviado:
+           "Copiar resumo" copia o texto visível e "Abrir WhatsApp" leva só a saudação da página. -->
+      <details id="f-previa" class="mt-8 border-y border-verde/20" open>
+        <summary class="flex min-h-[3.25rem] cursor-pointer list-none items-center justify-between gap-4 py-3 font-semibold text-verde [&::-webkit-details-marker]:hidden">Resumo para copiar
+          <svg class="seta h-5 w-5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+        </summary>
+        <div class="pb-5">
+          <label for="f-texto" class="text-sm">Este é o texto que será copiado. Altere ou apague o que quiser.</label>
+          <textarea id="f-texto" rows="8" maxlength="1800" autocomplete="off" aria-describedby="f-estado" placeholder="Suas respostas aparecem aqui. Você também pode escrever direto." class="campo leading-relaxed"></textarea>
+          <p id="f-estado" class="mt-3 text-sm" aria-live="polite">O resumo acompanha suas respostas.</p>
+          <button id="f-refazer" type="button" class="min-h-[2.75rem] text-sm font-semibold text-verde underline decoration-claro decoration-2 underline-offset-4" hidden>Refazer com as respostas</button>
+        </div>
+      </details>
+      <div class="mt-8 grid gap-3 sm:grid-cols-2">
+        <button id="f-copiar" type="button" class="rounded border-2 border-verde bg-white px-6 py-4 text-center font-semibold text-verde transition-colors hover:bg-verde hover:text-white">Copiar resumo</button>
+        <a href="{{WA}}" target="_blank" rel="noopener" class="rounded border-2 border-verde bg-verde px-6 py-4 text-center font-semibold text-white transition-colors hover:border-claro hover:bg-claro hover:text-tinta">Abrir WhatsApp</a>
+      </div>
+      <p id="f-aviso" class="mt-4 font-medium text-tinta" role="status"></p>
+      <p class="mt-4 text-sm">O resumo não vai junto: o WhatsApp abre só com a saudação. Copie o texto, abra a conversa e cole.</p>

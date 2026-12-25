@@ -1,1 +1,6 @@
-<!-- RASTREAMENTO: cole aqui o código do Google Tag Manager, Google Ads ou Meta. Ele entra em todas as páginas no próximo build. Eventos disponíveis: veja o LEIA-ME.md -->
+<!-- MÍDIA OPCIONAL, desativada por padrão. Não cole códigos aqui: configure "midia" no site.config.json (docs/medicao.md).
+     Com "ativa": false, nada deste arquivo chega ao site. -->
+{{#midia}}
+<script id="midia-config" type="application/json">{{MIDIA_JSON}}</script>
+<script src="/assets/midia.js" defer></script>
+{{/midia}}
