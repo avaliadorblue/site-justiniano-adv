@@ -1,0 +1,11 @@
+      <!-- Reutilizável: sem ids, pode aparecer mais de uma vez na página. Os campos ocultos de origem são criados por src/rastreamento/atribuicao.ts -->
+      <form data-newsletter method="post" action="/api/newsletter/subscribe" class="mt-6 space-y-4">
+        <label class="block font-medium text-tinta">E-mail<input name="email" type="email" autocomplete="email" maxlength="254" required class="campo mt-1"></label>
+        <label class="block font-medium text-tinta">Nome (opcional)<input name="nome" type="text" autocomplete="given-name" maxlength="80" class="campo mt-1"></label>
+        <label class="block font-medium text-tinta">Assunto de interesse (opcional)
+          <select name="tema" class="campo mt-1"><option value="">Todos</option><option value="usucapiao">Usucapião</option><option value="regularizacao">Regularização de imóveis</option><option value="adjudicacao">Adjudicação compulsória</option><option value="inventario">Inventário</option><option value="construcao">Averbação de construção</option><option value="area">Retificação de área</option><option value="loteamento">Loteamento irregular</option><option value="rural">Imóvel rural</option><option value="compra">Compra de imóvel</option><option value="cartorio">Cartório</option></select></label>
+        <label class="absolute -left-[9999px]" aria-hidden="true">Não preencha<input name="site_url" type="text" tabindex="-1" autocomplete="off"></label>
+        <label class="flex gap-3 text-sm"><input name="aceite" type="checkbox" required class="mt-0.5 h-5 w-5 shrink-0 accent-verde"><span>Autorizo o escritório a me enviar conteúdos informativos por e-mail. Posso cancelar quando quiser. Veja o <a href="/privacidade#newsletter" target="_blank" rel="noopener" class="font-medium text-verde underline underline-offset-4">aviso de privacidade</a>.</span></label>
+        <button type="submit" class="min-h-[2.75rem] rounded border-2 border-verde bg-verde px-6 py-3 font-semibold text-white transition-colors hover:bg-white hover:text-verde">Receber conteúdos</button>
+        <p data-aviso role="status" class="font-medium text-tinta"></p>
+      </form>

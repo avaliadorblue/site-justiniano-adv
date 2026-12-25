@@ -1,0 +1,18 @@
+{{#newsletter}}
+<section id="newsletter" class="border-t border-verde/15 bg-suave py-16 lg:py-20" hidden>
+  <div class="mx-auto max-w-xl px-5">
+    <h2 class="font-titulo text-3xl font-semibold leading-tight text-verde">Conteúdos informativos por e-mail</h2>
+    <p class="mt-3">Textos sobre registro, documentos e procedimentos imobiliários. Não são consulta nem substituem a análise de um caso.</p>
+{{>newsletter-form}}
+  </div>
+</section>
+{{#newsletterModal}}
+<dialog id="newsletter-modal" aria-labelledby="newsletter-modal-titulo" class="w-[min(32rem,calc(100vw-2rem))] rounded bg-white p-6 text-grafite">
+  <div class="flex items-start justify-between gap-4">
+    <h2 id="newsletter-modal-titulo" class="font-titulo text-2xl font-semibold leading-tight text-verde">Conteúdos informativos por e-mail</h2>
+    <button type="button" data-fechar class="min-h-[2.75rem] shrink-0 px-2 font-semibold text-verde underline underline-offset-4">Fechar</button>
+  </div>
+{{>newsletter-form}}
+</dialog>
+{{/newsletterModal}}
+{{/newsletter}}
