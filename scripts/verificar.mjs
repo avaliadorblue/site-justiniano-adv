@@ -1,6 +1,7 @@
 // Confere o conteúdo de dist/ e interrompe o build se algo estiver faltando
 import fs from 'node:fs';
 import path from 'node:path';
+import { lerAmbiente } from './ambiente.mjs';
 const dist = path.resolve(import.meta.dirname, '..', 'dist');
 const erros = [], html = {}, dados = {};
 // Tipos reais de página. Toda página nova é tratada como de tema, com todas as exigências, até entrar aqui (e no build, em "tipo").
@@ -70,7 +71,7 @@ for (const [f, h] of Object.entries(html)) {
 }
 // Fontes: nenhum exemplo, nem comentado, aponta para arquivo ausente; a saudação e o endereço do WhatsApp só nascem da primeira linha da página
 {
-  const src = path.resolve(dist, '..', 'src'), gerados = ['site.js', 'midia.js'], nomesAssets = [...fs.readdirSync(path.join(src, 'assets')), ...gerados];
+  const src = path.resolve(dist, '..', 'src'), gerados = ['site.js', 'rastreamento.js'], nomesAssets = [...fs.readdirSync(path.join(src, 'assets')), ...gerados];
   for (const pasta of ['paginas', 'parciais']) for (const f of fs.readdirSync(path.join(src, pasta))) {
     const s = fs.readFileSync(path.join(src, pasta, f), 'utf8'), corpo = s.replace(/^<!--pagina .*-->\n/, '');
     for (const m of s.matchAll(/\/assets\/([\w.-]+)/g)) if (!nomesAssets.includes(m[1])) erros.push(`src/${pasta}/${f}: referência a arquivo ausente src/assets/${m[1]}`);
@@ -157,20 +158,28 @@ const politica = html['privacidade.html'] ?? '', minuta = dados['privacidade.htm
 if (!politica) erros.push('falta privacidade.html');
 else if (minuta && !(/id="minuta"/.test(politica) && /name="robots" content="noindex"/.test(politica))) erros.push('privacidade.html: minuta sem o aviso visível ou sem noindex');
 else if (!minuta && /data-pendente|id="minuta"|noindex/.test(politica)) erros.push('privacidade.html: versão final ainda tem itens a confirmar ou marcas de minuta');
-// Medição: um só canal, sem confirmação de contato; mídia ausente por padrão e, se ativa, atrás da escolha
+// Medição: site.js não envia nada; rastreamento e newsletter ausentes por padrão e, se ligados, atrás da escolha
 const recursos = Object.fromEntries(fs.readdirSync(path.join(dist, 'assets')).filter(f => f.endsWith('.js')).map(f => [f, fs.readFileSync(path.join(dist, 'assets', f), 'utf8')]));
-const siteJs = recursos[Object.keys(recursos).find(f => f.startsWith('site.'))] ?? '', midiaJs = recursos[Object.keys(recursos).find(f => f.startsWith('midia.'))], ativa = cfg.midia?.ativa === true;
+const recurso = nome => recursos[Object.keys(recursos).find(f => f.startsWith(nome + '.'))], siteJs = recurso('site') ?? '', rastroJs = recurso('rastreamento');
+const amb = lerAmbiente(path.resolve(dist, '..')), ligado = amb.midia || amb.newsletter;
 if (/dataLayer|https?:\/\/(?!wa\.me|www\.instagram)[a-z]/.test(siteJs) || /\b(fetch|sendBeacon|XMLHttpRequest|WebSocket)\b/.test(siteJs)) erros.push('site.js: a medição própria não pode usar dataLayer nem enviar dados');
-if (/formulario_whatsapp|clique_whatsapp/.test(siteJs + (midiaJs ?? ''))) erros.push('evento antigo ainda presente (veja a migração em docs/medicao.md)');
-if (/generate_lead|qualify_lead|confirmad|['"`](Lead|Contact|Schedule|SubmitApplication)['"`]|ev=(Lead|Contact)/.test(siteJs + (midiaJs ?? ''))) erros.push('o navegador não pode registrar lead ou contato confirmado');
-if (!ativa && midiaJs) erros.push('mídia desativada, mas midia.js está em dist/');
-if (ativa && minuta) erros.push('mídia ativa com o aviso de privacidade em minuta');
+if (/formulario_whatsapp|clique_whatsapp/.test(siteJs + (rastroJs ?? ''))) erros.push('evento antigo ainda presente');
+if (/generate_lead|qualify_lead|confirmad|['"`](Lead|Contact|Schedule|SubmitApplication)['"`]|ev=(Lead|Contact)/.test(siteJs)) erros.push('site.js não pode registrar lead ou contato confirmado');
+if (!ligado !== !rastroJs) erros.push('rastreamento.js só pode existir em dist/ com rastreamento ou newsletter ligados');
+if (ligado && minuta) erros.push('rastreamento ou newsletter ligados com o aviso de privacidade em minuta');
 for (const [f, h] of Object.entries(html)) {
   if (!/<body data-pagina="[a-z0-9_-]+" data-tipo="(inicial|tema|institucional|erro)"/.test(h)) erros.push(`${f}: falta o identificador de página para a medição`);
-  if (!ativa) { if (/midia-/.test(h)) erros.push(`${f}: escolha de publicidade sem finalidade configurada`); continue; }
+  if (!amb.newsletter && /data-newsletter/.test(h)) erros.push(`${f}: cadastro de newsletter sem o recurso ligado`);
+  if (!amb.midia) { if (/midia-/.test(h)) erros.push(`${f}: escolha de publicidade sem finalidade configurada`); continue; }
   const estilo = id => h.match(new RegExp(`<button id="${id}" type="button" class="([^"]*)"`))?.[1];
-  if (!/<section id="midia-escolha"[^>]*\shidden/.test(h) || !estilo('midia-recusar') || estilo('midia-recusar') !== estilo('midia-aceitar')) erros.push(`${f}: aceitar e recusar devem existir com o mesmo destaque`);
+  if (!/<section id="midia-escolha"[^>]*\shidden/.test(h) || !estilo('midia-recusar') || estilo('midia-recusar') !== estilo('midia-aceitar')) erros.push(`${f}: aceitar e rejeitar devem existir com o mesmo destaque`);
+  if (/id="midia-(analytics|marketing)"[^>]*\schecked/.test(h)) erros.push(`${f}: preferência opcional já marcada`);
   if (!/<footer[\s\S]*id="midia-gerir"[\s\S]*<\/footer>/.test(h)) erros.push(`${f}: falta a gestão da escolha no rodapé`);
+}
+// Nenhum identificador ou segredo escrito no código: só variáveis de ambiente
+{
+  const raiz = path.resolve(dist, '..'), arquivos = ['src', 'servidor', 'scripts'].flatMap(d => fs.readdirSync(path.join(raiz, d), { recursive: true }).map(f => path.join(d, f))).filter(f => /\.(ts|js|mjs|html|css)$/.test(f)).concat('site.config.json', 'wrangler.jsonc');
+  for (const f of arquivos) if (/\b(GTM-[A-Z0-9]{5,}|G-[A-Z0-9]{8,}|AW-\d{6,}|EAA[A-Za-z0-9]{20,}|xkeysib-\w+|re_[A-Za-z0-9]{16,}|[0-9a-f]{32}-us\d+)\b/.test(fs.readFileSync(path.join(raiz, f), 'utf8'))) erros.push(`${f}: identificador ou segredo escrito no código`);
 }
 if (erros.length) { console.error('Verificação reprovada:\n- ' + erros.join('\n- ')); process.exit(1); }
 console.log(`Verificação aprovada: ${Object.keys(html).length} páginas, links, âncoras, metatags, formulários e rodapé OAB.`);
