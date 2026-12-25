@@ -1,6 +1,6 @@
 # Site da Justiniano Advocacia e Consultoria
 
-HTML estático, sem servidor e sem banco de dados. Requer Node.js 22 ou mais novo só para gerar e publicar.
+HTML estático, sem banco de dados. Um Worker pequeno (`servidor/`) responde só a `/api/*` e fica inativo sem configuração. Requer Node.js 22.18 ou mais novo para gerar e publicar.
 
 A pasta `docs/` e o `RELATORIO-FINAL.md`, citados aqui e em comentários do código, são documentos internos e não estão neste repositório. Consulte-os antes de publicar ou ativar anúncios.
 
@@ -13,7 +13,7 @@ A pasta `docs/` e o `RELATORIO-FINAL.md`, citados aqui e em comentários do cód
 Para ver no computador antes: `npm run preview` e abrir http://localhost:8787.
 As páginas não funcionam corretamente com duplo clique no arquivo: use o preview.
 
-Alternativa sem terminal: no painel da Cloudflare, criar um projeto do Pages por envio direto e enviar a pasta `dist/`.
+Alternativa sem terminal: no painel da Cloudflare, criar um projeto do Pages por envio direto e enviar a pasta `dist/`. Assim, as rotas `/api/*` não existem.
 
 ## Alterar
 
@@ -34,14 +34,14 @@ Alternativa sem terminal: no painel da Cloudflare, criar um projeto do Pages por
 | Rodapé: advogado, OAB e aviso legal | `src/parciais/identificacao.html` |
 | Aviso de privacidade (página, em minuta) | `src/paginas/privacidade.html` |
 | Aviso curto antes do formulário | `src/parciais/aviso-privacidade.html` |
-| Google Tag Manager, Google Ads, Meta (desativados) | `midia`, em `site.config.json`; leia antes `docs/medicao.md` |
+| Google, Meta e newsletter (desativados) | Variáveis de ambiente: `TRACKING_SETUP.md` |
 
 Depois de qualquer alteração, rode `npm test` e, se tudo passar, `npm run deploy`. Não edite `dist/`: ela é refeita a cada build.
 A variável de ambiente `WHATSAPP_NUMERO`, se definida no build, vale mais que o `site.config.json` só para o WhatsApp. O telefone de voz vem sempre de `telefoneExibido`.
 
 ## Privacidade
 
-As respostas ficam só na memória da página. O link do WhatsApp leva apenas a saudação, que revela o assunto da página; o resumo sai do site somente se o visitante copiar e colar. Depois do envio, o WhatsApp e o escritório tratam a mensagem.
+As respostas da triagem ficam só na memória da página. O link do WhatsApp leva apenas a saudação, que revela o assunto da página; o resumo sai do site somente se o visitante copiar e colar. Depois do envio, o WhatsApp e o escritório tratam a mensagem.
 
 Os textos jurídicos foram revistos e aguardam aprovação do advogado responsável: veja o antes e depois em `docs/revisao-comunicacao.md`. O build recusa a volta das alegações retiradas.
 
@@ -64,8 +64,9 @@ O build e a publicação não precisam de navegador. Para os testes, instale o C
 | Comando | O que faz |
 |---|---|
 | `npm run build` | Gera `dist/` e roda as verificações estáticas |
-| `npm run lint` | ESLint em `src/`, `scripts/` e `testes/` |
-| `npm run test:estatico` | Confirma que o build e o verificador reprovam 31 erros simulados; não usa navegador |
+| `npm run tipos` | `tsc --noEmit` no código do navegador e do Worker |
+| `npm run lint` | ESLint em todo o projeto |
+| `npm run test:estatico` | Confirma que o build e o verificador reprovam erros simulados e testa a API sem rede; não usa navegador |
 | `npm run test:comportamento` | Contato, triagem, FAQ, menu, barra, sem JavaScript, falhas simuladas, medição, rotas e mídia simulada |
 | `npm run test:acessibilidade` | axe-core e percurso por teclado, em celular e computador |
 | `npm test` | Todos os anteriores |
@@ -79,8 +80,8 @@ Links, telefone, navegação e FAQ funcionam direto do HTML. O menu, o FAQ recol
 
 ## Medição e anúncios
 
-Cada ação gera um único evento `site:medicao` em `window`. Ele não sai do navegador, não fica guardado e não usa `dataLayer`. Google e Meta estão **desativados**: `"midia.ativa": false` no `site.config.json`.
+Cada ação gera um único evento `site:medicao` em `window`. Ele não sai do navegador, não fica guardado e não usa `dataLayer`. Google, Meta e newsletter estão **desativados** até existirem variáveis de ambiente e aprovação. Eventos, consentimento, configuração e testes: `TRACKING_SETUP.md`.
 
 `whatsapp_tentativa` indica que alguém tocou no botão. **Não é contato recebido.** O número de conversas reais vem da contagem feita no atendimento.
 
-Eventos, migração dos nomes antigos (`formulario_whatsapp` e `clique_whatsapp`), configuração de cada plataforma, testes e conciliação: `docs/medicao.md`.
+Migração dos nomes antigos (`formulario_whatsapp` e `clique_whatsapp`) e conciliação com o atendimento: `docs/medicao.md`.
