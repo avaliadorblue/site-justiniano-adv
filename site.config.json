@@ -3,5 +3,18 @@
   "telefoneExibido": "(11) 4813-3970",
   "dominio": "https://www.justiniano.adv.br",
   "instagram": "justinianoadvocacia",
-  "perfilGoogle": "https://share.google/SQiHeMAWk85dvlHH9"
+  "perfilGoogle": "https://share.google/SQiHeMAWk85dvlHH9",
+  "ads": {
+    "ativo": false,
+    "host": "www.justiniano.adv.br",
+    "google": {
+      "id": "",
+      "rotuloWhatsApp": "",
+      "rotuloTelefone": ""
+    },
+    "meta": {
+      "pixelId": ""
+    },
+    "versaoPreferencias": 1
+  }
 }

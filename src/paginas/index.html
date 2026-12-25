@@ -31,8 +31,9 @@
 {{>rastreamento}}
 </head>
 
-<body data-pagina="{{PAGINA}}" data-tipo="{{TIPO_PAGINA}}" data-area="Direito Imobiliário, Notarial e Registral" class="font-texto text-base leading-relaxed text-grafite antialiased">
+<body data-pagina="{{PAGINA}}" data-tipo="{{TIPO_PAGINA}}" class="font-texto text-base leading-relaxed text-grafite antialiased">
 <a href="#conteudo" class="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[60] focus:bg-white focus:px-4 focus:py-3 focus:text-verde">Ir para o conteúdo</a>
+{{>consentimento}}
 
 <!-- ==================== 1. HEADER FIXO ==================== -->
 <header id="topo" class="fixed inset-x-0 top-0 z-50 border-b border-verde/10 bg-white">
@@ -52,7 +53,7 @@
     </nav>
 
     <div class="flex items-center gap-3">
-      <a href="{{CONTATO}}" class="hidden whitespace-nowrap rounded bg-verde px-5 py-3 text-sm font-semibold text-white transition-colors hover:bg-claro hover:text-tinta md:inline-block">Falar com o Escritório</a>
+      <a href="{{CONTATO}}" class="hidden whitespace-nowrap rounded bg-verde px-5 py-3 text-sm font-semibold text-white transition-colors hover:bg-claro hover:text-tinta md:inline-block">Informações de atendimento</a>
 {{>menu-reserva}}
       <button id="menu-botao" type="button" hidden class="grid h-11 w-11 place-items-center rounded text-verde xl:hidden" aria-expanded="false" aria-controls="menu-movel" aria-label="Abrir menu">
         <svg class="h-7 w-7" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path id="menu-icone" d="M4 7h16M4 12h16M4 17h16"/></svg>
@@ -66,7 +67,7 @@
     <a class="block border-b border-verde/10 py-4 font-medium" href="#atendimento">Atendimento Online</a>
     <a class="block border-b border-verde/10 py-4 font-medium" href="#faq">Dúvidas</a>
     <a class="block border-b border-verde/10 py-4 font-medium" href="#contato">Contato</a>
-    <a href="{{CONTATO}}" class="mt-3 block rounded bg-verde px-5 py-4 text-center font-semibold text-white md:hidden">Falar com o Escritório</a>
+    <a href="{{CONTATO}}" class="mt-3 block rounded bg-verde px-5 py-4 text-center font-semibold text-white md:hidden">Informações de atendimento</a>
 {{>menu-identificacao}}
   </nav>
 </header>
@@ -77,12 +78,13 @@
 <section id="inicio" class="relative overflow-hidden bg-white pt-20">
   <div class="degrade-hero absolute bottom-0 right-0 top-20 hidden w-[34%] lg:block" aria-hidden="true"></div>
   <div class="relative mx-auto grid max-w-7xl items-center lg:min-h-[min(44rem,calc(100vh-5rem))] lg:grid-cols-12 lg:gap-10 lg:px-8">
-    <div class="px-5 py-14 sm:py-20 lg:col-span-7 lg:px-0 lg:pr-6">
-      <h1 class="font-titulo text-[2.6rem] font-semibold leading-[1.06] text-verde sm:text-6xl xl:text-[4.1rem]">Direito imobiliário explicado com clareza, onde você estiver.</h1>
-      <p class="mt-7 max-w-xl text-lg">Diego Justiniano é advogado em Itu/SP e atua em direito imobiliário, notarial e registral. O escritório atende online clientes de todo o Brasil e recebe presencialmente em Itu.</p>
-      <div class="mt-9 flex flex-col gap-5 sm:flex-row sm:items-center sm:gap-7">
-        <a href="{{CONTATO}}" class="rounded bg-verde px-7 py-4 text-center font-semibold text-white transition-colors hover:bg-claro hover:text-tinta">Conversar pelo WhatsApp</a>
-        <a href="#atuacao" class="py-2 text-center font-medium text-verde underline decoration-claro decoration-2 underline-offset-8 hover:decoration-verde">Conhecer as áreas de atuação</a>
+    <div class="px-5 pb-14 pt-8 sm:py-20 lg:col-span-7 lg:px-0 lg:pr-6">
+      <h1 class="font-titulo text-[2.1rem] font-semibold leading-[1.08] text-verde sm:text-5xl xl:text-[3.6rem]">Direito imobiliário em Itu/SP, do contrato ao cartório</h1>
+      <p class="mt-5 max-w-xl text-lg">Este site apresenta o advogado Diego Justiniano, as formas de atendimento e dez temas de direito imobiliário. Escolha uma área para conhecer os documentos, as etapas e os limites de cada procedimento.</p>
+      <p class="mt-5 max-w-xl border-l-4 border-claro pl-4 text-sm leading-relaxed"><strong class="font-semibold text-tinta">Diego Justiniano da Silva</strong>, advogado, <span class="whitespace-nowrap font-semibold text-tinta">OAB/SP nº 376.601</span><br>Atendimento presencial em Itu/SP e online para todo o Brasil.</p>
+      <div class="mt-7 flex flex-col gap-3 sm:flex-row sm:items-center sm:gap-7">
+        <a href="#atuacao" class="rounded bg-verde px-7 py-4 text-center font-semibold text-white transition-colors hover:bg-claro hover:text-tinta">Ver áreas de atuação</a>
+        <a href="{{CONTATO}}" class="py-2 text-center font-medium text-verde underline decoration-claro decoration-2 underline-offset-8 hover:decoration-verde">Informações de atendimento</a>
       </div>
     </div>
     <figure class="hero-ficha px-5 pt-10 sm:px-16 lg:col-span-5 lg:p-0">
@@ -95,25 +97,8 @@
   </div>
 </section>
 
-<!-- ==================== O ADVOGADO ==================== -->
-<section id="advogado" class="bg-suave py-20 lg:py-28">
-  <div class="mx-auto grid max-w-7xl gap-10 px-5 lg:grid-cols-12 lg:gap-16 lg:px-8">
-    <div class="lg:col-span-5">
-      <h2 class="font-titulo text-4xl font-semibold leading-tight text-verde sm:text-5xl">Formação voltada ao imóvel, do contrato ao cartório</h2>
-      <div class="mt-6 space-y-5 text-lg">
-        <p>Diego Justiniano da Silva atua em direito imobiliário, notarial e registral, com foco na regularização de imóveis. Sua formação reúne o processo civil, a prática dos cartórios e o mercado imobiliário.</p>
-        <p>O trabalho começa pela leitura dos documentos. A partir dela, o cliente recebe os caminhos possíveis, com os requisitos e os riscos de cada um, para decidir com informação.</p>
-        <p><strong class="block font-semibold text-tinta">OAB/SP nº&nbsp;376.601</strong>{{>instagram}}</p>
-      </div>
-    </div>
-    <div class="lg:col-span-7 lg:-mt-8">
-{{>formacao}}
-    </div>
-  </div>
-</section>
-
 <!-- ==================== ATUAÇÃO ==================== -->
-<section id="atuacao" class="bg-white py-20 lg:py-28">
+<section id="atuacao" class="border-t border-verde/15 bg-white py-20 lg:py-28">
   <div class="mx-auto max-w-7xl px-5 lg:px-8">
     <div class="max-w-2xl">
       <h2 class="font-titulo text-4xl font-semibold leading-tight text-verde sm:text-5xl">Áreas de atuação</h2>
@@ -126,7 +111,7 @@
           <p class="mt-2">Quando a matrícula não conta a história completa.</p>
         </div>
         <ul class="mt-4 grid gap-x-10 sm:grid-cols-2 lg:col-span-8 lg:-mt-5">
-          <li class="border-b border-verde/15"><a href="/regularizacao-de-imoveis" class="group block py-5"><span class="font-semibold leading-snug text-verde underline decoration-claro decoration-2 underline-offset-[6px] group-hover:decoration-verde">Regularização de imóveis&nbsp;→</span><span class="mt-2 block">Visão geral das pendências, dos caminhos e uma triagem inicial.</span></a></li>
+          <li class="border-b border-verde/15"><a href="/regularizacao-de-imoveis" class="group block py-5"><span class="font-semibold leading-snug text-verde underline decoration-claro decoration-2 underline-offset-[6px] group-hover:decoration-verde">Regularização de imóveis&nbsp;→</span><span class="mt-2 block">Visão geral das pendências, de como identificá-las e dos temas relacionados.</span></a></li>
           <li class="border-b border-verde/15"><a href="/usucapiao" class="group block py-5"><span class="font-semibold leading-snug text-verde underline decoration-claro decoration-2 underline-offset-[6px] group-hover:decoration-verde">Usucapião&nbsp;→</span><span class="mt-2 block">Propriedade reconhecida pela posse, em cartório ou na Justiça.</span></a></li>
           <li class="border-b border-verde/15"><a href="/averbacao-de-construcao" class="group block py-5"><span class="font-semibold leading-snug text-verde underline decoration-claro decoration-2 underline-offset-[6px] group-hover:decoration-verde">Averbação de construção&nbsp;→</span><span class="mt-2 block">Casa, ampliação ou demolição que não consta na matrícula.</span></a></li>
           <li class="border-b border-verde/15"><a href="/retificacao-de-area" class="group block py-5"><span class="font-semibold leading-snug text-verde underline decoration-claro decoration-2 underline-offset-[6px] group-hover:decoration-verde">Retificação de área e desmembramento&nbsp;→</span><span class="mt-2 block">Medidas erradas, divisão e união de terrenos.</span></a></li>
@@ -162,6 +147,23 @@
           <li class="border-b border-verde/15"><a href="/imovel-rural" class="group block py-5"><span class="font-semibold leading-snug text-verde underline decoration-claro decoration-2 underline-offset-[6px] group-hover:decoration-verde">Imóvel rural&nbsp;→</span><span class="mt-2 block">Cadastros, divisão e venda de sítios e chácaras.</span></a></li>
         </ul>
       </div>
+    </div>
+  </div>
+</section>
+
+<!-- ==================== O ADVOGADO ==================== -->
+<section id="advogado" class="bg-suave py-20 lg:py-28">
+  <div class="mx-auto grid max-w-7xl gap-10 px-5 lg:grid-cols-12 lg:gap-16 lg:px-8">
+    <div class="lg:col-span-5">
+      <h2 class="font-titulo text-4xl font-semibold leading-tight text-verde sm:text-5xl">Formação voltada ao imóvel, do contrato ao cartório</h2>
+      <div class="mt-6 space-y-5 text-lg">
+        <p>Diego Justiniano da Silva atua em direito imobiliário, notarial e registral, com foco na regularização de imóveis. Sua formação reúne o processo civil, a prática dos cartórios e o mercado imobiliário.</p>
+        <p>O trabalho começa pela leitura dos documentos. A partir dela, o cliente recebe os caminhos possíveis, com os requisitos e os riscos de cada um, para decidir com informação.</p>
+        <p><strong class="block font-semibold text-tinta">OAB/SP nº&nbsp;376.601</strong>{{>instagram}}</p>
+      </div>
+    </div>
+    <div class="lg:col-span-7 lg:-mt-8">
+{{>formacao}}
     </div>
   </div>
 </section>
@@ -269,7 +271,6 @@
     </div>
   </div>
 </section>
-{{>newsletter}}
 </main>
 
 <!-- ==================== 8. RODAPÉ ==================== -->

@@ -29,8 +29,9 @@
 {{>rastreamento}}
 </head>
 
-<body data-pagina="{{PAGINA}}" data-tipo="{{TIPO_PAGINA}}" data-area="Atuação em Cartório" class="font-texto text-base leading-relaxed text-grafite antialiased">
+<body data-pagina="{{PAGINA}}" data-tipo="{{TIPO_PAGINA}}" class="font-texto text-base leading-relaxed text-grafite antialiased">
 <a href="#conteudo" class="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[60] focus:bg-white focus:px-4 focus:py-3 focus:text-verde">Ir para o conteúdo</a>
+{{>consentimento}}
 
 <!-- ==================== 1. HEADER FIXO ==================== -->
 <header id="topo" class="fixed inset-x-0 top-0 z-50 border-b border-verde/10 bg-white">
@@ -56,7 +57,7 @@
     </nav>
 
     <div class="flex items-center gap-3">
-      <a href="#analise" class="hidden whitespace-nowrap rounded bg-verde px-5 py-3 text-sm font-semibold text-white transition-colors hover:bg-claro hover:text-tinta md:inline-block">Ver Contatos</a>
+      <a href="#analise" class="hidden whitespace-nowrap rounded bg-verde px-5 py-3 text-sm font-semibold text-white transition-colors hover:bg-claro hover:text-tinta md:inline-block">Informações de atendimento</a>
 {{>menu-reserva}}
       <button id="menu-botao" type="button" hidden class="grid h-11 w-11 place-items-center rounded text-verde xl:hidden" aria-expanded="false" aria-controls="menu-movel" aria-label="Abrir menu">
         <svg class="h-7 w-7" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path id="menu-icone" d="M4 7h16M4 12h16M4 17h16"/></svg>
@@ -70,7 +71,7 @@
     <a class="block border-b border-verde/10 py-4 font-medium" href="#nota-devolutiva">Nota Devolutiva</a>
     <a class="block border-b border-verde/10 py-4 font-medium" href="#passo-a-passo">Passo a Passo</a>
     <a class="block py-4 font-medium" href="#faq">FAQ</a>
-    <a href="#analise" class="mt-3 block rounded bg-verde px-5 py-4 text-center font-semibold text-white md:hidden">Ver Contatos</a>
+    <a href="#analise" class="mt-3 block rounded bg-verde px-5 py-4 text-center font-semibold text-white md:hidden">Informações de atendimento</a>
 {{>menu-identificacao}}
   </nav>
 </header>
@@ -81,16 +82,15 @@
 <section id="inicio" class="relative overflow-hidden bg-white pt-[7.25rem]">
   <div class="degrade-hero absolute bottom-0 right-0 top-[7.25rem] hidden w-[36%] lg:block" aria-hidden="true"></div>
   <div class="relative mx-auto grid max-w-7xl items-center lg:min-h-[min(44rem,calc(100vh-7.25rem))] lg:grid-cols-12 lg:gap-10 lg:px-8">
-    <div class="px-5 py-14 sm:py-20 lg:col-span-7 lg:px-0 lg:pr-6">
+    <div class="px-5 pb-14 pt-8 sm:py-20 lg:col-span-7 lg:px-0 lg:pr-6">
 {{>trilha}}
-      <p class="text-[0.8125rem] font-semibold tracking-wide text-grafite">ATUAÇÃO EM CARTÓRIO • ITU/SP E REGIÃO</p>
-      <h1 class="mt-5 font-titulo text-[2.4rem] font-semibold leading-[1.08] text-verde sm:text-5xl xl:text-[3.6rem]">Escritura, registro e exigências: orientação jurídica em cartório</h1>
-      <p class="mt-6 max-w-xl text-lg">Quando a lei permite, a regularização de imóveis pode tramitar sem processo judicial. O escritório prepara os documentos, acompanha o protocolo e orienta a resposta quando o cartório devolve o título.</p>
-      <div class="mt-9 flex flex-col gap-5 sm:flex-row sm:items-center sm:gap-7">
-        <a href="{{CONTATO}}" class="rounded bg-verde px-7 py-4 text-center font-semibold text-white transition-colors hover:bg-claro hover:text-tinta">Conversar pelo WhatsApp</a>
-        <a href="#nota-devolutiva" class="py-2 text-center font-medium text-verde underline decoration-claro decoration-2 underline-offset-8 hover:decoration-verde">Recebi uma nota devolutiva</a>
+      <h1 class="font-titulo text-[2.1rem] font-semibold leading-[1.08] text-verde sm:text-5xl xl:text-[3.6rem]">Escritura, registro e nota devolutiva em cartório</h1>
+      <p class="mt-5 max-w-xl text-lg">Na compra de um imóvel, a escritura formaliza o negócio, e o registro na matrícula transfere a propriedade. Esta página explica a função de cada cartório e como ler uma nota devolutiva.</p>
+      <p class="mt-5 max-w-xl border-l-4 border-claro pl-4 text-sm leading-relaxed"><strong class="font-semibold text-tinta">Diego Justiniano da Silva</strong>, advogado, <span class="whitespace-nowrap font-semibold text-tinta">OAB/SP nº 376.601</span><br>Atendimento presencial em Itu/SP e online para todo o Brasil.</p>
+      <div class="mt-7 flex flex-col gap-3 sm:flex-row sm:items-center sm:gap-7">
+        <a href="{{CONTATO}}" class="rounded bg-verde px-7 py-4 text-center font-semibold text-white transition-colors hover:bg-claro hover:text-tinta">Informações de atendimento</a>
+        <a href="#nota-devolutiva" class="py-2 text-center font-medium text-verde underline decoration-claro decoration-2 underline-offset-8 hover:decoration-verde">Como ler uma nota devolutiva</a>
       </div>
-      <p class="mt-9 max-w-xl border-t border-verde/20 pt-5 text-sm leading-relaxed">Advogado responsável: Diego Justiniano da Silva, <span class="whitespace-nowrap font-semibold text-tinta">OAB/SP nº 376.601</span></p>
     </div>
     <!-- Ilustração (exemplo fictício) -->
     <div class="hero-ficha px-5 py-12 sm:px-16 lg:col-span-5 lg:p-0">
@@ -168,9 +168,15 @@
 <section id="nota-devolutiva" class="bg-suave py-20 lg:py-28">
   <div class="mx-auto max-w-7xl px-5 lg:px-8">
     <div class="max-w-3xl">
-      <h2 class="font-titulo text-4xl font-semibold leading-tight text-verde sm:text-5xl">Recebeu uma nota devolutiva?</h2>
-      <p class="mt-5 text-lg">A nota devolutiva não é uma recusa definitiva. É a lista, por escrito, do que o oficial entende faltar para o registro. Há dois caminhos.</p>
+      <h2 class="font-titulo text-4xl font-semibold leading-tight text-verde sm:text-5xl">Como ler uma nota devolutiva</h2>
+      <p class="mt-5 text-lg">A nota devolutiva não é uma recusa definitiva. É a lista, por escrito, do que o oficial entende faltar para o registro.</p>
     </div>
+    <div class="mt-14 grid gap-x-12 gap-y-10 md:grid-cols-3">
+      <div class="border-t-2 border-verde pt-6"><h3 class="font-titulo text-3xl font-semibold leading-tight text-verde">Confira o protocolo e o prazo</h3><p class="mt-3">A nota traz o número do protocolo. A prenotação, que guarda a ordem do pedido, tem data para acabar.</p></div>
+      <div class="border-t-2 border-verde pt-6"><h3 class="font-titulo text-3xl font-semibold leading-tight text-verde">Separe exigência por exigência</h3><p class="mt-3">Cada item costuma indicar o documento, a correção ou a norma que falta atender.</p></div>
+      <div class="border-t-2 border-verde pt-6"><h3 class="font-titulo text-3xl font-semibold leading-tight text-verde">Classifique o que foi pedido</h3><p class="mt-3">Alguns itens se resolvem com uma certidão. Outros pedem mudar o título ou discutir a exigência.</p></div>
+    </div>
+    <p class="mt-12 max-w-3xl text-lg">Depois da leitura, há dois caminhos.</p>
     <p class="mt-8 inline-block rounded-sm bg-verde px-2.5 py-1 text-[0.8125rem] font-semibold text-white md:hidden">Cumprir as exigências: caminho mais comum</p>
     <table class="comparativo mt-5 w-full border-collapse text-left md:mt-12 md:bg-white">
       <thead>
@@ -212,8 +218,28 @@
   </div>
 </section>
 
+<!-- ==================== DOCUMENTOS INICIAIS E LIMITES ==================== -->
+<section id="documentos" class="bg-white py-20 lg:py-28">
+  <div class="mx-auto max-w-7xl px-5 lg:px-8">
+    <div class="grid gap-10 lg:grid-cols-12 lg:gap-16">
+      <div class="lg:col-span-5">
+        <h2 class="font-titulo text-4xl font-semibold leading-tight text-verde sm:text-5xl">Documentos para a primeira leitura</h2>
+        <p class="mt-5 text-lg">Se houver uma nota devolutiva, comece por ela: o texto completo mostra o que foi pedido e por quê.</p>
+        <p class="mt-5"><strong class="font-semibold text-tinta">Limites:</strong> a qualificação do título cabe ao oficial de registro. Cumprir uma exigência não impede que outra seja apontada em nova análise.</p>
+      </div>
+      <ul class="border-t border-verde/20 lg:col-span-7">
+        <li class="border-b border-verde/20 py-4">Nota devolutiva completa, com o número do protocolo</li>
+        <li class="border-b border-verde/20 py-4">Título apresentado: escritura, contrato ou partilha</li>
+        <li class="border-b border-verde/20 py-4">Matrícula atualizada do imóvel</li>
+        <li class="border-b border-verde/20 py-4">Certidões de estado civil das partes</li>
+        <li class="border-b border-verde/20 py-4">Guia do ITBI ou do ITCMD, se já houver</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
 <!-- ==================== PASSO A PASSO ==================== -->
-<section id="passo-a-passo" class="bg-white py-20 lg:py-28">
+<section id="passo-a-passo" class="border-t border-verde/15 bg-white py-20 lg:py-28">
   <div class="mx-auto max-w-7xl px-5 lg:px-8">
     <div class="max-w-2xl">
       <h2 class="font-titulo text-4xl font-semibold leading-tight text-verde sm:text-5xl">Como funciona o acompanhamento</h2>
@@ -246,24 +272,6 @@
     </ol>
   </div>
 </section>
-
-<!-- ==================== CONTATO ==================== -->
-<section id="analise" class="bg-suave py-20 lg:py-28">
-  <div class="mx-auto grid max-w-7xl gap-12 px-5 lg:grid-cols-12 lg:gap-16 lg:px-8">
-    <div class="lg:col-span-5">
-      <h2 class="font-titulo text-4xl font-semibold leading-tight text-verde sm:text-5xl">Informações de atendimento</h2>
-      <p class="mt-5 text-lg">Fale com o escritório pelo WhatsApp ou por telefone.</p>
-{{>aviso-contato}}
-    </div>
-
-    <div class="self-start bg-white lg:col-span-7 p-6 sm:p-10">
-{{>editor}}
-    </div>
-  </div>
-</section>
-
-<!-- ==================== O ADVOGADO (mesmo bloco das outras páginas) ==================== -->
-{{>curriculo}}
 
 <!-- ==================== FAQ ==================== -->
 <section id="faq" class="bg-suave py-20 lg:py-28">
@@ -312,6 +320,24 @@
   </div>
 </section>
 
+<!-- ==================== O ADVOGADO (mesmo bloco das outras páginas) ==================== -->
+{{>curriculo}}
+
+<!-- ==================== CONTATO ==================== -->
+<section id="analise" class="bg-suave py-20 lg:py-28">
+  <div class="mx-auto grid max-w-7xl gap-12 px-5 lg:grid-cols-12 lg:gap-16 lg:px-8">
+    <div class="lg:col-span-5">
+      <h2 class="font-titulo text-4xl font-semibold leading-tight text-verde sm:text-5xl">Informações de atendimento</h2>
+      <p class="mt-5 text-lg">Fale com o escritório pelo WhatsApp ou por telefone.</p>
+{{>aviso-contato}}
+    </div>
+
+    <div class="self-start bg-white lg:col-span-7 p-6 sm:p-10">
+{{>editor}}
+    </div>
+  </div>
+</section>
+
 <!-- ==================== OUTROS TEMAS ==================== -->
 <section id="outros-temas" class="bg-white py-16 lg:py-20">
   <div class="mx-auto max-w-7xl px-5 lg:px-8">
@@ -329,7 +355,6 @@
     </ul>
   </div>
 </section>
-{{>newsletter}}
 </main>
 
 <!-- ==================== 8. RODAPÉ ==================== -->

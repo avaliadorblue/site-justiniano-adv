@@ -1,6 +1,6 @@
-<!-- RASTREAMENTO OPCIONAL, desligado por padrão. Não cole códigos aqui: os IDs vêm de variáveis de ambiente (TRACKING_SETUP.md).
-     Sem elas, nada deste arquivo chega ao site. -->
-{{#rastreamento}}
-<script id="rastreamento-config" type="application/json">{{RASTREAMENTO_JSON}}</script>
-<script src="/assets/rastreamento.js" defer></script>
-{{/rastreamento}}
+<!-- MEDIÇÃO DE ANÚNCIOS, desligada por padrão. Não cole códigos do Google ou da Meta aqui: os IDs ficam em "ads", no site.config.json (CAMPANHAS.md).
+     Desligada, nada deste arquivo chega ao site. Não há GTM, noscript nem preconnect. -->
+{{#anuncios}}
+<script id="medicao-config" type="application/json">{{MEDICAO_JSON}}</script>
+<script src="/assets/medicao.js" defer></script>
+{{/anuncios}}

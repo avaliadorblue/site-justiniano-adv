@@ -7,24 +7,19 @@
      feita só no fim: se algo falhar antes, a página continua com links, navegação e FAQ abertos. */
   var ativacoes = [];
 
-  /* ---------- Medição própria ----------
-     Uma ação gera um único CustomEvent "site:medicao", que não sai do navegador nem fica guardado.
-     Só passam os campos e valores desta lista: nada digitado, nenhum endereço, título ou assunto.
-     São tentativas: o site não sabe se a mensagem foi enviada nem se o escritório a recebeu. */
-  var EVENTOS = {
-    whatsapp_tentativa: ['posicao', 'repeticao'], clique_telefone: ['posicao'],
-    clique_instagram: ['posicao'], clique_google: ['posicao']
-  };
-  var VALORES = {
-    posicao: ['cabecalho', 'abertura', 'contato_direto', 'aviso', 'botao_fixo', 'rodape', 'conteudo'],
-    repeticao: ['primeira', 'repetida']
-  };
-  var tentativas = 0, ultimaTentativa = -Infinity, ultimoLink;
-  function medir(evento, campos) {
+  /* ---------- Intenção de contato ----------
+     Abrir um link do WhatsApp ou do telefone gera um único CustomEvent "site:intencao_contato", com o canal e a posição na página.
+     Não sai do navegador. Só src/medicao.js o escuta, e só com anúncios ligados e autorizados. Nenhum texto, endereço ou assunto entra.
+     É uma intenção: o site não sabe se a mensagem foi enviada ou se a ligação aconteceu. */
+  var POSICOES = ['cabecalho', 'abertura', 'contato_direto', 'aviso', 'botao_fixo', 'rodape', 'conteudo'];
+  var ultimaIntencao = -Infinity, ultimoLink;
+  function sinalizar(canal, a, quando) {
+    // Dois toques no mesmo link em menos de um segundo são a mesma ação
+    var repetido = a === ultimoLink && quando - ultimaIntencao <= 1000, onde = posicao(a);
+    ultimaIntencao = quando; ultimoLink = a;
+    if (repetido || POSICOES.indexOf(onde) < 0) return;
     try {                                          // falha na medição nunca atinge o contato
-      var dados = { evento: evento, pagina: document.body.dataset.pagina, tipo_pagina: document.body.dataset.tipo };
-      EVENTOS[evento].forEach(function (c) { if (VALORES[c].indexOf(campos[c]) >= 0) dados[c] = campos[c]; });
-      window.dispatchEvent(new CustomEvent('site:medicao', { detail: Object.freeze(dados) }));
+      window.dispatchEvent(new CustomEvent('site:intencao_contato', { detail: Object.freeze({ canal: canal, posicao: onde }) }));
     } catch (e) { /* segue sem medir */ }
   }
   function posicao(a) {
@@ -33,22 +28,11 @@
       : a.closest('footer') ? 'rodape' : a.closest('#inicio') ? 'abertura' : 'conteudo';
   }
   function aoClicar(e) {
-    if (e.type === 'auxclick' && e.button !== 1) return; // botão do meio também abre o link
+    if (!e.isTrusted || (e.type === 'auxclick' && e.button !== 1)) return; // botão do meio também abre o link
     var a = e.target.closest && e.target.closest('a[href]');
     if (!a) return;
-    var campos = { posicao: posicao(a) };
-    if (a.href.indexOf('https://wa.me/') === 0) {
-      // Dois toques no mesmo link em menos de um segundo são a mesma tentativa; reabrir depois é "repetida"
-      if (a !== ultimoLink || e.timeStamp - ultimaTentativa > 1000) {
-        campos.repeticao = tentativas++ ? 'repetida' : 'primeira';
-        medir('whatsapp_tentativa', campos);
-      }
-      ultimaTentativa = e.timeStamp; ultimoLink = a;
-      avisarWhatsapp();
-    }
-    else if (a.href.indexOf('tel:') === 0) medir('clique_telefone', campos);
-    else if (a.href.indexOf('https://www.instagram.com/') === 0) medir('clique_instagram', campos);
-    else if (/^https:\/\/(share\.google|maps\.app\.goo\.gl|g\.page|g\.co|(www\.|maps\.)?google\.com)\//.test(a.href)) medir('clique_google', campos);
+    if (a.href.indexOf('https://wa.me/') === 0) { sinalizar('whatsapp', a, e.timeStamp); avisarWhatsapp(); }
+    else if (a.href.indexOf('tel:') === 0) sinalizar('telefone', a, e.timeStamp);
   }
   document.addEventListener('click', aoClicar);
   document.addEventListener('auxclick', aoClicar);

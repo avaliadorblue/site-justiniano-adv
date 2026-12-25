@@ -29,8 +29,9 @@
 {{>rastreamento}}
 </head>
 
-<body data-pagina="{{PAGINA}}" data-tipo="{{TIPO_PAGINA}}" data-area="Loteamento Irregular e Reurb" class="font-texto text-base leading-relaxed text-grafite antialiased">
+<body data-pagina="{{PAGINA}}" data-tipo="{{TIPO_PAGINA}}" class="font-texto text-base leading-relaxed text-grafite antialiased">
 <a href="#conteudo" class="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[60] focus:bg-white focus:px-4 focus:py-3 focus:text-verde">Ir para o conteúdo</a>
+{{>consentimento}}
 
 <!-- ==================== 1. HEADER FIXO ==================== -->
 <header id="topo" class="fixed inset-x-0 top-0 z-50 border-b border-verde/10 bg-white">
@@ -56,7 +57,7 @@
     </nav>
 
     <div class="flex items-center gap-3">
-      <a href="#analise" class="hidden whitespace-nowrap rounded bg-verde px-5 py-3 text-sm font-semibold text-white transition-colors hover:bg-claro hover:text-tinta md:inline-block">Ver Contatos</a>
+      <a href="#analise" class="hidden whitespace-nowrap rounded bg-verde px-5 py-3 text-sm font-semibold text-white transition-colors hover:bg-claro hover:text-tinta md:inline-block">Informações de atendimento</a>
 {{>menu-reserva}}
       <button id="menu-botao" type="button" hidden class="grid h-11 w-11 place-items-center rounded text-verde xl:hidden" aria-expanded="false" aria-controls="menu-movel" aria-label="Abrir menu">
         <svg class="h-7 w-7" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path id="menu-icone" d="M4 7h16M4 12h16M4 17h16"/></svg>
@@ -70,7 +71,7 @@
     <a class="block border-b border-verde/10 py-4 font-medium" href="#reurb-s-ou-e">Reurb-S ou Reurb-E</a>
     <a class="block border-b border-verde/10 py-4 font-medium" href="#passo-a-passo">Passo a Passo</a>
     <a class="block py-4 font-medium" href="#faq">FAQ</a>
-    <a href="#analise" class="mt-3 block rounded bg-verde px-5 py-4 text-center font-semibold text-white md:hidden">Ver Contatos</a>
+    <a href="#analise" class="mt-3 block rounded bg-verde px-5 py-4 text-center font-semibold text-white md:hidden">Informações de atendimento</a>
 {{>menu-identificacao}}
   </nav>
 </header>
@@ -81,16 +82,15 @@
 <section id="inicio" class="relative overflow-hidden bg-white pt-[7.25rem]">
   <div class="degrade-hero absolute bottom-0 right-0 top-[7.25rem] hidden w-[36%] lg:block" aria-hidden="true"></div>
   <div class="relative mx-auto grid max-w-7xl items-center lg:min-h-[min(44rem,calc(100vh-7.25rem))] lg:grid-cols-12 lg:gap-10 lg:px-8">
-    <div class="px-5 py-14 sm:py-20 lg:col-span-7 lg:px-0 lg:pr-6">
+    <div class="px-5 pb-14 pt-8 sm:py-20 lg:col-span-7 lg:px-0 lg:pr-6">
 {{>trilha}}
-      <p class="text-[0.8125rem] font-semibold tracking-wide text-grafite">LOTEAMENTO IRREGULAR E REURB • ITU/SP E REGIÃO</p>
-      <h1 class="mt-5 font-titulo text-[2.4rem] font-semibold leading-[1.08] text-verde sm:text-5xl xl:text-[3.6rem]">O lote é seu no contrato, mas não tem matrícula própria?</h1>
-      <p class="mt-6 max-w-xl text-lg">Em loteamentos irregulares, as famílias compram, constroem e pagam IPTU, mas a área continua registrada como uma gleba só. Conheça os caminhos para o lote e para o bairro inteiro.</p>
-      <div class="mt-9 flex flex-col gap-5 sm:flex-row sm:items-center sm:gap-7">
-        <a href="{{CONTATO}}" class="rounded bg-verde px-7 py-4 text-center font-semibold text-white transition-colors hover:bg-claro hover:text-tinta">Conversar pelo WhatsApp</a>
-        <a href="#caminhos" class="py-2 text-center font-medium text-verde underline decoration-claro decoration-2 underline-offset-8 hover:decoration-verde">Ver caminhos possíveis</a>
+      <h1 class="font-titulo text-[2.1rem] font-semibold leading-[1.08] text-verde sm:text-5xl xl:text-[3.6rem]">Lote sem matrícula própria: a situação do loteamento</h1>
+      <p class="mt-5 max-w-xl text-lg">Um lote pode ter contrato e IPTU e ainda fazer parte de uma área maior no Registro de Imóveis. Esta página explica como verificar isso e quando investigar a regularização de todo o núcleo.</p>
+      <p class="mt-5 max-w-xl border-l-4 border-claro pl-4 text-sm leading-relaxed"><strong class="font-semibold text-tinta">Diego Justiniano da Silva</strong>, advogado, <span class="whitespace-nowrap font-semibold text-tinta">OAB/SP nº 376.601</span><br>Atendimento presencial em Itu/SP e online para todo o Brasil.</p>
+      <div class="mt-7 flex flex-col gap-3 sm:flex-row sm:items-center sm:gap-7">
+        <a href="{{CONTATO}}" class="rounded bg-verde px-7 py-4 text-center font-semibold text-white transition-colors hover:bg-claro hover:text-tinta">Informações de atendimento</a>
+        <a href="#documentos" class="py-2 text-center font-medium text-verde underline decoration-claro decoration-2 underline-offset-8 hover:decoration-verde">Ver documentos</a>
       </div>
-      <p class="mt-9 max-w-xl border-t border-verde/20 pt-5 text-sm leading-relaxed">Advogado responsável: Diego Justiniano da Silva, <span class="whitespace-nowrap font-semibold text-tinta">OAB/SP nº 376.601</span></p>
     </div>
     <!-- Ilustração (exemplo fictício) -->
     <div class="hero-ficha px-5 py-12 sm:px-16 lg:col-span-5 lg:p-0">
@@ -208,8 +208,32 @@
   </div>
 </section>
 
+<!-- ==================== DOCUMENTOS INICIAIS E LIMITES ==================== -->
+<section id="documentos" class="bg-white py-20 lg:py-28">
+  <div class="mx-auto max-w-7xl px-5 lg:px-8">
+    <div class="grid gap-10 lg:grid-cols-12 lg:gap-16">
+      <div class="lg:col-span-5">
+        <h2 class="font-titulo text-4xl font-semibold leading-tight text-verde sm:text-5xl">Documentos para a primeira leitura</h2>
+        <p class="mt-5 text-lg">O objetivo é saber se o problema está só no lote ou em toda a área.</p>
+        <p class="mt-5"><strong class="font-semibold text-tinta">Limites:</strong> áreas públicas, de risco ou de proteção ambiental têm regras próprias, e a regularização pode não ser possível.</p>
+      </div>
+      <ul class="border-t border-verde/20 lg:col-span-7">
+        <li class="border-b border-verde/20 py-4">Contrato de compra do lote e recibos</li>
+        <li class="border-b border-verde/20 py-4">Carnê de IPTU</li>
+        <li class="border-b border-verde/20 py-4">Número da matrícula da área maior, se souber</li>
+        <li class="border-b border-verde/20 py-4">Planta do loteamento ou croqui do lote</li>
+        <li class="border-b border-verde/20 py-4">Comunicados da Prefeitura, do loteador ou da associação</li>
+      </ul>
+    </div>
+    <div class="mt-14 grid gap-x-12 gap-y-10 md:grid-cols-2">
+      <div class="border-t-2 border-verde pt-6"><h3 class="font-titulo text-3xl font-semibold leading-tight text-verde">Pendência do lote</h3><p class="mt-3">O loteamento está registrado, e falta o título de um comprador. A análise se concentra no contrato e na matrícula do lote.</p></div>
+      <div class="border-t-2 border-verde pt-6"><h3 class="font-titulo text-3xl font-semibold leading-tight text-verde">Pendência do núcleo</h3><p class="mt-3">Vários lotes têm o mesmo problema, porque a área toda não foi regularizada. É quando convém verificar, no Registro de Imóveis e na Prefeitura, se há processo aberto ou possível.</p></div>
+    </div>
+  </div>
+</section>
+
 <!-- ==================== PASSO A PASSO ==================== -->
-<section id="passo-a-passo" class="bg-white py-20 lg:py-28">
+<section id="passo-a-passo" class="border-t border-verde/15 bg-white py-20 lg:py-28">
   <div class="mx-auto max-w-7xl px-5 lg:px-8">
     <div class="max-w-2xl">
       <h2 class="font-titulo text-4xl font-semibold leading-tight text-verde sm:text-5xl">Como a Reurb costuma tramitar</h2>
@@ -242,24 +266,6 @@
     </ol>
   </div>
 </section>
-
-<!-- ==================== CONTATO ==================== -->
-<section id="analise" class="bg-suave py-20 lg:py-28">
-  <div class="mx-auto grid max-w-7xl gap-12 px-5 lg:grid-cols-12 lg:gap-16 lg:px-8">
-    <div class="lg:col-span-5">
-      <h2 class="font-titulo text-4xl font-semibold leading-tight text-verde sm:text-5xl">Informações de atendimento</h2>
-      <p class="mt-5 text-lg">Fale com o escritório pelo WhatsApp ou por telefone.</p>
-{{>aviso-contato}}
-    </div>
-
-    <div class="self-start bg-white lg:col-span-7 p-6 sm:p-10">
-{{>editor}}
-    </div>
-  </div>
-</section>
-
-<!-- ==================== O ADVOGADO (mesmo bloco das outras páginas) ==================== -->
-{{>curriculo}}
 
 <!-- ==================== FAQ ==================== -->
 <section id="faq" class="bg-suave py-20 lg:py-28">
@@ -308,6 +314,24 @@
   </div>
 </section>
 
+<!-- ==================== O ADVOGADO (mesmo bloco das outras páginas) ==================== -->
+{{>curriculo}}
+
+<!-- ==================== CONTATO ==================== -->
+<section id="analise" class="bg-suave py-20 lg:py-28">
+  <div class="mx-auto grid max-w-7xl gap-12 px-5 lg:grid-cols-12 lg:gap-16 lg:px-8">
+    <div class="lg:col-span-5">
+      <h2 class="font-titulo text-4xl font-semibold leading-tight text-verde sm:text-5xl">Informações de atendimento</h2>
+      <p class="mt-5 text-lg">Fale com o escritório pelo WhatsApp ou por telefone.</p>
+{{>aviso-contato}}
+    </div>
+
+    <div class="self-start bg-white lg:col-span-7 p-6 sm:p-10">
+{{>editor}}
+    </div>
+  </div>
+</section>
+
 <!-- ==================== OUTROS TEMAS ==================== -->
 <section id="outros-temas" class="bg-white py-16 lg:py-20">
   <div class="mx-auto max-w-7xl px-5 lg:px-8">
@@ -325,7 +349,6 @@
     </ul>
   </div>
 </section>
-{{>newsletter}}
 </main>
 
 <!-- ==================== 8. RODAPÉ ==================== -->

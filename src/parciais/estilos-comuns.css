@@ -21,10 +21,9 @@
   .faq-sinal { transition:transform .3s ease; }
   [aria-expanded="true"] .faq-sinal { transform:rotate(45deg); }
 
-  /* Campos de texto. O erro do cadastro opcional (newsletter) vem sempre escrito; a cor só reforça */
+  /* Campo de texto do rascunho */
   .campo { display:block; width:100%; margin-top:.5rem; min-height:3rem; padding:.625rem .875rem; border:1px solid #58595B; border-radius:.25rem; background:#fff; color:#12301D; font-size:1rem; }
   textarea.campo { resize:vertical; }
-  .campo[aria-invalid="true"] { border-color:#A32A1E; box-shadow:inset 0 0 0 1px #A32A1E; }
 
   .seta { transition:transform .2s ease; }
   details[open] .seta { transform:rotate(180deg); }
@@ -72,11 +71,31 @@
   @media (max-width: 19.2em) { html { scroll-padding-bottom:calc(3rem + 84px + env(safe-area-inset-bottom)); } } /* botões empilhados */
 
   /* Aviso depois de tentar abrir o WhatsApp: apoiado sobre a altura real da barra */
-  .aviso-wa, .midia { position:absolute; left:1rem; right:1rem; bottom:calc(100% + 1rem); max-width:27rem; max-height:max(10rem, calc(100vh - var(--topo) - 9rem)); overflow-y:auto; }
-  .aviso-wa.visivel, .midia { padding:1rem 1.25rem; border-left:4px solid #7BB638; background:#fff; color:#12301D; box-shadow:0 12px 40px -8px rgba(18,48,29,.5); }
+  .aviso-wa { position:absolute; left:1rem; right:1rem; bottom:calc(100% + 1rem); max-width:27rem; max-height:max(10rem, calc(100vh - var(--topo) - 9rem)); overflow-y:auto; }
+  .aviso-wa.visivel, .consentimento { padding:1rem 1.25rem; border-left:4px solid #7BB638; background:#fff; color:#12301D; box-shadow:0 12px 40px -8px rgba(18,48,29,.5); }
   .aviso-wa.visivel { padding-bottom:.5rem; }
-  .aviso-wa.visivel ~ .midia { display:none; } /* a escolha sobre publicidade dá lugar ao aviso */
-  @media (min-width: 48em) { .aviso-wa, .midia { left:1.25rem; right:auto; bottom:calc(100% + 1.25rem); } }
+  @media (min-width: 48em) { .aviso-wa { left:1.25rem; right:auto; bottom:calc(100% + 1.25rem); } }
+
+  /* Escolha sobre anúncios (só existe com eles ligados). --painel e --barra: alturas medidas por medicao.js. A página ganha o mesmo
+     espaço no fim e na rolagem por teclado, para o painel não esconder texto nem foco */
+  .consentimento { position:fixed; z-index:45; left:1rem; right:1rem; bottom:calc(var(--barra, 0px) + 1rem); max-width:30rem; max-height:calc(100vh - var(--topo) - var(--barra, 0px) - 2rem); overflow-y:auto; }
+  .consentimento-acoes { display:grid; grid-template-columns:repeat(auto-fit, minmax(min(100%, 5.75rem), 1fr)); gap:.5rem; margin-top:.75rem; }
+  @media (min-width: 64em) { /* faixa baixa, para não cobrir a primeira tela */
+    .consentimento { right:7rem; max-width:72rem; }
+    #consentimento-perguntas { display:grid; grid-template-columns:1fr 24rem; column-gap:2rem; align-items:center; }
+    #consentimento-perguntas > * { grid-column:1; }
+    #consentimento-perguntas > .consentimento-acoes { grid-column:2; grid-row:1 / span 2; margin-top:0; }
+    #consentimento-perguntas > fieldset { grid-column:1 / -1; }
+  }
+  body:has(.aviso-wa.visivel) .consentimento { display:none; } /* dá lugar ao aviso do WhatsApp */
+  html:has(.consentimento:not([hidden])) { scroll-padding-bottom:calc(var(--painel, 0px) + var(--barra, 0px) + 1.5rem); }
+  body:has(.consentimento:not([hidden])) .rodape-fixo { margin-top:var(--painel, 0px); }
+  @media (max-height: 26em) {
+    .consentimento { position:relative; z-index:0; inset:auto; max-height:none; margin:1rem 0; }
+    html:has(.consentimento:not([hidden])) { scroll-padding-bottom:calc(var(--barra, 0px) + 1.5rem); }
+    html:has(.consentimento:not([hidden])) #topo { top:calc(var(--painel, 0px) + 1rem); }
+    body:has(.consentimento:not([hidden])) .rodape-fixo { margin-top:0; }
+  }
 
   /* Foco, igual em todo o site e por último, para valer sobre as sombras dos componentes. Faixa branca junto do controle
      (6,4:1 sobre o verde) e contorno escuro por fora (14:1 no branco): um dos dois aparece em qualquer fundo. Ocupa 6 px */

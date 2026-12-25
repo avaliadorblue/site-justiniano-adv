@@ -1,9 +1,9 @@
 // Confere o conteúdo de dist/ e interrompe o build se algo estiver faltando
 import fs from 'node:fs';
 import path from 'node:path';
-import { lerAmbiente } from './ambiente.mjs';
+import { destinosCsp, lerAnuncios, ROTAS_META } from './anuncios.mjs';
 const dist = path.resolve(import.meta.dirname, '..', 'dist');
-const erros = [], html = {}, dados = {};
+const erros = [], html = {}, dados = {}, ads = lerAnuncios(JSON.parse(fs.readFileSync(path.resolve(dist, '..', 'site.config.json'), 'utf8')));
 // Tipos reais de página. Toda página nova é tratada como de tema, com todas as exigências, até entrar aqui (e no build, em "tipo").
 const TIPOS = { 'index.html': 'inicial', '404.html': 'erro', 'privacidade.html': 'institucional' }, tipoDe = f => TIPOS[f] ?? 'tema';
 const deServico = f => /^(inicial|tema)$/.test(tipoDe(f)); // abertura com OAB, FAQ e rascunho. A 404 tem só o contato; a privacidade, nenhum bloco comercial
@@ -84,7 +84,7 @@ for (const [f, h] of Object.entries(html)) {
 }
 // Fontes: nenhum exemplo, nem comentado, aponta para arquivo ausente; o endereço do WhatsApp só nasce do build
 {
-  const src = path.resolve(dist, '..', 'src'), gerados = ['site.js', 'rastreamento.js'], nomesAssets = [...fs.readdirSync(path.join(src, 'assets')), ...gerados];
+  const src = path.resolve(dist, '..', 'src'), gerados = ['site.js', 'medicao.js'], nomesAssets = [...fs.readdirSync(path.join(src, 'assets')), ...gerados];
   for (const pasta of ['paginas', 'parciais']) for (const f of fs.readdirSync(path.join(src, pasta))) {
     const s = fs.readFileSync(path.join(src, pasta, f), 'utf8'), corpo = s.replace(/^<!--pagina .*-->\r?\n/, '');
     for (const m of s.matchAll(/\/assets\/([\w.-]+)/g)) if (!nomesAssets.includes(m[1])) erros.push(`src/${pasta}/${f}: referência a arquivo ausente src/assets/${m[1]}`);
@@ -155,8 +155,7 @@ for (const [f, h] of Object.entries(html)) {
     deve(/target="_blank" rel="noopener noreferrer" aria-describedby="aviso-contato"/.test(a), 'link do WhatsApp sem noreferrer ou sem ligação com o aviso');
   }
   for (const m of h.matchAll(/<a [^>]*>((?!<\/a>)[\s\S])*?<a /g)) deve(false, `link dentro de link: ${m[0].slice(0, 80)}`);
-  const form = h.replace(/<form data-newsletter[\s\S]*?<\/form>/g, ''); // cadastro opcional, desligado por padrão
-  deve(!/<form\b/.test(form) && !/<(input|textarea|select)[^>]*\sname=/.test(form), 'formulário ou campo com name');
+  deve(!/<form\b/.test(h) && !/<(input|textarea|select)[^>]*\sname=/.test(h), 'formulário ou campo com name');
   deve(![...h.matchAll(/<script([^>]*)>/g)].some(([, a]) => !/\ssrc="\/assets\//.test(a) && !/type="application\/(ld\+)?json"/.test(a)) && !/<[^>]+\son[a-z]+="/.test(h), 'script escrito na página, que a CSP bloqueia');
   if (tipoDe(f) === 'institucional') { deve(!links.length && h.includes('href="/#contato-direto"'), 'deve levar ao aviso de contato da página inicial'); continue; }
   const bloco = h.match(/<div id="contato-direto"[\s\S]*?<\/div>\s*<\/div>/)?.[0] ?? '', aviso = bloco.match(/<p id="aviso-contato"[\s\S]*?<\/p>/)?.[0] ?? '';
@@ -170,12 +169,21 @@ for (const [f, h] of Object.entries(html)) {
 }
 // Cabeçalhos: a CSP publicada bloqueia scripts, conexões e formulários de fora. Só o rastreamento aprovado acrescenta domínios
 {
-  const csp = fs.readFileSync(path.join(dist, '_headers'), 'utf8').match(/Content-Security-Policy: (.*)/)?.[1] ?? '', d = Object.fromEntries(csp.split(';').map(x => x.trim().split(/ (.*)/)));
-  const fixas = { 'default-src': "'self'", 'style-src': "'self' 'unsafe-inline'", 'font-src': "'self'", 'object-src': "'none'", 'base-uri': "'none'", 'frame-ancestors': "'self'", 'form-action': "'none'" };
-  const { midia } = lerAmbiente(path.resolve(dist, '..'));
-  if (!midia) Object.assign(fixas, { 'script-src': "'self'", 'img-src': "'self' data:", 'connect-src': "'self'" });
-  for (const [k, v] of Object.entries(fixas)) if (d[k] !== v) erros.push(`_headers: ${k} deve ser ${v}`);
-  if (/unsafe-(inline|eval)|\s\*|\shttps:(\s|$)/.test(d['script-src'] ?? 'unsafe-eval')) erros.push('_headers: script-src permissivo');
+  const cabecalhos = fs.readFileSync(path.join(dist, '_headers'), 'utf8'), regras = {};
+  let rota = ''; for (const l of cabecalhos.split('\n')) if (/^\S/.test(l)) { rota = l.trim(); regras[rota] = regras[rota] ?? {}; } else if (l.trim()) { const [n, v] = l.trim().split(/:\s(.*)/); regras[rota][n] = v ?? ''; }
+  const ler = csp => Object.fromEntries((csp ?? '').split(';').map(x => x.trim().split(/ (.*)/))), BASE = { 'default-src': "'self'", 'script-src': "'self'", 'style-src': "'self' 'unsafe-inline'", 'img-src': "'self' data:", 'font-src': "'self'", 'connect-src': "'self'", 'object-src': "'none'", 'base-uri': "'none'", 'frame-ancestors': "'self'", 'form-action': "'none'" };
+  const confere = (r, extra = {}) => {
+    const d = ler(regras[r]?.['Content-Security-Policy']);
+    for (const [k, v] of Object.entries(BASE)) { const certo = [v, ...(extra[k] ?? [])].join(' '); if (d[k] !== certo) erros.push(`_headers ${r}: ${k} deve ser ${certo}`); }
+    for (const k of Object.keys(d)) if (!BASE[k]) erros.push(`_headers ${r}: diretiva não prevista ${k}`);
+  };
+  confere('/*');
+  for (const [r, v] of Object.entries(regras)) if (r !== '/*' && v['Content-Security-Policy'] !== undefined) {
+    const p = r.startsWith(`https://${ads.host}/`) ? r.slice(`https://${ads.host}/`.length) || 'index' : '';
+    if (!ads.ativo || !html[p + '.html'] || !deServico(p + '.html')) erros.push(`_headers: ${r} não pode ter política própria`);
+    else if (!('! Content-Security-Policy' in v)) erros.push(`_headers ${r}: falta retirar a política geral antes da própria`);
+    else confere(r, destinosCsp(ads, p));
+  }
 }
 // Contato sem barreiras e página utilizável sem JavaScript
 const cfg = JSON.parse(fs.readFileSync(path.resolve(dist, '..', 'site.config.json'), 'utf8'));
@@ -213,34 +221,39 @@ for (const [f, h] of Object.entries(html)) {
   for (const m of h.matchAll(/<a [^>]*href="(https?:\/\/[^"]+)"[^>]*>/g)) {
     const { host, protocol } = new URL(m[1]);
     if (m[1].startsWith(cfg.dominio.replace(/\/+$/, '') + '/')) continue;
-    if (protocol !== 'https:' || !/(^|\.)(jus|leg|gov)\.br$|^(wa\.me|share\.google|maps\.app\.goo\.gl|g\.page|g\.co|(www|maps)\.google\.com|google\.com|www\.(instagram|whatsapp|cloudflare)\.com)$/.test(host)) erros.push(`${f}: link externo que não é fonte oficial nem serviço declarado: ${m[1]}`);
+    if (protocol !== 'https:' || !/(^|\.)(jus|leg|gov)\.br$|^(wa\.me|share\.google|maps\.app\.goo\.gl|g\.page|g\.co|(www|maps|policies)\.google\.com|google\.com|www\.(instagram|whatsapp|cloudflare)\.com)$/.test(host)) erros.push(`${f}: link externo que não é fonte oficial nem serviço declarado: ${m[1]}`);
     if (!/target="_blank" rel="noopener/.test(m[0])) erros.push(`${f}: link externo sem noopener: ${m[1]}`);
   }
   if (/reviewedBy|dateModified|(texto|conteúdo|página|juridicamente) revisad|revisão jurídica (em|por|:)/i.test(h)) erros.push(`${f}: revisor ou data de revisão sem confirmação`);
 }
-// Medição: site.js não envia nada; rastreamento e newsletter ausentes por padrão e, se ligados, atrás da escolha
+// Medição: site.js não envia nada. Anúncios ausentes por padrão e, se ligados, atrás da escolha por fornecedor
 const recursos = Object.fromEntries(fs.readdirSync(path.join(dist, 'assets')).filter(f => f.endsWith('.js')).map(f => [f, fs.readFileSync(path.join(dist, 'assets', f), 'utf8')]));
-const recurso = nome => recursos[Object.keys(recursos).find(f => f.startsWith(nome + '.'))], siteJs = recurso('site') ?? '', rastroJs = recurso('rastreamento');
-const amb = lerAmbiente(path.resolve(dist, '..')), ligado = amb.midia || amb.newsletter;
-if (/dataLayer|https?:\/\/(?!wa\.me|www\.instagram)[a-z]/.test(siteJs) || /\b(fetch|sendBeacon|XMLHttpRequest|WebSocket)\b/.test(siteJs)) erros.push('site.js: a medição própria não pode usar dataLayer nem enviar dados');
-if (/formulario_whatsapp|clique_whatsapp|triagem_aberta|formulario_|resumo_copiado|window\.open/.test(siteJs + (rastroJs ?? ''))) erros.push('evento ou código antigo de formulário ainda presente');
-if (/generate_lead|qualify_lead|confirmad|['"`](Lead|Contact|Schedule|SubmitApplication)['"`]|ev=(Lead|Contact)/.test(siteJs)) erros.push('site.js não pode registrar lead ou contato confirmado');
-if (!ligado !== !rastroJs) erros.push('rastreamento.js só pode existir em dist/ com rastreamento ou newsletter ligados');
-if (ligado && minuta) erros.push('rastreamento ou newsletter ligados com o aviso de privacidade em minuta');
+const recurso = nome => recursos[Object.keys(recursos).find(f => f.startsWith(nome + '.'))], siteJs = recurso('site') ?? '', medicaoJs = recurso('medicao');
+if (/dataLayer|https?:\/\/(?!wa\.me)[a-z]/.test(siteJs) || /\b(fetch|sendBeacon|XMLHttpRequest|WebSocket)\b/.test(siteJs)) erros.push('site.js: não pode usar dataLayer nem enviar dados');
+if (/formulario_|clique_whatsapp|triagem_aberta|area_juridica|resumo_copiado|site:medicao|window\.open/.test(siteJs + (medicaoJs ?? ''))) erros.push('evento ou código antigo ainda presente');
+if (/generate_lead|qualify_lead|confirmad|agendad|['"`](Lead|Schedule|SubmitApplication|Purchase)['"`]|ev=(Lead|Contact)|\bvalue:|currency/.test(siteJs + (medicaoJs ?? ''))) erros.push('a medição não pode registrar lead, agendamento, contato confirmado ou valor');
+if (Object.keys(recursos).some(f => !/^(site|medicao)\./.test(f))) erros.push('JavaScript não previsto em dist/assets');
+if (!ads.ativo !== !medicaoJs) erros.push('medicao.js só pode existir em dist/ com anúncios ligados');
+if (ads.ativo && minuta) erros.push('anúncios ligados com o aviso de privacidade em minuta');
 for (const [f, h] of Object.entries(html)) {
-  if (!/<body data-pagina="[a-z0-9_-]+" data-tipo="(inicial|tema|institucional|erro)"/.test(h)) erros.push(`${f}: falta o identificador de página para a medição`);
-  if (!amb.newsletter && /data-newsletter/.test(h)) erros.push(`${f}: cadastro de newsletter sem o recurso ligado`);
-  if (!amb.midia) { if (/midia-/.test(h)) erros.push(`${f}: escolha de publicidade sem finalidade configurada`); continue; }
-  const estilo = id => h.match(new RegExp(`<button id="${id}" type="button" class="([^"]*)"`))?.[1];
-  if (!/<section id="midia-escolha"[^>]*\shidden/.test(h) || !estilo('midia-recusar') || estilo('midia-recusar') !== estilo('midia-aceitar')) erros.push(`${f}: aceitar e rejeitar devem existir com o mesmo destaque`);
-  if (/id="midia-(analytics|marketing)"[^>]*\schecked/.test(h)) erros.push(`${f}: preferência opcional já marcada`);
-  if (!/<footer[\s\S]*id="midia-gerir"[\s\S]*<\/footer>/.test(h)) erros.push(`${f}: falta a gestão da escolha no rodapé`);
+  const p = f.replace('.html', '');
+  if (!/<body data-pagina="[a-z0-9_-]+" data-tipo="(inicial|tema|institucional|erro)"/.test(h)) erros.push(`${f}: falta o identificador do tipo de página`);
+  if (/<noscript|rel="(preconnect|dns-prefetch)"/.test(h)) erros.push(`${f}: noscript ou conexão antecipada, que contornam a escolha do visitante`);
+  if (!ads.ativo) { if (/id="consentimento|medicao-config|assets\/medicao\./.test(h)) erros.push(`${f}: painel ou configuração de anúncios com anúncios desligados`); continue; }
+  const cfgPag = JSON.parse(h.match(/<script id="medicao-config" type="application\/json">([\s\S]*?)<\/script>/)?.[1] ?? 'null');
+  if (!cfgPag || cfgPag.elegivel !== (deServico(f) && !!(ads.google || ROTAS_META.includes(p)))) erros.push(`${f}: configuração de medição ausente ou elegibilidade errada`);
+  if (cfgPag?.meta && cfgPag.meta.nestaRota !== ROTAS_META.includes(p)) erros.push(`${f}: Pixel liberado em página que revela o assunto`);
+  const estilo = id => h.match(new RegExp(`<button id="consentimento-${id}" type="button"[^>]* class="([^"]*)"`))?.[1];
+  if (!/<section id="consentimento"[^>]*\shidden/.test(h) || !estilo('aceitar') || ['recusar', 'personalizar'].some(b => estilo(b) !== estilo('aceitar'))) erros.push(`${f}: Aceitar, Recusar e Personalizar devem existir com o mesmo destaque`);
+  if (/id="consentimento-(google|meta)"[^>]*\schecked/.test(h)) erros.push(`${f}: autorização já marcada`);
+  if (!/<footer[\s\S]*id="consentimento-rever"[\s\S]*<\/footer>/.test(h)) erros.push(`${f}: falta "Rever preferências" no rodapé`);
 }
-// Nenhum identificador ou segredo escrito no código: só variáveis de ambiente
+// Nenhum identificador ou segredo escrito no código. Os IDs públicos ficam em site.config.json, que também não pode ter segredos
 {
-  const raiz = path.resolve(dist, '..'), arquivos = ['src', 'servidor', 'scripts'].flatMap(d => fs.readdirSync(path.join(raiz, d), { recursive: true }).map(f => path.join(d, f))).filter(f => /\.(ts|js|mjs|html|css)$/.test(f)).concat('site.config.json', 'wrangler.jsonc');
+  const raiz = path.resolve(dist, '..'), arquivos = ['src', 'scripts'].flatMap(d => fs.readdirSync(path.join(raiz, d), { recursive: true }).map(f => path.join(d, f))).filter(f => /\.(ts|js|mjs|html|css)$/.test(f)).concat('wrangler.jsonc');
   for (const f of arquivos) if (/\b(GTM-[A-Z0-9]{5,}|G-[A-Z0-9]{8,}|AW-\d{6,}|EAA[A-Za-z0-9]{20,}|xkeysib-\w+|re_[A-Za-z0-9]{16,}|[0-9a-f]{32}-us\d+)\b/.test(fs.readFileSync(path.join(raiz, f), 'utf8'))) erros.push(`${f}: identificador ou segredo escrito no código`);
 }
+if (/EAA[A-Za-z0-9]{20,}|"[^"]*(token|secret|senha|chave|api_?key)[^"]*"\s*:/i.test(fs.readFileSync(path.resolve(dist, '..', 'site.config.json'), 'utf8'))) erros.push('site.config.json: token ou chave privada');
 if (erros.length) { console.error('Verificação reprovada:\n- ' + erros.join('\n- ')); process.exit(1); }
 console.log(`Verificação aprovada: ${Object.keys(html).length} páginas, links, âncoras, metatags, contato, CSP e rodapé OAB.`);
 if (minuta) console.log('Atenção: o aviso de privacidade é uma MINUTA. Veja docs/pendencias-privacidade.md antes de publicar a versão final.');

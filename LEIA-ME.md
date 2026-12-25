@@ -1,6 +1,6 @@
 # Site da Justiniano Advocacia e Consultoria
 
-HTML estático, sem banco de dados. Um Worker pequeno (`servidor/`) responde só a `/api/*` e fica inativo sem configuração. Requer Node.js 22.18 ou mais novo para gerar e publicar.
+HTML estático, sem banco de dados e sem código no servidor. Requer Node.js 22.18 ou mais novo para gerar e publicar.
 
 A pasta `docs/` e o `RELATORIO-FINAL.md`, citados aqui e em comentários do código, são documentos internos e não estão neste repositório. Consulte-os antes de publicar ou ativar anúncios.
 
@@ -13,7 +13,7 @@ A pasta `docs/` e o `RELATORIO-FINAL.md`, citados aqui e em comentários do cód
 Para ver no computador antes: `npm run preview` e abrir http://localhost:8787.
 As páginas não funcionam corretamente com duplo clique no arquivo: use o preview.
 
-Alternativa sem terminal: no painel da Cloudflare, criar um projeto do Pages por envio direto e enviar a pasta `dist/`. Assim, as rotas `/api/*` não existem.
+Alternativa sem terminal: no painel da Cloudflare, criar um projeto do Pages por envio direto e enviar a pasta `dist/`.
 
 ## Alterar
 
@@ -34,7 +34,7 @@ Alternativa sem terminal: no painel da Cloudflare, criar um projeto do Pages por
 | Página geral de regularização (antiga inicial) | `src/paginas/regularizacao-de-imoveis.html` |
 | Rodapé: advogado, OAB e aviso legal | `src/parciais/identificacao.html` |
 | Aviso de privacidade (página, em minuta) | `src/paginas/privacidade.html` |
-| Google, Meta e newsletter (desativados) | Variáveis de ambiente: `TRACKING_SETUP.md` |
+| Google Ads e Meta (desligados) | `ads`, em `site.config.json`: `CAMPANHAS.md` |
 
 Depois de qualquer alteração, rode `npm test` e, se tudo passar, `npm run deploy`. Não edite `dist/`: ela é refeita a cada build.
 
@@ -108,11 +108,11 @@ O build e a publicação não precisam de navegador. Para os testes, instale o C
 | Comando | O que faz |
 |---|---|
 | `npm run build` | Gera `dist/` e roda as verificações estáticas |
-| `npm run tipos` | `tsc --noEmit` no código do navegador e do Worker |
 | `npm run lint` | ESLint em todo o projeto |
 | `node --test scripts/testar.mjs` | Exemplos isolados do build e do verificador; já incluído em `test:estatico` |
-| `npm run test:estatico` | Confirma que o build e o verificador reprovam erros simulados e testa a API sem rede; não usa navegador |
-| `npm run test:comportamento` | Contato, rascunho, FAQ, menu, barra, sem JavaScript, CSP, falhas simuladas, medição, rotas e mídia simulada |
+| `npm run test:estatico` | Confirma que o build e o verificador reprovam erros simulados; não usa navegador |
+| `npm run test:comportamento` | Contato, rascunho, FAQ, menu, barra, sem JavaScript, CSP, falhas simuladas, medição e rotas |
+| `npm run test:anuncios` | Consentimento, tags e eventos com Google e Meta simulados (`scripts/testar-ads.mjs`) |
 | `npm run test:acessibilidade` | axe-core e percurso por teclado, em celular e computador |
 | `npm test` | Todos os anteriores |
 | `npm run test:provas` | Reintroduz erros antigos em cópias e exige que os testes os detectem |
@@ -127,7 +127,7 @@ Links, telefone, navegação e FAQ funcionam direto do HTML. O menu vira um `det
 
 `src/_headers` define a política de conteúdo (CSP): só scripts, fontes, imagens e conexões do próprio site. A exceção `'unsafe-inline'` vale apenas para estilos. Não escreva `<script>` nem `onclick` nas páginas: a política bloqueia, e o build recusa.
 
-Se a Cloudflare injetar algo pelo painel (Web Analytics, Zaraz, ofuscação de e-mail, Rocket Loader), a política também bloqueia. Decida antes se o serviço é necessário e aprovado; só então ajuste a política. O rastreamento opcional, quando aprovado e ligado, acrescenta os próprios domínios no build.
+Se a Cloudflare injetar algo pelo painel (Web Analytics, Zaraz, ofuscação de e-mail, Rocket Loader), a política também bloqueia. Decida antes se o serviço é necessário e aprovado; só então ajuste a política. Os anúncios, quando aprovados e ligados, acrescentam no build só os domínios necessários, página por página.
 
 ## Conferir no painel da Cloudflare
 
@@ -141,8 +141,15 @@ Se a Cloudflare injetar algo pelo painel (Web Analytics, Zaraz, ofuscação de e
 
 ## Medição e anúncios
 
-Cada ação gera um único evento `site:medicao` em `window`. Ele não sai do navegador, não fica guardado e não usa `dataLayer`. Google, Meta e newsletter estão **desativados** até existirem variáveis de ambiente e aprovação. Eventos, consentimento, configuração e testes: `TRACKING_SETUP.md`.
+Abrir um link do WhatsApp ou do telefone gera um único evento `site:intencao_contato`, só com `canal` e `posicao`. Ele não sai do navegador. **Não é contato recebido**: o número de conversas reais vem da contagem feita no atendimento.
 
-`whatsapp_tentativa` indica que alguém tocou no botão. **Não é contato recebido.** O número de conversas reais vem da contagem feita no atendimento.
+Google Ads e Meta Pixel estão **desligados** (`ads.ativo: false`). Nesse estado, `dist/` não tem painel, `medicao.js` nem domínio externo na CSP. O build recusa ligá-los enquanto o aviso de privacidade for minuta.
 
-Migração dos nomes antigos (`formulario_whatsapp` e `clique_whatsapp`) e conciliação com o atendimento: `docs/medicao.md`.
+| Parte | Arquivo |
+|---|---|
+| Validação dos IDs, rotas da Meta, validade da escolha e destinos da CSP | `scripts/anuncios.mjs` |
+| Escolha do visitante, carregamento das tags e eventos | `src/medicao.js` |
+| Painel e botão "Rever preferências" | `src/parciais/consentimento.html` e `src/parciais/identificacao.html` |
+| Páginas de destino, UTMs, ativação e conferência no painel | `CAMPANHAS.md` |
+
+A versão anterior, com GTM, API da Meta no servidor e newsletter, foi retirada. Ela está no histórico do Git, no branch `feat/martech-tracking-setup`.

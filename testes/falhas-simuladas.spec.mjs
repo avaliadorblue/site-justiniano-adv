@@ -30,7 +30,7 @@ test.describe('WhatsApp não abre', () => {
     const [aba] = await Promise.all([page.context().waitForEvent('page'), direto(page).click()]);
     await aba.close();
     const lista = await eventos(page);
-    expect(lista.map(e => e.evento)).toEqual(['whatsapp_tentativa']);
+    expect(lista.map(e => e.canal)).toEqual(['whatsapp']);
     expect(JSON.stringify(lista)).not.toMatch(/confirm|receb|lead/i);
     await expect(page.locator('#aviso-wa-texto')).toContainText('Se ele não abriu, tente de novo ou ligue');
   });

@@ -105,14 +105,9 @@ test('cabeçalhos, CSP e cache', async ({ request, page }) => {
 });
 });
 
-test('API no Worker real: desligada por padrão e fechada a outros sites', async ({ request, baseURL }) => {
-  const post = (rota, data, origin = baseURL) => request.post(rota, { data, headers: { origin } });
-  const lead = { event_name: 'Lead', event_id: '11111111-2222-4333-8444-555555555555', pagina: 'usucapiao', consentimento_marketing: true };
-  expect((await post('/api/tracking/meta-capi', lead)).status()).toBe(204);
-  expect((await post('/api/tracking/meta-capi', lead, 'https://outro.teste')).status()).toBe(403);
-  expect((await post('/api/newsletter/subscribe', { email: 'a@exemplo.com', aceite: true, ms: 5000, pagina: 'index', event_id: lead.event_id })).status()).toBe(503);
-  expect((await request.get('/api/newsletter/subscribe')).status()).toBe(405);
-  expect((await request.get('/api/outra')).status()).toBe(404);
+test('Worker só com arquivos: nenhuma rota de API', async ({ request }) => {
+  for (const u of ['/api/tracking/meta-capi', '/api/newsletter/subscribe']) expect((await request.get(u)).status(), u).toBe(404);
+  expect((await request.post('/api/tracking/meta-capi', { data: {} })).ok()).toBe(false);
 });
 
 test('fontes, logotipo SVG e imagens carregam com a CSP ativa', async ({ page }) => {

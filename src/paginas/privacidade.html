@@ -30,8 +30,9 @@
 {{>rastreamento}}
 </head>
 
-<body data-pagina="{{PAGINA}}" data-tipo="{{TIPO_PAGINA}}" data-area="Institucional" class="font-texto text-base leading-relaxed text-grafite antialiased">
+<body data-pagina="{{PAGINA}}" data-tipo="{{TIPO_PAGINA}}" class="font-texto text-base leading-relaxed text-grafite antialiased">
 <a href="#conteudo" class="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[60] focus:bg-white focus:px-4 focus:py-3 focus:text-verde">Ir para o conteúdo</a>
+{{>consentimento}}
 
 <!-- ==================== 1. HEADER FIXO ==================== -->
 <header id="topo" class="fixed inset-x-0 top-0 z-50 border-b border-verde/10 bg-white">
@@ -51,7 +52,7 @@
     </nav>
 
     <div class="flex items-center gap-3">
-      <a href="{{CONTATO}}" class="hidden whitespace-nowrap rounded bg-verde px-5 py-3 text-sm font-semibold text-white transition-colors hover:bg-claro hover:text-tinta md:inline-block">Falar com o Escritório</a>
+      <a href="{{CONTATO}}" class="hidden whitespace-nowrap rounded bg-verde px-5 py-3 text-sm font-semibold text-white transition-colors hover:bg-claro hover:text-tinta md:inline-block">Informações de atendimento</a>
 {{>menu-reserva}}
       <button id="menu-botao" type="button" hidden class="grid h-11 w-11 place-items-center rounded text-verde xl:hidden" aria-expanded="false" aria-controls="menu-movel" aria-label="Abrir menu">
         <svg class="h-7 w-7" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path id="menu-icone" d="M4 7h16M4 12h16M4 17h16"/></svg>
@@ -65,7 +66,7 @@
     <a class="block border-b border-verde/10 py-4 font-medium" href="/#atendimento">Atendimento Online</a>
     <a class="block border-b border-verde/10 py-4 font-medium" href="/#faq">Dúvidas</a>
     <a class="block border-b border-verde/10 py-4 font-medium" href="/#contato">Contato</a>
-    <a href="{{CONTATO}}" class="mt-3 block rounded bg-verde px-5 py-4 text-center font-semibold text-white md:hidden">Falar com o Escritório</a>
+    <a href="{{CONTATO}}" class="mt-3 block rounded bg-verde px-5 py-4 text-center font-semibold text-white md:hidden">Informações de atendimento</a>
 {{>menu-identificacao}}
   </nav>
 </header>
@@ -73,7 +74,7 @@
 <main id="conteudo" class="bg-white">
   <div class="mx-auto max-w-7xl px-5 pb-20 pt-32 lg:px-8 lg:pt-40">
     <h1 class="max-w-3xl font-titulo text-[2.4rem] font-semibold leading-[1.08] text-verde sm:text-5xl">Privacidade</h1>
-    <p class="mt-6 max-w-2xl text-lg">{{^newsletter}}Este site não recebe o que você escreve nele.{{/newsletter}}{{#newsletter}}O rascunho que você escreve não é enviado ao site. O cadastro para receber conteúdos é, e está descrito abaixo.{{/newsletter}} Seus dados chegam ao escritório quando você envia uma mensagem ou liga. Abaixo está o caminho completo.</p>
+    <p class="mt-6 max-w-2xl text-lg">Este site não recebe o que você escreve nele. Seus dados chegam ao escritório quando você envia uma mensagem ou liga. Abaixo está o caminho completo.</p>
 {{#minuta}}
     <p id="minuta" class="mb-14 mt-8 max-w-2xl border-l-4 border-claro bg-suave p-5 text-tinta"><strong class="font-semibold">Minuta em revisão.</strong> O texto descreve o funcionamento atual do site, mas ainda não passou por validação jurídica.</p>
 {{/minuta}}
@@ -81,8 +82,8 @@
       <h2 class="font-titulo text-3xl font-semibold leading-tight text-verde lg:col-span-4">O que fica no seu aparelho</h2>
       <div class="space-y-4 lg:col-span-8">
         <p>O rascunho opcional, na área de contato, fica na memória da página aberta no navegador. O site não grava esse texto em cookies nem em outro armazenamento e não o envia ao escritório. Ao recarregar ou fechar a página, o rascunho é descartado.</p>
-        <p>A página também sinaliza internamente ações como “tocou no botão do WhatsApp”, sem guardar histórico. O sinal não inclui o que você escreveu.{{^midia}} Hoje nenhum serviço o recebe.{{/midia}}{{#midia}} {{PROVEDORES}} podem ser informados do toque em WhatsApp ou Ligar, conforme a sua escolha de privacidade.{{/midia}}</p>
-        <p>{{^midia}}O código do site não cria cookies.{{/midia}}{{#midia}}Sem a sua autorização, o site não usa cookies de analytics nem de publicidade. A sua escolha fica guardada no navegador para não perguntarmos de novo. Se você aceitar, o site também guarda por até 90 dias de qual campanha você veio.{{/midia}} O navegador pode guardar imagens e fontes do site para abrir mais rápido, e o preenchimento automático segue as configurações do seu aparelho.</p>
+        <p>A página também sinaliza internamente ações como “tocou no botão do WhatsApp”, sem guardar histórico. O sinal não inclui o que você escreveu.{{^anuncios}} Hoje nenhum serviço o recebe.{{/anuncios}}{{#anuncios}} {{FORNECEDORES}} só pode{{#doisFornecedores}}m{{/doisFornecedores}} recebê-lo com a sua autorização.{{/anuncios}}</p>
+        <p>{{^anuncios}}O código do site não cria cookies.{{/anuncios}}{{#anuncios}}Sem a sua autorização, não há cookies de publicidade. A sua escolha fica guardada neste navegador por até {{DIAS_ESCOLHA}} dias: só a resposta para cada fornecedor, a versão da pergunta e a data de validade. Depois, perguntamos de novo.{{/anuncios}} O navegador pode guardar imagens e fontes do site para abrir mais rápido, e o preenchimento automático segue as configurações do seu aparelho.</p>
       </div>
     </section>
     <section id="copia" class="grid gap-4 border-t border-verde/20 py-10 lg:grid-cols-12 lg:gap-16">
@@ -107,16 +108,6 @@
         <p>O escritório pode compartilhar dados com cartórios, órgãos públicos ou a Justiça quando isso for necessário para o serviço que você contratar.</p>
       </div>
     </section>
-{{#newsletter}}
-    <section id="newsletter" class="grid gap-4 border-t border-verde/20 py-10 lg:grid-cols-12 lg:gap-16">
-      <h2 class="font-titulo text-3xl font-semibold leading-tight text-verde lg:col-span-4">Quando você se cadastra para receber conteúdos</h2>
-      <div class="space-y-4 lg:col-span-8">
-        <p>O cadastro é opcional e separado do atendimento. O site recebe o e-mail e, se você informar, o nome e o assunto de interesse. Recebe também a campanha pela qual você chegou. Esses dados vão para o serviço de envio de e-mails do escritório.</p>
-        <p>A finalidade é enviar conteúdos informativos, com base na sua autorização. Você pode cancelar pelo link de cada e-mail ou pedir a exclusão ao escritório.{{#newsletterModal}} O navegador guarda a data em que o convite apareceu, para não repeti-lo por 30 dias.{{/newsletterModal}}{{#midia}} Se você também aceitou marketing, dados do cadastro são transformados em um código (SHA-256) e enviados para medir anúncios:{{#google}} o e-mail, ao Google{{/google}}{{#meta}}{{#google}};{{/google}} o e-mail e o nome, à Meta{{/meta}}.{{/midia}}</p>
-        <p>Serviço de envio usado e prazo de guarda: <strong data-pendente class="font-semibold text-tinta">a confirmar</strong>.</p>
-      </div>
-    </section>
-{{/newsletter}}
     <section id="primeiro-contato" class="grid gap-4 border-t border-verde/20 py-10 lg:grid-cols-12 lg:gap-16">
       <h2 class="font-titulo text-3xl font-semibold leading-tight text-verde lg:col-span-4">O que não enviar no primeiro contato</h2>
       <div class="space-y-4 lg:col-span-8">
@@ -148,7 +139,12 @@
         <dl class="space-y-6">
           <div><dt class="font-semibold text-tinta">Hospedagem do site</dt><dd class="mt-1">O site foi preparado para ficar hospedado na Cloudflare. Para entregar qualquer página, a hospedagem recebe dados técnicos da conexão, como endereço IP, navegador, página pedida e horário. A finalidade é exibir o site e mantê-lo em funcionamento. A Cloudflare trata esses registros conforme a própria <a href="https://www.cloudflare.com/privacypolicy/" target="_blank" rel="noopener" class="font-medium text-verde underline underline-offset-4">política de privacidade</a>.</dd></div>
           <div><dt class="font-semibold text-tinta">Atendimento</dt><dd class="mt-1">Começa quando você envia uma mensagem ou liga. Participam o escritório e o serviço que você escolheu, WhatsApp ou telefonia. A finalidade é responder ao seu pedido.</dd></div>
-          <div><dt class="font-semibold text-tinta">Publicidade e medição</dt><dd class="mt-1">{{^midia}}Não há código de publicidade ou de medição ativo neste site. O site está preparado para recebê-lo, mas ele só pode ser ligado depois de aprovação do escritório e de atualização deste aviso. Mesmo assim, ficará bloqueado até você aceitar, com a opção de recusar no mesmo destaque e de mudar de ideia depois. Recusar não impede o contato com o escritório.{{/midia}}{{#midia}}São duas autorizações separadas. <strong class="font-semibold">Analytics:</strong> o Google recebe as páginas lidas, a rolagem e o tempo na página, para o escritório saber o que é útil. <strong class="font-semibold">Marketing:</strong> {{PROVEDORES}} recebem as páginas lidas e o toque em WhatsApp ou Ligar, para medir anúncios e poder mostrá-los de novo a você. As páginas indicam um assunto jurídico. Na página de inventário, a sua visita não é usada para personalizar anúncios. As plataformas também recebem dados técnicos, como o endereço IP, e usam cookies.{{#meta}} Com a autorização de marketing, o servidor do site repete à Meta o aviso do toque ou do cadastro.{{/meta}} O rascunho nunca é enviado.{{#avancado}} Antes da escolha, ou se você rejeitar, o Google recebe avisos sem cookies, com a página e dados técnicos da conexão, para estimativas em conjunto.{{/avancado}}{{^avancado}} Antes da escolha, ou se você rejeitar, nada disso é enviado.{{/avancado}} Para rever a decisão, use “Preferências de privacidade”, no rodapé. Rejeitar não impede o contato com o escritório.{{/midia}}</dd></div>
+          <div><dt class="font-semibold text-tinta">Publicidade e medição</dt><dd class="mt-1">{{^anuncios}}Não há código de publicidade ou de medição ativo neste site. O site está preparado para recebê-lo, mas ele só pode ser ligado depois de aprovação do escritório e de atualização deste aviso. Mesmo assim, ficará bloqueado até você aceitar, com a opção de recusar no mesmo destaque e de mudar de ideia depois. Recusar não impede o contato com o escritório.{{/anuncios}}{{#anuncios}}<p>A finalidade é uma só: saber se os anúncios do escritório levam a contatos. A autorização é separada por fornecedor. Antes dela, ou se você recusar, nenhum código de publicidade é carregado.</p>
+{{#google}}<p class="mt-3"><strong class="font-semibold text-tinta">Google Ads.</strong> Recebe o aviso de que alguém abriu o WhatsApp ou o telefone, o identificador do clique no anúncio, quando houver, e dados técnicos da conexão, como o endereço IP. O site informa ao Google o endereço inicial, sem o assunto da página. Usa cookies com nomes iniciados por _gcl. Personalização de anúncios e análise de navegação ficam negadas. Veja a <a href="https://policies.google.com/privacy?hl=pt-BR" target="_blank" rel="noopener" class="font-medium text-verde underline underline-offset-4">política do Google</a>.</p>
+{{/google}}{{#meta}}<p class="mt-3"><strong class="font-semibold text-tinta">Meta (Facebook e Instagram).</strong> Só funciona na página inicial, porque o código da Meta lê o endereço completo e as outras páginas indicam um assunto jurídico. Recebe a visita, o aviso de que alguém abriu o WhatsApp ou o telefone, o identificador do clique no anúncio, quando houver, e dados técnicos da conexão. Usa os cookies _fbp e _fbc. O reconhecimento automático de dados pessoais fica desligado.</p>
+{{/meta}}<p class="mt-3">O texto do rascunho, nomes e telefones não são enviados às plataformas pelo site. Esta página e a página de erro nunca carregam código de publicidade.</p>
+<p class="mt-3">Para mudar de ideia, use “Rever preferências”, no rodapé. A partir daí, o site para de enviar avisos e apaga os cookies de publicidade que consegue alcançar. Isso não apaga o que as plataformas já receberam: para isso, use os controles da sua conta em cada uma ou fale com o escritório.</p>
+<p class="mt-3">Prazo de guarda nas plataformas, países de destino e base da transferência internacional: <strong data-pendente class="font-semibold text-tinta">a confirmar pelo responsável</strong>.</p>{{/anuncios}}</dd></div>
           <div><dt class="font-semibold text-tinta">Transferência internacional</dt><dd class="mt-1">Cloudflare e WhatsApp são serviços internacionais e podem tratar dados fora do Brasil, conforme as próprias políticas.</dd></div>
           <div><dt class="font-semibold text-tinta">Links externos</dt><dd class="mt-1">Instagram, Google e mapa só recebem dados do seu acesso quando você toca no link, e seguem as próprias regras.</dd></div>
         </dl>

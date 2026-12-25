@@ -31,13 +31,12 @@ const CONTATO = /^https:\/\/(wa\.me|www\.instagram\.com|share\.google|www\.googl
 const legivel = t => { try { return decodeURIComponent(t); } catch { return t; } };
 
 export const test = original.extend({
-  variante: ['', { option: true }],
   /** Erros de console que o teste provoca de propósito. Cada um precisa acontecer; qualquer outro reprova. */
   errosEsperados: [{ lista: [] }, { option: true }],
   /** Resposta simulada para endereços externos: função(rota) => true se já respondeu */
   provedor: [null, { option: true }],
 
-  vigia: [async ({ context, errosEsperados: { lista: previstos }, provedor, variante }, use, info) => {
+  vigia: [async ({ context, errosEsperados: { lista: previstos }, provedor }, use, info) => {
     const v = { externas: [], requisicoes: [], erros: [] };
     const local = u => /^(localhost|127\.0\.0\.1)$/.test(new URL(u).hostname);
     context.on('request', r => v.requisicoes.push({ url: r.url(), metodo: r.method(), corpo: r.postData() ?? '', cabecalhos: r.headers() }));
@@ -73,7 +72,7 @@ export const test = original.extend({
     for (const re of previstos) expect.soft(v.erros.some(e => re.test(e)), `o erro simulado ${re} deveria ter acontecido`).toBe(true);
     const vazou = v.requisicoes.filter(r => legivel(r.url + r.corpo + JSON.stringify(r.cabecalhos)).includes(MARCA));
     expect.soft(vazou.map(r => r.url), 'dado digitado saiu da página').toEqual([]);
-    if (!variante) expect.soft(v.externas.filter(e => e.tipo !== 'document' || !CONTATO.test(e.url)).map(e => `${e.tipo} ${e.url}`), 'chamada externa não prevista').toEqual([]);
+    expect.soft(v.externas.filter(e => e.tipo !== 'document' || !CONTATO.test(e.url)).map(e => `${e.tipo} ${e.url}`), 'chamada externa não prevista').toEqual([]);
   }, { auto: true }],
 });
 export { expect };

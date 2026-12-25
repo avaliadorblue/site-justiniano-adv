@@ -4,9 +4,9 @@ import path from 'node:path';
 import { createHash } from 'node:crypto';
 import postcss from 'postcss';
 import tailwind from 'tailwindcss';
-import { build, transform } from 'esbuild';
+import { transform } from 'esbuild';
 import temaTailwind from '../tailwind.config.cjs';
-import { lerAmbiente } from './ambiente.mjs';
+import { destinosCsp, lerAnuncios, ROTAS_META, VALIDADE_DIAS } from './anuncios.mjs';
 
 const raiz = path.resolve(import.meta.dirname, '..');
 const src = path.join(raiz, 'src'), dist = path.join(raiz, 'dist');
@@ -48,8 +48,10 @@ const grafoServico = (tema, url) => `<script type="application/ld+json">${jsonLd
   { '@type': 'BreadcrumbList', itemListElement: [{ '@type': 'ListItem', position: 1, name: 'Início', item: site + '/' }, { '@type': 'ListItem', position: 2, name: tema, item: url }] },
 ] })}</script>`;
 
-// Rastreamento e newsletter: desligados, nenhum código, aviso ou identificador entra em dist/. Guia: TRACKING_SETUP.md
-const amb = lerAmbiente(raiz), ligado = amb.midia || amb.newsletter;
+// Anúncios: desligados, nenhum código, aviso ou identificador entra em dist/. Guia: CAMPANHAS.md
+const ads = lerAnuncios(cfg);
+for (const a of ads.avisos) console.warn('Aviso, anúncios: ' + a);
+if (ads.ativo && !/^<!--pagina .*"situacao": *"aprovada"/.test(ler('paginas', 'privacidade.html'))) throw new Error('Anúncios bloqueados: ads.ativo está ligado, mas o aviso de privacidade ainda é minuta. Veja CAMPANHAS.md');
 
 fs.rmSync(dist, { recursive: true, force: true });
 fs.mkdirSync(path.join(dist, 'assets'), { recursive: true });
@@ -66,7 +68,7 @@ for (const f of fs.readdirSync(path.join(src, 'assets'))) gravar(f, fs.readFileS
 const js = ler('site.js');
 gravar('site.js', (await transform(js, { minify: true, target: 'es2018' })).code);
 
-if (ligado) gravar('rastreamento.js', (await build({ entryPoints: [path.join(src, 'rastreamento', 'index.ts')], bundle: true, write: false, format: 'iife', minify: true, target: 'es2020' })).outputFiles[0].text);
+if (ads.ativo) gravar('medicao.js', (await transform(ler('medicao.js'), { minify: true, target: 'es2020' })).code);
 
 /** Primeira parte capturada; se o trecho não existir, o erro diz qual arquivo e o que falta */
 const capturar = (texto, re, arq, falta) => { const m = texto.match(re); if (!m) throw new Error(`${arq}: falta ${falta}`); return m[1]; };
@@ -81,6 +83,10 @@ function expandir(h, pilha = []) {
   if (pronto.includes('{{>')) throw new Error('Parcial inválido em ' + (pilha.join(' → ') || 'página'));
   return pronto;
 }
+
+// Só configuração pública e validada. "elegivel": 404 e privacidade nunca disparam tags, mesmo com aceite; nelas só se revê a escolha
+const elegivel = (chave, tipo) => /^(inicial|tema)$/.test(tipo) && !!(ads.google || ROTAS_META.includes(chave));
+const medicaoJson = (chave, tipo) => jsonLd({ host: ads.host, versao: ads.versao, dias: VALIDADE_DIAS, elegivel: elegivel(chave, tipo), google: ads.google, meta: ads.meta && { ...ads.meta, nestaRota: ROTAS_META.includes(chave) } });
 
 const paginas = fs.readdirSync(path.join(src, 'paginas')).filter(f => f.endsWith('.html'));
 await Promise.all(paginas.map(async arq => {
@@ -101,7 +107,7 @@ await Promise.all(paginas.map(async arq => {
   if (tema) h = h.replaceAll('{{TEMA}}', () => escapar(tema)).replace('{{SERVICO_JSON}}', () => grafoServico(tema, site + rota));
   h = h.replace(/\{\{ATO (\w+)\|([^}]+)\}\}/g, (_, k, texto) => { if (!ATOS[k]) throw new Error(`${arq}: ato oficial desconhecido "${k}"`); return `<a class="underline underline-offset-4" href="${escapar(ATOS[k])}" target="_blank" rel="noopener">${texto}</a>`; });
   // A política só deixa de ser minuta com aprovação expressa: campo ausente ou com outro valor mantém o noindex
-  const condicoes = { rastreamento: ligado, midia: amb.midia, google: amb.google, avancado: amb.avancado, meta: !!amb.servicos.pixel, newsletterModal: amb.modal, newsletter: amb.newsletter, barra: tipo !== 'institucional', minuta: arq === 'privacidade.html' && situacao !== 'aprovada' };
+  const condicoes = { anuncios: ads.ativo, google: !!ads.google, meta: !!ads.meta, doisFornecedores: !!(ads.google && ads.meta), barra: tipo !== 'institucional', minuta: arq === 'privacidade.html' && situacao !== 'aprovada' };
   for (const [nome, vale] of Object.entries(condicoes)) h = h.replace(new RegExp(`\\{\\{([#^])${nome}\\}\\}\\n?([\\s\\S]*?)\\{\\{/${nome}\\}\\}\\n?`, 'g'), (_, t, c) => (t === '#') === vale ? c : '');
   const { css } = await postcss([tailwind({ ...temaTailwind, content: [{ raw: h + js, extension: 'html' }] })])
     .process('@tailwind base;@tailwind components;@tailwind utilities;', { from: undefined });
@@ -112,7 +118,7 @@ await Promise.all(paginas.map(async arq => {
     h = h.replace(tudo, () => `<style>${min}</style>`);
   }
   h = h
-    .replaceAll('{{PAGINA}}', chave).replaceAll('{{TIPO_PAGINA}}', tipo).replaceAll('{{CONTATO}}', tipo === 'institucional' ? '/#contato-direto' : '#contato-direto').replaceAll('{{RASTREAMENTO_JSON}}', amb.json).replaceAll('{{PROVEDORES}}', amb.provedores)
+    .replaceAll('{{PAGINA}}', chave).replaceAll('{{TIPO_PAGINA}}', tipo).replaceAll('{{CONTATO}}', tipo === 'institucional' ? '/#contato-direto' : '#contato-direto').replaceAll('{{MEDICAO_JSON}}', () => medicaoJson(chave, tipo)).replaceAll('{{DIAS_ESCOLHA}}', String(VALIDADE_DIAS)).replaceAll('{{FORNECEDORES}}', [ads.google && 'o Google', ads.meta && 'a Meta'].filter(Boolean).join(' e '))
     .replaceAll('{{WA}}', `https://wa.me/${whatsapp}`)
     .replaceAll('{{WAICON}}', ler('parciais', 'icone-whatsapp.txt').trim())
     .replaceAll('{{WHATSAPP_EXIBIDO}}', whatsappExibido).replaceAll('{{TELEFONE}}', cfg.telefoneExibido)
@@ -129,11 +135,16 @@ fs.writeFileSync(path.join(dist, 'sitemap.xml'), `<?xml version="1.0" encoding="
 fs.writeFileSync(path.join(dist, 'robots.txt'), `User-agent: *\nAllow: /\n\nSitemap: ${site}/sitemap.xml\n`);
 fs.copyFileSync(path.join(src, 'compartilhamento.jpg'), path.join(dist, 'compartilhamento.jpg'));
 fs.copyFileSync(path.join(src, 'licencas.txt'), path.join(dist, 'licencas.txt')); // a licença das fontes exige acompanhar cada cópia
-// A política de segurança (CSP) de src/_headers só aceita o próprio site. Com rastreamento aprovado e ligado, entram só os domínios de cada serviço.
+// A política de segurança (CSP) de src/_headers só aceita o próprio site. Com anúncios ligados, cada página elegível troca a regra geral
+// por uma própria, só com os destinos do fornecedor que ela usa. A 404, a privacidade e as prévias
+// ficam com a regra geral. O endereço completo é necessário: com só "/", a Cloudflare aplica a regra antes da geral e a inicial recebe as duas.
 let cabecalhos = ler('_headers');
-if (amb.midia) {
-  const g = amb.google, m = !!amb.servicos.pixel, abrir = { 'script-src': [g && 'https://www.googletagmanager.com https://www.googleadservices.com https://googleads.g.doubleclick.net', m && 'https://connect.facebook.net'], 'img-src': [g && 'https://*.google-analytics.com https://www.googletagmanager.com https://googleads.g.doubleclick.net https://www.google.com https://www.google.com.br', m && 'https://www.facebook.com'], 'connect-src': [g && 'https://*.google-analytics.com https://*.analytics.google.com https://www.googletagmanager.com https://*.g.doubleclick.net https://www.google.com', m && 'https://www.facebook.com'] };
-  for (const [d, hosts] of Object.entries(abrir)) cabecalhos = cabecalhos.replace(new RegExp(`(${d} [^;]*)`), `$1 ${hosts.filter(Boolean).join(' ')}`);
+if (ads.ativo) for (const arq of paginas) {
+  const chave = arq.replace('.html', '');
+  if (/^(404|privacidade)$/.test(chave) || !elegivel(chave, 'tema')) continue;
+  let csp = capturar(ler('_headers'), /Content-Security-Policy: (.*)/, '_headers', 'a CSP');
+  for (const [d, hosts] of Object.entries(destinosCsp(ads, chave))) if (hosts.length) csp = csp.replace(new RegExp(`(${d} [^;]*)`), `$1 ${hosts.join(' ')}`);
+  cabecalhos = cabecalhos.trimEnd() + `\n\nhttps://${ads.host}/${chave === 'index' ? '' : chave}\n  ! Content-Security-Policy\n  Content-Security-Policy: ${csp}\n`;
 }
 fs.writeFileSync(path.join(dist, '_headers'), cabecalhos);
-console.log(`Build concluído: ${paginas.length} páginas em dist/ (WhatsApp ${whatsapp}; rastreamento ${amb.midia ? 'ATIVO: ' + Object.keys(amb.servicos).join(', ') : 'desativado'}; newsletter ${amb.newsletter ? 'ATIVA' : 'desativada'})`);
+console.log(`Build concluído: ${paginas.length} páginas em dist/ (WhatsApp ${whatsapp}; anúncios ${ads.ativo ? 'LIGADOS: ' + [ads.google && 'Google', ads.meta && 'Meta'].filter(Boolean).join(' e ') : 'desligados'})`);

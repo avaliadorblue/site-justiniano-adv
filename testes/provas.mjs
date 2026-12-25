@@ -37,9 +37,9 @@ const PROVAS = [
     teste: 'falhas-simuladas.spec.mjs', filtro: 'só site.js bloqueado inventario', motivo: /toBeVisible/,
   },
   {
-    nome: 'conversao-confirmada', erro: 'a tentativa vira contato confirmado no navegador',
-    mudar: d => { trocar(js(d), "clique_instagram: ['posicao'], ", "clique_instagram: ['posicao'], contato_confirmado: [], "); trocar(js(d), "medir('whatsapp_tentativa', campos);", "medir('whatsapp_tentativa', campos); medir('contato_confirmado', campos);"); },
-    teste: 'medicao.spec.mjs', filtro: 'eventos de inventario', motivo: /contato_confirmado/,
+    nome: 'evento-duplicado', erro: 'um toque no WhatsApp gera duas intenções de contato',
+    mudar: d => trocar(js(d), "sinalizar('whatsapp', a, e.timeStamp); avisarWhatsapp();", "sinalizar('whatsapp', a, e.timeStamp); ultimoLink = null; sinalizar('whatsapp', a, e.timeStamp); avisarWhatsapp();"),
+    teste: 'medicao.spec.mjs', filtro: 'eventos de inventario', motivo: /toEqual|whatsapp contato_direto/,
   },
 ];
 
