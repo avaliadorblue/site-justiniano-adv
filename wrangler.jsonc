@@ -1,12 +1,20 @@
 {
   "$schema": "node_modules/wrangler/config-schema.json",
   "name": "site-justiniano-adv",
+  "main": "servidor/index.ts",
   "compatibility_date": "2026-12-01",
+  // Mantém as variáveis cadastradas no painel. Nenhum ID ou segredo fica neste arquivo (TRACKING_SETUP.md)
+  "keep_vars": true,
+  // 10 pedidos por minuto, por IP e por rota
+  "ratelimits": [{ "name": "LIMITE", "namespace_id": "1001", "simple": { "limit": 10, "period": 60 } }],
   // Exigido pelo "wrangler preview", que a Cloudflare roda nos branches fora do main
-  "previews": {},
-  // Só arquivos estáticos: não há "main", portanto nenhum código roda no servidor.
+  "previews": {
+    "ratelimits": [{ "name": "LIMITE", "namespace_id": "1002", "simple": { "limit": 10, "period": 60 } }]
+  },
   "assets": {
     "directory": "./dist",
+    // O Worker só roda em /api/*: as páginas não dependem dele
+    "run_worker_first": ["/api/*"],
     // /inventario abre dist/inventario.html; /inventario/ e /inventario.html redirecionam para ele
     "html_handling": "auto-trailing-slash",
     // Endereço inexistente: responde 404 com dist/404.html
