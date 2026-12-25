@@ -1,6 +1,6 @@
 {
   "$schema": "node_modules/wrangler/config-schema.json",
-  "name": "justiniano-advocacia",
+  "name": "site-justiniano-adv",
   "compatibility_date": "2026-12-01",
   // Só arquivos estáticos: não há "main", portanto nenhum código roda no servidor.
   "assets": {
