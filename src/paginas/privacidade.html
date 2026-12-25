@@ -73,7 +73,7 @@
 <main id="conteudo" class="bg-white">
   <div class="mx-auto max-w-7xl px-5 pb-20 pt-32 lg:px-8 lg:pt-40">
     <h1 class="max-w-3xl font-titulo text-[2.4rem] font-semibold leading-[1.08] text-verde sm:text-5xl">Aviso de privacidade</h1>
-    <p class="mt-6 max-w-2xl text-lg">Este site não recebe o que você escreve nele. Seus dados chegam ao escritório quando você envia uma mensagem ou liga. Abaixo está o caminho completo.</p>
+    <p class="mt-6 max-w-2xl text-lg">{{^newsletter}}Este site não recebe o que você escreve nele.{{/newsletter}}{{#newsletter}}O que você escreve em “Organizar informações” não é enviado ao site. O cadastro para receber conteúdos é, e está descrito abaixo.{{/newsletter}} Seus dados chegam ao escritório quando você envia uma mensagem ou liga. Abaixo está o caminho completo.</p>
 {{#minuta}}
     <p id="minuta" class="mb-14 mt-8 max-w-2xl border-l-4 border-claro bg-suave p-5 text-tinta"><strong class="font-semibold">Minuta em revisão.</strong> O texto descreve o funcionamento atual do site, mas ainda não passou por validação jurídica. O que está marcado como “a confirmar” depende do escritório.</p>
 {{/minuta}}
@@ -81,8 +81,8 @@
       <h2 class="font-titulo text-3xl font-semibold leading-tight text-verde lg:col-span-4">O que fica no seu aparelho</h2>
       <div class="space-y-4 lg:col-span-8">
         <p>Em “Organizar informações”, suas respostas ficam na memória da página aberta no navegador. O site não grava esse texto em cookies nem em outro armazenamento e não o envia ao escritório. Ao recarregar ou fechar a página, o rascunho é descartado.</p>
-        <p>A página também sinaliza internamente ações como “tocou no botão do WhatsApp”, sem guardar histórico. O sinal não inclui o que você escreveu.{{^midia}} Hoje nenhum serviço o recebe.{{/midia}}{{#midia}} Só o toque no botão do WhatsApp pode ser informado a {{PROVEDORES}}, e apenas se você autorizar a medição de anúncios.{{/midia}}</p>
-        <p>{{^midia}}O código do site não cria cookies.{{/midia}}{{#midia}}Sem a sua autorização, o site não usa cookies de publicidade. A sua escolha, aceitar ou recusar, fica guardada no navegador para não perguntarmos de novo.{{/midia}} O navegador pode guardar imagens e fontes do site para abrir mais rápido, e o preenchimento automático segue as configurações do seu aparelho.</p>
+        <p>A página também sinaliza internamente ações como “tocou no botão do WhatsApp”, sem guardar histórico. O sinal não inclui o que você escreveu.{{^midia}} Hoje nenhum serviço o recebe.{{/midia}}{{#midia}} {{PROVEDORES}} podem ser informados do toque em WhatsApp ou Ligar, conforme a sua escolha de privacidade.{{/midia}}</p>
+        <p>{{^midia}}O código do site não cria cookies.{{/midia}}{{#midia}}Sem a sua autorização, o site não usa cookies de analytics nem de publicidade. A sua escolha fica guardada no navegador para não perguntarmos de novo. Se você aceitar, o site também guarda por até 90 dias de qual campanha você veio.{{/midia}} O navegador pode guardar imagens e fontes do site para abrir mais rápido, e o preenchimento automático segue as configurações do seu aparelho.</p>
       </div>
     </section>
     <section id="copia" class="grid gap-4 border-t border-verde/20 py-10 lg:grid-cols-12 lg:gap-16">
@@ -107,6 +107,16 @@
         <p>Quem tem acesso às mensagens dentro do escritório e onde elas ficam guardadas: <strong data-pendente class="font-semibold text-tinta">a confirmar</strong>.</p>
       </div>
     </section>
+{{#newsletter}}
+    <section id="newsletter" class="grid gap-4 border-t border-verde/20 py-10 lg:grid-cols-12 lg:gap-16">
+      <h2 class="font-titulo text-3xl font-semibold leading-tight text-verde lg:col-span-4">Quando você se cadastra para receber conteúdos</h2>
+      <div class="space-y-4 lg:col-span-8">
+        <p>O cadastro é opcional e separado do atendimento. O site recebe o e-mail e, se você informar, o nome e o assunto de interesse. Recebe também a campanha pela qual você chegou. Esses dados vão para o serviço de envio de e-mails do escritório.</p>
+        <p>A finalidade é enviar conteúdos informativos, com base na sua autorização. Você pode cancelar pelo link de cada e-mail ou pedir a exclusão ao escritório.{{#newsletterModal}} O navegador guarda a data em que o convite apareceu, para não repeti-lo por 30 dias.{{/newsletterModal}}{{#midia}} Se você também aceitou marketing, dados do cadastro são transformados em um código (SHA-256) e enviados para medir anúncios:{{#google}} o e-mail, ao Google{{/google}}{{#meta}}{{#google}};{{/google}} o e-mail e o nome, à Meta{{/meta}}.{{/midia}}</p>
+        <p>Serviço de envio usado e prazo de guarda: <strong data-pendente class="font-semibold text-tinta">a confirmar</strong>.</p>
+      </div>
+    </section>
+{{/newsletter}}
     <section id="primeiro-contato" class="grid gap-4 border-t border-verde/20 py-10 lg:grid-cols-12 lg:gap-16">
       <h2 class="font-titulo text-3xl font-semibold leading-tight text-verde lg:col-span-4">O que não enviar no primeiro contato</h2>
       <div class="space-y-4 lg:col-span-8">
@@ -125,7 +135,7 @@
         <dl class="space-y-6">
           <div><dt class="font-semibold text-tinta">Hospedagem do site</dt><dd class="mt-1">O site foi preparado para ficar hospedado na Cloudflare. Para entregar qualquer página, a hospedagem recebe dados técnicos da conexão, como endereço IP, navegador, página pedida e horário. A finalidade é exibir o site e mantê-lo em funcionamento. Quais registros são guardados e por quanto tempo: <strong data-pendente class="font-semibold text-tinta">a confirmar</strong>.</dd></div>
           <div><dt class="font-semibold text-tinta">Atendimento</dt><dd class="mt-1">Começa quando você envia uma mensagem ou liga. Participam o escritório e o serviço que você escolheu, WhatsApp ou telefonia. A finalidade é responder ao seu pedido.</dd></div>
-          <div><dt class="font-semibold text-tinta">Publicidade e medição</dt><dd class="mt-1">{{^midia}}Não há código de publicidade ou de medição ativo neste site. O site está preparado para recebê-lo, mas ele só pode ser ligado depois de aprovação do escritório e de atualização deste aviso. Mesmo assim, ficará bloqueado até você aceitar, com a opção de recusar no mesmo destaque e de mudar de ideia depois. Recusar não impede o contato com o escritório.{{/midia}}{{#midia}}Se você aceitar, {{PROVEDORES}} recebem um sinal quando você toca no botão do WhatsApp, com a posição do botão e se a triagem foi usada. Recebem também dados técnicos da conexão, como o endereço IP, podem usar cookies e podem identificar a página visitada. A finalidade é medir o resultado de anúncios. O que você escreve não é enviado. Antes da escolha, ou se você recusar, nada disso é carregado. Você pode rever a decisão em “Medição de anúncios”, no rodapé de qualquer página: retirar a autorização interrompe novos envios, mas não apaga o que o serviço já recebeu. Recusar não impede o contato com o escritório.{{/midia}}</dd></div>
+          <div><dt class="font-semibold text-tinta">Publicidade e medição</dt><dd class="mt-1">{{^midia}}Não há código de publicidade ou de medição ativo neste site. O site está preparado para recebê-lo, mas ele só pode ser ligado depois de aprovação do escritório e de atualização deste aviso. Mesmo assim, ficará bloqueado até você aceitar, com a opção de recusar no mesmo destaque e de mudar de ideia depois. Recusar não impede o contato com o escritório.{{/midia}}{{#midia}}São duas autorizações separadas. <strong class="font-semibold">Analytics:</strong> o Google recebe as páginas lidas, a rolagem e o tempo na página, para o escritório saber o que é útil. <strong class="font-semibold">Marketing:</strong> {{PROVEDORES}} recebem as páginas lidas e o toque em WhatsApp ou Ligar, para medir anúncios e poder mostrá-los de novo a você. As páginas indicam um assunto jurídico. Na página de inventário, a sua visita não é usada para personalizar anúncios. As plataformas também recebem dados técnicos, como o endereço IP, e usam cookies.{{#meta}} Com a autorização de marketing, o servidor do site repete à Meta o aviso do toque ou do cadastro.{{/meta}} O que você escreve em “Organizar informações” nunca é enviado.{{#avancado}} Antes da escolha, ou se você rejeitar, o Google recebe avisos sem cookies, com a página e dados técnicos da conexão, para estimativas em conjunto.{{/avancado}}{{^avancado}} Antes da escolha, ou se você rejeitar, nada disso é enviado.{{/avancado}} Para rever a decisão, use “Preferências de privacidade”, no rodapé. Rejeitar não impede o contato com o escritório.{{/midia}}</dd></div>
           <div><dt class="font-semibold text-tinta">Links externos</dt><dd class="mt-1">Instagram, Google e mapa só recebem dados do seu acesso quando você toca no link, e seguem as próprias regras.</dd></div>
         </dl>
       </div>
