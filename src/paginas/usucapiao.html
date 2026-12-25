@@ -1,4 +1,4 @@
-<!--pagina {}-->
+<!--pagina {"tema": "Usucapião"}-->
 <!DOCTYPE html>
 <html lang="pt-BR" class="scroll-smooth">
 <head>
@@ -22,6 +22,7 @@
 {{>fontes}}
 
 {{>empresa}}
+{{SERVICO_JSON}}
 
 <style>{{TAILWIND}}
 {{>estilos-comuns.css}}{{>estilos-servicos.css}}{{>estilos-linha-do-tempo.css}}</style>
@@ -82,6 +83,7 @@
   <div class="relative mx-auto grid max-w-7xl items-center lg:min-h-[min(44rem,calc(100vh-7.25rem))] lg:grid-cols-12 lg:gap-10 lg:px-8">
 
     <div class="px-5 py-14 sm:py-20 lg:col-span-7 lg:px-0 lg:pr-6">
+{{>trilha}}
       <p class="text-[0.8125rem] font-semibold tracking-wide text-grafite">REGULARIZAÇÃO DE PROPRIEDADE • ITU/SP E REGIÃO</p>
       <h1 class="mt-5 font-titulo text-[2.4rem] font-semibold leading-[1.08] text-verde sm:text-5xl xl:text-[3.6rem]">Usucapião de imóvel, em cartório ou na Justiça</h1>
       <p class="mt-5 max-w-xl font-titulo text-2xl font-semibold leading-snug text-tinta sm:text-[1.75rem]">Posse do imóvel há anos, sem registro no seu nome: quando cabe o usucapião?</p>
@@ -186,7 +188,7 @@
         </dl>
         <div class="anos mt-4" aria-hidden="true"><i class="fixo"></i><i class="fixo"></i><i class="fixo"></i><i class="fixo"></i><i class="fixo"></i><i class="fixo"></i><i class="fixo"></i><i class="fixo"></i><i class="fixo"></i><i class="fixo"></i><i class="redutivel"></i><i class="redutivel"></i><i class="redutivel"></i><i class="redutivel"></i><i class="redutivel"></i></div>
         <ul class="mt-5 list-disc space-y-2 pl-5 marker:text-claro"><li>Dispensa contrato e boa-fé.</li><li>Cai para 10 anos se o possuidor mora no imóvel ou fez nele obras ou serviços de caráter produtivo.</li></ul>
-        <p class="mt-4 text-sm"><strong class="font-semibold text-tinta">Base legal:</strong> Código Civil, art. 1.238</p>
+        <p class="mt-4 text-sm"><strong class="font-semibold text-tinta">Base legal:</strong> {{ATO cc|Código Civil, art. 1.238}}</p>
       </article>
       <article class="flex flex-col border-t border-verde/20 pt-6">
         <p class="self-start rounded-sm bg-suave px-2.5 py-1 text-[0.8125rem] font-medium leading-snug text-verde">Exige contrato e boa-fé</p>
@@ -197,7 +199,7 @@
         </dl>
         <div class="anos mt-4" aria-hidden="true"><i class="fixo"></i><i class="fixo"></i><i class="fixo"></i><i class="fixo"></i><i class="fixo"></i><i class="redutivel"></i><i class="redutivel"></i><i class="redutivel"></i><i class="redutivel"></i><i class="redutivel"></i><i></i><i></i><i></i><i></i><i></i></div>
         <ul class="mt-5 list-disc space-y-2 pl-5 marker:text-claro"><li>Exige justo título, como um contrato, e boa-fé.</li><li>Cai para 5 anos se o imóvel foi comprado com base em registro depois cancelado e o possuidor nele mora ou fez investimentos de interesse social e econômico.</li></ul>
-        <p class="mt-4 text-sm"><strong class="font-semibold text-tinta">Base legal:</strong> Código Civil, art. 1.242</p>
+        <p class="mt-4 text-sm"><strong class="font-semibold text-tinta">Base legal:</strong> {{ATO cc|Código Civil, art. 1.242}}</p>
       </article>
       <article class="flex flex-col border-t border-verde/20 pt-6">
         <p class="self-start rounded-sm bg-suave px-2.5 py-1 text-[0.8125rem] font-medium leading-snug text-verde">Imóvel urbano até 250 m²</p>
@@ -208,7 +210,7 @@
         </dl>
         <div class="anos mt-4" aria-hidden="true"><i class="fixo"></i><i class="fixo"></i><i class="fixo"></i><i class="fixo"></i><i class="fixo"></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
         <ul class="mt-5 list-disc space-y-2 pl-5 marker:text-claro"><li>Imóvel urbano de até 250 m².</li><li>Uso para moradia própria ou da família.</li><li>Não ser proprietário de outro imóvel urbano ou rural.</li></ul>
-        <p class="mt-4 text-sm"><strong class="font-semibold text-tinta">Base legal:</strong> Constituição Federal, art. 183, e Código Civil, art. 1.240</p>
+        <p class="mt-4 text-sm"><strong class="font-semibold text-tinta">Base legal:</strong> Constituição Federal, art. 183, e {{ATO cc|Código Civil, art. 1.240}}</p>
       </article>
       <article class="flex flex-col border-t border-verde/20 pt-6">
         <p class="self-start rounded-sm bg-suave px-2.5 py-1 text-[0.8125rem] font-medium leading-snug text-verde">Área rural até 50 ha</p>
@@ -219,7 +221,7 @@
         </dl>
         <div class="anos mt-4" aria-hidden="true"><i class="fixo"></i><i class="fixo"></i><i class="fixo"></i><i class="fixo"></i><i class="fixo"></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
         <ul class="mt-5 list-disc space-y-2 pl-5 marker:text-claro"><li>Área rural de até 50 hectares.</li><li>Moradia no local e terra produtiva pelo trabalho próprio ou da família.</li><li>Não ser proprietário de outro imóvel urbano ou rural.</li></ul>
-        <p class="mt-4 text-sm"><strong class="font-semibold text-tinta">Base legal:</strong> Constituição Federal, art. 191, e Código Civil, art. 1.239</p>
+        <p class="mt-4 text-sm"><strong class="font-semibold text-tinta">Base legal:</strong> Constituição Federal, art. 191, e {{ATO cc|Código Civil, art. 1.239}}</p>
       </article>
       <article class="flex flex-col border-t border-verde/20 pt-6">
         <p class="self-start rounded-sm bg-suave px-2.5 py-1 text-[0.8125rem] font-medium leading-snug text-verde">Exclusivo ex-cônjuge ou ex-companheiro</p>
@@ -230,7 +232,7 @@
         </dl>
         <div class="anos mt-4" aria-hidden="true"><i class="fixo"></i><i class="fixo"></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
         <ul class="mt-5 list-disc space-y-2 pl-5 marker:text-claro"><li>Posse exclusiva após o abandono do lar pelo ex-cônjuge ou ex-companheiro.</li><li>Imóvel urbano de até 250 m², dividido com o ex, usado como moradia.</li><li>Não ser proprietário de outro imóvel urbano ou rural.</li></ul>
-        <p class="mt-4 text-sm"><strong class="font-semibold text-tinta">Base legal:</strong> Código Civil, art. 1.240-A</p>
+        <p class="mt-4 text-sm"><strong class="font-semibold text-tinta">Base legal:</strong> {{ATO cc|Código Civil, art. 1.240-A}}</p>
       </article>
       <article class="bg-verde p-8 text-white">
         <h3 class="font-titulo text-3xl font-semibold leading-tight">O que vale para todas</h3>
@@ -398,7 +400,7 @@
           Imóvel sem matrícula individual (apenas área maior) pode ser usucapido?
           <svg hidden class="faq-sinal h-6 w-6 shrink-0" viewBox="0 0 24 24" fill="none" stroke="#1E6B38" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
         </span></h3>
-        <div id="faq-5" class="faq-resposta"><div><p class="max-w-2xl pb-7">Em tese, sim. A planta e o memorial descritivo identificam a parte ocupada dentro da área maior, e os titulares que constam na matrícula de origem são chamados a se manifestar. Se o pedido for aceito, abre-se matrícula própria para a parte reconhecida. O STJ decidiu, no Tema 985, que o fato de a área ser inferior ao módulo fixado em lei municipal não impede, por si só, o usucapião extraordinário. Loteamentos irregulares e áreas públicas exigem análise específica.</p></div></div>
+        <div id="faq-5" class="faq-resposta"><div><p class="max-w-2xl pb-7">Em tese, sim. A planta e o memorial descritivo identificam a parte ocupada dentro da área maior, e os titulares que constam na matrícula de origem são chamados a se manifestar. Se o pedido for aceito, abre-se matrícula própria para a parte reconhecida. O STJ decidiu, no {{ATO tema985|Tema 985}}, que o fato de a área ser inferior ao módulo fixado em lei municipal não impede, por si só, o usucapião extraordinário. Loteamentos irregulares e áreas públicas exigem análise específica.</p></div></div>
       </div>
     </div>
   </div>

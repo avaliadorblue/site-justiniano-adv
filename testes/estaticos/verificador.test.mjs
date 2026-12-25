@@ -68,6 +68,35 @@ reprova('script embutido', 'dist/index.html', antesDe('</head>', '<script>docume
 reprova('menu sem reserva', 'dist/usucapiao.html', h => h.replace('id="menu-reserva"', 'id="menu-x"'), /menu sem alternativa/);
 reprova('CSP afrouxada', 'dist/_headers', h => h.replace("script-src 'self'", "script-src 'self' 'unsafe-inline'"), /script-src/);
 reprova('campo pendente publicado', 'dist/privacidade.html', noCorpo('<p>CNPJ: a confirmar</p>'), /campo pendente publicado/);
+// Títulos, dados estruturados e trilha
+reprova('título longo', 'dist/usucapiao.html', h => h.replace(/<title>/, '<title>Usucapião em Itu, Salto, Indaiatuba e Sorocaba '), /title com \d+ caracteres/);
+reprova('JSON-LD inválido', 'dist/usucapiao.html', h => h.replace('"@graph":[', '"@graph":'), /JSON-LD inválido/);
+reprova('"<" sem escape no JSON-LD', 'dist/usucapiao.html', h => h.replace('"name":"Usucapião"', '"name":"Usuca<b>pião"'), /"<" sem escape/);
+reprova('@id que ninguém declara', 'dist/usucapiao.html', h => h.replace('"provider":{"@id":"' + D + '/#escritorio"', '"provider":{"@id":"' + D + '/#outro"'), /âncora inexistente.*#outro/);
+reprova('negócio duplicado', 'dist/index.html', antesDe('</head>', '<script type="application/ld+json">{"@context":"https://schema.org","@type":"LocalBusiness","name":"x"}</script>'), /LocalBusiness duplicado/);
+reprova('advogado sem @id', 'dist/index.html', h => h.replace(/"@id": "[^"]*#advogado", /, ''), /advogado deve ser um Person com @id/);
+reprova('serviço de outra página', 'dist/usucapiao.html', h => h.replace('"@type":"Service","@id":"' + D + '/usucapiao#servico"', '"@type":"Service","@id":"' + D + '/inventario#servico"'), /JSON-LD do serviço/);
+reprova('trilha do JSON-LD diferente da visível', 'dist/usucapiao.html', h => h.replace('aria-current="page">Usucapião', 'aria-current="page">Outro tema'), /trilha visível ausente/);
+reprova('fonte não oficial como base legal', 'dist/usucapiao.html', noCorpo('<a href="https://blog.exemplo.com.br/lei" target="_blank" rel="noopener">x</a>'), /não é fonte oficial/);
+reprova('data de revisão sem confirmação', 'dist/usucapiao.html', noCorpo('<p>Conteúdo revisado em 2026</p>'), /revisor ou data de revisão/);
+test('tema com símbolos e perfil do Google com &: HTML escapado, JSON fiel', () => {
+  const pag = arq('src', 'paginas', 'usucapiao.html'), cfg = arq('site.config.json'), antes = [pag, cfg].map(f => fs.readFileSync(f));
+  const tema = 'Posse & </script><b>"registro"', perfil = 'https://www.google.com/maps/place/x?cid=1&hl=pt';
+  try {
+    trocar(pag, '{"tema": "Usucapião"}', JSON.stringify({ tema }));
+    fs.writeFileSync(cfg, JSON.stringify({ ...JSON.parse(antes[1]), perfilGoogle: perfil }));
+    for (const s of ['build.mjs', 'verificar.mjs']) { const r = rodar(s, dir); assert.ok(r.ok, r.saida); }
+    const h = fs.readFileSync(arq('dist', 'usucapiao.html'), 'utf8'), blocos = [...h.matchAll(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/g)].map(m => JSON.parse(m[1]));
+    assert.equal(blocos[1]['@graph'][0].name, tema);
+    assert.equal(blocos[0].sameAs[1], perfil);
+    assert.ok(h.includes('aria-current="page">Posse &amp; &lt;/script&gt;&lt;b&gt;&quot;registro&quot;</span>') && h.includes('href="' + perfil.replace('&', '&amp;') + '"'));
+  } finally { [pag, cfg].forEach((f, i) => fs.writeFileSync(f, antes[i])); rodar('build.mjs', dir); }
+});
+test('página de serviço sem tema interrompe o build', () => {
+  const pag = arq('src', 'paginas', 'usucapiao.html'), antes = fs.readFileSync(pag);
+  try { trocar(pag, '{"tema": "Usucapião"}', '{}'); const r = rodar('build.mjs', dir); assert.equal(r.ok, false); assert.match(r.saida, /"tema" na primeira linha/); }
+  finally { fs.writeFileSync(pag, antes); assert.ok(rodar('build.mjs', dir).ok); }
+});
 reprova('rastreador externo', 'dist/index.html', antesDe('</head>', '<script src="https://www.googletagmanager.com/gtm.js"></script>'), /rastreador ou recurso externo/);
 reprova('minuta indexável', 'dist/privacidade.html', h => h.replace('content="noindex"', 'content="index"'), /minuta sem o aviso visível ou sem noindex/);
 reprova('promessa vedada', 'dist/index.html', noCorpo('<p>Resultado garantido</p>'), /alegação vedada/);

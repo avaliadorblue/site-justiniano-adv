@@ -24,7 +24,7 @@ test('todas as rotas, links, âncoras, srcset e símbolos respondem', async ({ r
       for (const e of d.querySelectorAll('[href],[src]')) lista.push(e.getAttribute('href') ?? e.getAttribute('src'));
       for (const e of d.querySelectorAll('[srcset],[imagesrcset]')) lista.push(...(e.getAttribute('srcset') ?? e.getAttribute('imagesrcset')).split(',').map(c => c.trim().split(/\s+/)[0]));
       for (const e of d.querySelectorAll('meta[content^="http"]')) lista.push(e.content);
-      for (const e of d.querySelectorAll('script[type="application/ld+json"]')) JSON.stringify(JSON.parse(e.textContent), (_, v) => { if (typeof v === 'string' && /^https?:/.test(v)) lista.push(v); return v; });
+      for (const e of d.querySelectorAll('script[type="application/ld+json"]')) JSON.stringify(JSON.parse(e.textContent), (k, v) => { if (k !== '@id' && typeof v === 'string' && /^https?:/.test(v)) lista.push(v); return v; });
       for (const m of [...d.querySelectorAll('style')].map(s => s.textContent).join('').matchAll(/url\(["']?([^"')]+)/g)) lista.push(m[1]);
       return lista;
     }, r.corpo);

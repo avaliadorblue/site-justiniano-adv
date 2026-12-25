@@ -1,4 +1,4 @@
-<!--pagina {}-->
+<!--pagina {"tema": "Loteamento irregular e Reurb"}-->
 <!DOCTYPE html>
 <html lang="pt-BR" class="scroll-smooth">
 <head>
@@ -22,6 +22,7 @@
 {{>fontes}}
 
 {{>empresa}}
+{{SERVICO_JSON}}
 
 <style>{{TAILWIND}}
 {{>estilos-comuns.css}}{{>estilos-servicos.css}}</style>
@@ -81,6 +82,7 @@
   <div class="degrade-hero absolute bottom-0 right-0 top-[7.25rem] hidden w-[36%] lg:block" aria-hidden="true"></div>
   <div class="relative mx-auto grid max-w-7xl items-center lg:min-h-[min(44rem,calc(100vh-7.25rem))] lg:grid-cols-12 lg:gap-10 lg:px-8">
     <div class="px-5 py-14 sm:py-20 lg:col-span-7 lg:px-0 lg:pr-6">
+{{>trilha}}
       <p class="text-[0.8125rem] font-semibold tracking-wide text-grafite">LOTEAMENTO IRREGULAR E REURB • ITU/SP E REGIÃO</p>
       <h1 class="mt-5 font-titulo text-[2.4rem] font-semibold leading-[1.08] text-verde sm:text-5xl xl:text-[3.6rem]">O lote é seu no contrato, mas não tem matrícula própria?</h1>
       <p class="mt-6 max-w-xl text-lg">Em loteamentos irregulares, as famílias compram, constroem e pagam IPTU, mas a área continua registrada como uma gleba só. Conheça os caminhos para o lote e para o bairro inteiro.</p>
@@ -135,7 +137,7 @@
         <p class="mt-4 text-sm"><strong class="font-semibold text-tinta">O que observar:</strong> É a situação típica em que se avalia a Reurb.</p>
       </article>
     </div>
-    <p class="mt-10 max-w-3xl"><strong class="font-semibold text-tinta">Vender lote de loteamento não registrado é proibido.</strong> A regra está no art. 37 da Lei 6.766/1979. O Superior Tribunal de Justiça tem decisões que consideram nulo o contrato, ainda que o comprador soubesse da irregularidade.</p>
+    <p class="mt-10 max-w-3xl"><strong class="font-semibold text-tinta">Vender lote de loteamento não registrado é proibido.</strong> A regra está no {{ATO l6766|art. 37 da Lei 6.766/1979}}. O Superior Tribunal de Justiça tem decisões que consideram nulo o contrato, ainda que o comprador soubesse da irregularidade.</p>
   </div>
 </section>
 
@@ -147,13 +149,13 @@
       <p class="mt-5 text-lg">A escolha depende da idade da ocupação, da participação do loteador e da Prefeitura e de quantas famílias estão na mesma situação.</p>
     </div>
     <div class="mt-14 grid gap-x-12 gap-y-12 md:grid-cols-3">
-      <div class="border-t-2 border-verde pt-6"><h3 class="font-titulo text-3xl font-semibold leading-tight text-verde">Regularização pelo loteador</h3><p class="mt-3">Quem vendeu conclui a aprovação e o registro. A lei prevê que o comprador suspenda os pagamentos e notifique o loteador quando falta o registro, com depósito das parcelas.</p><p class="mt-3 text-sm"><strong class="font-semibold text-tinta">O que observar:</strong> Convém ter orientação antes de parar de pagar.</p><p class="mt-3 text-sm"><strong class="font-semibold text-tinta">Base legal:</strong> Lei 6.766/1979, arts. 38 e 40</p></div>
-      <div class="border-t-2 border-verde pt-6"><h3 class="font-titulo text-3xl font-semibold leading-tight text-verde">Reurb</h3><p class="mt-3">Procedimento conduzido pela Prefeitura para regularizar o núcleo urbano informal inteiro, com projeto, eventuais obras e abertura das matrículas.</p><p class="mt-3 text-sm"><strong class="font-semibold text-tinta">O que observar:</strong> Pode ser pedida pelos moradores, em grupo ou por associação.</p><p class="mt-3 text-sm"><strong class="font-semibold text-tinta">Base legal:</strong> Lei 13.465/2017</p></div>
-      <div class="border-t-2 border-verde pt-6"><h3 class="font-titulo text-3xl font-semibold leading-tight text-verde">Usucapião do lote</h3><p class="mt-3">Cada possuidor busca o reconhecimento da sua parte, com base no tempo e nas condições da posse.</p><p class="mt-3 text-sm"><strong class="font-semibold text-tinta">O que observar:</strong> Resolve o lote, e não a infraestrutura nem os vizinhos.</p><p class="mt-3 text-sm"><strong class="font-semibold text-tinta">Base legal:</strong> Código Civil, arts. 1.238 a 1.242</p></div>
+      <div class="border-t-2 border-verde pt-6"><h3 class="font-titulo text-3xl font-semibold leading-tight text-verde">Regularização pelo loteador</h3><p class="mt-3">Quem vendeu conclui a aprovação e o registro. A lei prevê que o comprador suspenda os pagamentos e notifique o loteador quando falta o registro, com depósito das parcelas.</p><p class="mt-3 text-sm"><strong class="font-semibold text-tinta">O que observar:</strong> Convém ter orientação antes de parar de pagar.</p><p class="mt-3 text-sm"><strong class="font-semibold text-tinta">Base legal:</strong> {{ATO l6766|Lei 6.766/1979, arts. 38 e 40}}</p></div>
+      <div class="border-t-2 border-verde pt-6"><h3 class="font-titulo text-3xl font-semibold leading-tight text-verde">Reurb</h3><p class="mt-3">Procedimento conduzido pela Prefeitura para regularizar o núcleo urbano informal inteiro, com projeto, eventuais obras e abertura das matrículas.</p><p class="mt-3 text-sm"><strong class="font-semibold text-tinta">O que observar:</strong> Pode ser pedida pelos moradores, em grupo ou por associação.</p><p class="mt-3 text-sm"><strong class="font-semibold text-tinta">Base legal:</strong> {{ATO l13465|Lei 13.465/2017}}</p></div>
+      <div class="border-t-2 border-verde pt-6"><h3 class="font-titulo text-3xl font-semibold leading-tight text-verde">Usucapião do lote</h3><p class="mt-3">Cada possuidor busca o reconhecimento da sua parte, com base no tempo e nas condições da posse.</p><p class="mt-3 text-sm"><strong class="font-semibold text-tinta">O que observar:</strong> Resolve o lote, e não a infraestrutura nem os vizinhos.</p><p class="mt-3 text-sm"><strong class="font-semibold text-tinta">Base legal:</strong> {{ATO cc|Código Civil, arts. 1.238 a 1.242}}</p></div>
     </div>
     <div class="mt-16 grid gap-8 bg-verde p-8 text-white md:grid-cols-12 md:p-10">
       <h3 class="font-titulo text-3xl font-semibold leading-tight md:col-span-4">Reurb em Itu e no Supremo</h3>
-      <div class="space-y-4 md:col-span-8"><p>Em Itu, a Lei Complementar 38/2019 instituiu programa municipal de regularização de assentamentos irregulares, com base na lei federal. Cabe à Prefeitura classificar cada área e emitir a certidão de regularização.</p><p>A Lei 13.465/2017 é questionada em ações no Supremo Tribunal Federal, ainda sem decisão final. O resultado pode afetar alguns dos seus instrumentos, e por isso a situação deve ser conferida antes do pedido.</p></div>
+      <div class="space-y-4 md:col-span-8"><p>Em Itu, a {{ATO itu38|Lei Complementar 38/2019}} instituiu programa municipal de regularização de assentamentos irregulares, com base na lei federal. Cabe à Prefeitura classificar cada área e emitir a certidão de regularização.</p><p>A Lei 13.465/2017 é questionada em ações no Supremo Tribunal Federal, ainda sem decisão final. O resultado pode afetar alguns dos seus instrumentos, e por isso a situação deve ser conferida antes do pedido.</p></div>
     </div>
   </div>
 </section>
@@ -279,7 +281,7 @@
           Posso parar de pagar as parcelas do lote irregular?
           <svg hidden class="faq-sinal h-6 w-6 shrink-0" viewBox="0 0 24 24" fill="none" stroke="#1E6B38" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
         </span></h3>
-        <div id="faq-2" class="faq-resposta"><div><p class="max-w-2xl pb-7">A Lei 6.766/1979 prevê a suspensão dos pagamentos quando o loteamento não está registrado, com notificação ao loteador e depósito das parcelas no Registro de Imóveis. Simplesmente deixar de pagar pode trazer problemas. O mais prudente é analisar o contrato antes.</p></div></div>
+        <div id="faq-2" class="faq-resposta"><div><p class="max-w-2xl pb-7">A {{ATO l6766|Lei 6.766/1979}} prevê a suspensão dos pagamentos quando o loteamento não está registrado, com notificação ao loteador e depósito das parcelas no Registro de Imóveis. Simplesmente deixar de pagar pode trazer problemas. O mais prudente é analisar o contrato antes.</p></div></div>
       </div>
       <div class="border-b border-verde/20">
         <h3><span class="faq-pergunta flex w-full items-center justify-between gap-6 py-6 text-left font-semibold text-verde sm:text-lg" data-resposta="faq-3">

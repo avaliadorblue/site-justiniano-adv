@@ -1,10 +1,10 @@
-<!--pagina {}-->
+<!--pagina {"tema": "Assessoria em escritura e registro de imóveis"}-->
 <!DOCTYPE html>
 <html lang="pt-BR" class="scroll-smooth">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Escritura e registro de imóveis em Itu/SP: orientação jurídica | Justiniano</title>
+<title>Assessoria em escritura e registro em Itu/SP | Justiniano</title>
 <meta name="description" content="Escritura, registro, averbação, ata notarial e resposta a nota devolutiva: o que cada cartório faz, prazos e etapas. Atuação jurídica em Itu/SP e região.">
 <link rel="canonical" href="{{URL}}">
 <meta name="theme-color" content="#1E6B38">
@@ -22,6 +22,7 @@
 {{>fontes}}
 
 {{>empresa}}
+{{SERVICO_JSON}}
 
 <style>{{TAILWIND}}
 {{>estilos-comuns.css}}{{>estilos-servicos.css}}</style>
@@ -81,6 +82,7 @@
   <div class="degrade-hero absolute bottom-0 right-0 top-[7.25rem] hidden w-[36%] lg:block" aria-hidden="true"></div>
   <div class="relative mx-auto grid max-w-7xl items-center lg:min-h-[min(44rem,calc(100vh-7.25rem))] lg:grid-cols-12 lg:gap-10 lg:px-8">
     <div class="px-5 py-14 sm:py-20 lg:col-span-7 lg:px-0 lg:pr-6">
+{{>trilha}}
       <p class="text-[0.8125rem] font-semibold tracking-wide text-grafite">ATUAÇÃO EM CARTÓRIO • ITU/SP E REGIÃO</p>
       <h1 class="mt-5 font-titulo text-[2.4rem] font-semibold leading-[1.08] text-verde sm:text-5xl xl:text-[3.6rem]">Escritura, registro e exigências: orientação jurídica em cartório</h1>
       <p class="mt-6 max-w-xl text-lg">Quando a lei permite, a regularização de imóveis pode tramitar sem processo judicial. O escritório prepara os documentos, acompanha o protocolo e orienta a resposta quando o cartório devolve o título.</p>
@@ -132,7 +134,7 @@
         <p class="mt-4 text-sm"><strong class="font-semibold text-tinta">O que observar:</strong> Certidões desatualizadas são causa comum de exigência.</p>
       </article>
     </div>
-    <p class="mt-10 max-w-3xl"><strong class="font-semibold text-tinta">Escritura não é registro.</strong> Na compra e venda, na doação e em outros atos entre vivos, a propriedade se transfere com o registro do título na matrícula (Código Civil, art. 1.245). Até lá, quem vendeu continua constando como dono. Herança e usucapião seguem regras próprias.</p>
+    <p class="mt-10 max-w-3xl"><strong class="font-semibold text-tinta">Escritura não é registro.</strong> Na compra e venda, na doação e em outros atos entre vivos, a propriedade se transfere com o registro do título na matrícula ({{ATO cc|Código Civil, art. 1.245}}). Até lá, quem vendeu continua constando como dono. Herança e usucapião seguem regras próprias.</p>
   </div>
 </section>
 
@@ -156,7 +158,7 @@
       <div class="space-y-7 md:col-span-8">
         <div><p><strong class="font-semibold">10 dias úteis</strong>, em regra, para o cartório registrar ou apontar exigências</p><div class="mt-2 flex gap-[3px]" aria-hidden="true"><i class="h-6 flex-1 bg-claro"></i><i class="h-6 flex-1 bg-claro"></i><i class="h-6 flex-1 bg-claro"></i><i class="h-6 flex-1 bg-claro"></i><i class="h-6 flex-1 bg-claro"></i><i class="h-6 flex-1 bg-claro"></i><i class="h-6 flex-1 bg-claro"></i><i class="h-6 flex-1 bg-claro"></i><i class="h-6 flex-1 bg-claro"></i><i class="h-6 flex-1 bg-claro"></i><i class="h-6 flex-1 bg-white/20"></i><i class="h-6 flex-1 bg-white/20"></i><i class="h-6 flex-1 bg-white/20"></i><i class="h-6 flex-1 bg-white/20"></i><i class="h-6 flex-1 bg-white/20"></i><i class="h-6 flex-1 bg-white/20"></i><i class="h-6 flex-1 bg-white/20"></i><i class="h-6 flex-1 bg-white/20"></i><i class="h-6 flex-1 bg-white/20"></i><i class="h-6 flex-1 bg-white/20"></i></div></div>
         <div><p><strong class="font-semibold">20 dias úteis</strong> de validade da prenotação, que guarda o lugar do título na fila</p><div class="mt-2 flex gap-[3px]" aria-hidden="true"><i class="h-6 flex-1 bg-white"></i><i class="h-6 flex-1 bg-white"></i><i class="h-6 flex-1 bg-white"></i><i class="h-6 flex-1 bg-white"></i><i class="h-6 flex-1 bg-white"></i><i class="h-6 flex-1 bg-white"></i><i class="h-6 flex-1 bg-white"></i><i class="h-6 flex-1 bg-white"></i><i class="h-6 flex-1 bg-white"></i><i class="h-6 flex-1 bg-white"></i><i class="h-6 flex-1 bg-white"></i><i class="h-6 flex-1 bg-white"></i><i class="h-6 flex-1 bg-white"></i><i class="h-6 flex-1 bg-white"></i><i class="h-6 flex-1 bg-white"></i><i class="h-6 flex-1 bg-white"></i><i class="h-6 flex-1 bg-white"></i><i class="h-6 flex-1 bg-white"></i><i class="h-6 flex-1 bg-white"></i><i class="h-6 flex-1 bg-white"></i></div></div>
-        <p class="text-sm">Regra geral da Lei 6.015/1973, arts. 9º, 188 e 205. Alguns títulos têm prazos próprios. Vencida a prenotação sem o cumprimento das exigências, é preciso protocolar de novo.</p>
+        <p class="text-sm">Regra geral da {{ATO l6015|Lei 6.015/1973, arts. 9º, 188 e 205}}. Alguns títulos têm prazos próprios. Vencida a prenotação sem o cumprimento das exigências, é preciso protocolar de novo.</p>
       </div>
     </div>
   </div>
@@ -206,7 +208,7 @@
         </tr>
       </tbody>
     </table>
-    <p class="mt-8 max-w-3xl">Uma mesma nota pode reunir exigências corretas e discutíveis. Por isso convém analisar item por item antes de escolher. Base legal: Lei 6.015/1973, art. 198.</p>
+    <p class="mt-8 max-w-3xl">Uma mesma nota pode reunir exigências corretas e discutíveis. Por isso convém analisar item por item antes de escolher. Base legal: {{ATO l6015|Lei 6.015/1973, art. 198}}.</p>
   </div>
 </section>
 

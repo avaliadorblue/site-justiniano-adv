@@ -11,6 +11,12 @@ const deServico = f => /^(inicial|tema)$/.test(tipoDe(f)); // abertura com OAB, 
 const ROTAS = ['index', 'regularizacao-de-imoveis', 'usucapiao', 'adjudicacao-compulsoria', 'inventario', 'averbacao-de-construcao', 'retificacao-de-area', 'loteamento-irregular', 'imovel-rural', 'analise-de-compra', 'atuacao-em-cartorio', 'privacidade', '404'];
 for (const f of fs.readdirSync(dist)) if (f.endsWith('.html')) html[f] = fs.readFileSync(path.join(dist, f), 'utf8').replace(/<!--[\s\S]*?-->/g, '');
 for (const f of Object.keys(html)) dados[f] = JSON.parse(fs.readFileSync(path.resolve(dist, '..', 'src', 'paginas', f), 'utf8').match(/^<!--pagina (.*)-->\n/)[1]);
+// JSON-LD de cada página. Um @id é identificador, não âncora: só vale se algum nó do site o declara
+const ld = Object.fromEntries(Object.entries(html).map(([f, h]) => [f, [...h.matchAll(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/g)].map(m => {
+  if (m[1].includes('<')) erros.push(`${f}: "<" sem escape no JSON-LD`);
+  try { return JSON.parse(m[1]); } catch { erros.push(`${f}: JSON-LD inválido`); return {}; }
+})]));
+const nos = d => !d || typeof d !== 'object' ? [] : [...(d['@type'] ? [d] : []), ...Object.values(d).flatMap(nos)], idsLd = new Set(Object.values(ld).flat().flatMap(nos).map(n => n['@id']).filter(Boolean));
 const ids = Object.fromEntries(Object.entries(html).map(([f, h]) => [f, [...h.matchAll(/\sid="([^"]+)"/g)].map(m => m[1])]));
 
 for (const r of ROTAS) if (!html[r + '.html']) erros.push(`falta a página ${r}.html`);
@@ -62,7 +68,7 @@ for (const [f, h] of Object.entries(html)) {
       deve(m[0].startsWith(dominio), `endereço do próprio site fora de ${dominio}: ${m[0]}`);
       const alvo = u.pathname === '/' ? 'index.html' : path.extname(u.pathname) ? u.pathname.slice(1) : u.pathname.slice(1) + '.html', ancora = u.hash.slice(1);
       deve(existe(alvo) && !/\.html$/.test(u.pathname), `endereço absoluto sem página ou arquivo: ${m[0]}`);
-      deve(!ancora || ids[alvo]?.includes(ancora), `endereço absoluto com âncora inexistente: ${m[0]}`);
+      deve(!ancora || ids[alvo]?.includes(ancora) || idsLd.has(m[0]), `endereço absoluto com âncora inexistente: ${m[0]}`);
     }
     for (const m of h.matchAll(/\s(for|aria-controls|aria-describedby|aria-labelledby|data-resposta)="([^"]*)"/g)) for (const id of m[2].split(/\s+/)) deve(ids[f].includes(id), `${m[1]} aponta para id inexistente "${id}"`);
     deve(tipoDe(f) === h.match(/<body [^>]*data-tipo="(\w+)"/)?.[1], `data-tipo diferente do tipo da página (${tipoDe(f)})`);
@@ -80,7 +86,7 @@ for (const [f, h] of Object.entries(html)) {
 }
 // Indexação: título e descrição únicos, endereço igual à rota, imagem social, JSON-LD, sitemap, robots e 404
 {
-  const dominio = JSON.parse(fs.readFileSync(path.resolve(dist, '..', 'site.config.json'), 'utf8')).dominio.replace(/\/+$/, ''), vistos = {}, indexaveis = [];
+  const { dominio: d0, perfilGoogle } = JSON.parse(fs.readFileSync(path.resolve(dist, '..', 'site.config.json'), 'utf8')), dominio = d0.replace(/\/+$/, ''), vistos = {}, indexaveis = [];
   for (const [f, h] of Object.entries(html)) {
     const deve = (ok, msg) => { if (!ok) erros.push(`${f}: ${msg}`); };
     const cabeca = h.match(/<head>[\s\S]*?<\/head>/)[0], url = dominio + (f === 'index.html' ? '/' : '/' + f.replace('.html', ''));
@@ -92,14 +98,28 @@ for (const [f, h] of Object.entries(html)) {
     deve(f === 'privacidade.html' || !/Advocacia e Consultoria/.test(titulo[0]), 'marca extensa no title (use a curta; o nome completo fica em og:site_name e no JSON-LD)');
     let nivel = 0;
     for (const m of h.matchAll(/<h([1-6])[\s>]/g)) { deve(+m[1] <= nivel + 1, `título h${m[1]} logo depois de h${nivel}`); nivel = +m[1]; }
-    for (const m of h.matchAll(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/g)) try { const d = JSON.parse(m[1]); deve(d['@context'] === 'https://schema.org' && d['@type'] && d.name && d.url === dominio + '/', 'JSON-LD incompleto'); } catch { deve(false, 'JSON-LD inválido'); }
+    deve(titulo[0].length <= 60, `title com ${titulo[0].length} caracteres (até 60, com a marca curta)`);
+    // Dados estruturados: um escritório e um advogado, com os mesmos @id em todo o site; serviço e trilha só nas páginas de tema
+    const blocos = ld[f], todosNos = blocos.flatMap(nos), dos = t => todosNos.filter(n => n['@type'] === t), esc = dos('LegalService')[0], adv = esc?.employee;
+    deve(blocos.every(d => d['@context'] === 'https://schema.org') && !todosNos.some(n => /^(LocalBusiness|Attorney)$/.test(n['@type'])), 'JSON-LD com contexto errado, LocalBusiness duplicado ou Attorney');
+    if (f !== '404.html') {
+      deve(dos('LegalService').length === 1 && esc['@id'] === dominio + '/#escritorio' && esc.url === dominio + '/' && esc.name && esc.telephone && esc.address?.streetAddress && esc.areaServed, 'falta o JSON-LD do escritório, ou ele está incompleto');
+      deve(dos('Person').length === 1 && adv?.['@type'] === 'Person' && adv['@id'] === dominio + '/#advogado' && adv.name === 'Diego Justiniano da Silva', 'advogado deve ser um Person com @id dentro de employee');
+      deve(esc?.sameAs?.includes(perfilGoogle.replace(/&amp;/g, '&')), 'perfil do Google no JSON-LD diferente do endereço original');
+    }
+    const servico = dos('Service'), trilha = dos('BreadcrumbList');
+    if (tipoDe(f) === 'tema') {
+      const itens = trilha[0]?.itemListElement ?? [], tema = dados[f].tema, visivel = h.match(/<main[\s\S]*?<h1/)?.[0].match(/<nav aria-label="Caminho"[^>]*><a [^>]*href="\/">Início<\/a> \/ <span aria-current="page">([^<]*)<\/span><\/nav>/)?.[1];
+      deve(servico.length === 1 && servico[0]['@id'] === url + '#servico' && servico[0].name === tema && servico[0].url === url && servico[0].provider?.['@id'] === dominio + '/#escritorio', 'JSON-LD do serviço ausente ou diferente da página');
+      deve(trilha.length === 1 && itens.length === 2 && itens.every((x, i) => x.position === i + 1) && itens[0].item === dominio + '/' && itens[1].item === url && itens[1].name === tema, 'BreadcrumbList ausente ou diferente da página');
+      deve(visivel?.replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot;/g, '"').replace(/&amp;/g, '&') === tema, 'trilha visível ausente antes do título ou diferente do JSON-LD');
+    } else deve(!servico.length && !trilha.length && !h.includes('aria-label="Caminho"'), 'serviço ou trilha fora de uma página de tema');
     if (f === '404.html') { deve(noindex && !canonical.length, '404 deve ter noindex e não ter canonical'); continue; }
     if (!noindex) indexaveis.push(url);
     deve(canonical.length === 1 && canonical[0] === url && og('url').length === 1 && og('url')[0] === url, `canonical e og:url devem ser ${url}`);
     deve(og('title')[0] === titulo[0] && og('description')[0] === descricao[0], 'og:title e og:description diferentes do title e da description');
     const img = og('image')[0] ?? '';
     deve(img.startsWith(dominio + '/') && fs.existsSync(path.join(dist, img.slice(dominio.length))), `imagem social inexistente ${img}`);
-    deve(/"@type": "LegalService"/.test(cabeca), 'falta o JSON-LD do escritório');
   }
   const mapa = [...fs.readFileSync(path.join(dist, 'sitemap.xml'), 'utf8').matchAll(/<loc>([^<]*)<\/loc>/g)].map(m => m[1]);
   if (mapa.slice().sort().join() !== indexaveis.sort().join()) erros.push('sitemap.xml: deve listar exatamente as páginas indexáveis');
@@ -168,6 +188,16 @@ if (!politica) erros.push('falta privacidade.html');
 else if (minuta && !(/id="minuta"/.test(politica) && /name="robots" content="noindex"/.test(politica))) erros.push('privacidade.html: minuta sem o aviso visível ou sem noindex');
 else if (!minuta && /id="minuta"|noindex/.test(politica)) erros.push('privacidade.html: versão final ainda tem marcas de minuta');
 for (const [f, h] of Object.entries(html)) if (/data-pendente|a confirmar|\bXX+\b|preencher/i.test(h)) erros.push(`${f}: campo pendente publicado (registre em docs/pendencias-privacidade.md)`);
+// Atos citados: só fontes oficiais. Revisor e data só entram depois da revisão registrada em docs/revisao-juridica.md
+for (const [f, h] of Object.entries(html)) {
+  for (const m of h.matchAll(/<a [^>]*href="(https?:\/\/[^"]+)"[^>]*>/g)) {
+    const { host, protocol } = new URL(m[1]);
+    if (m[1].startsWith(cfg.dominio.replace(/\/+$/, '') + '/')) continue;
+    if (protocol !== 'https:' || !/(^|\.)(jus|leg|gov)\.br$|^(wa\.me|share\.google|maps\.app\.goo\.gl|g\.page|g\.co|(www|maps)\.google\.com|google\.com|www\.(instagram|whatsapp|cloudflare)\.com)$/.test(host)) erros.push(`${f}: link externo que não é fonte oficial nem serviço declarado: ${m[1]}`);
+    if (!/target="_blank" rel="noopener/.test(m[0])) erros.push(`${f}: link externo sem noopener: ${m[1]}`);
+  }
+  if (/reviewedBy|dateModified|(texto|conteúdo|página|juridicamente) revisad|revisão jurídica (em|por|:)/i.test(h)) erros.push(`${f}: revisor ou data de revisão sem confirmação`);
+}
 // Medição: site.js não envia nada; rastreamento e newsletter ausentes por padrão e, se ligados, atrás da escolha
 const recursos = Object.fromEntries(fs.readdirSync(path.join(dist, 'assets')).filter(f => f.endsWith('.js')).map(f => [f, fs.readFileSync(path.join(dist, 'assets', f), 'utf8')]));
 const recurso = nome => recursos[Object.keys(recursos).find(f => f.startsWith(nome + '.'))], siteJs = recurso('site') ?? '', rastroJs = recurso('rastreamento');

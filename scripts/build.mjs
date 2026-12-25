@@ -27,6 +27,27 @@ if (!/^[1-9]{2}\d{8,9}$/.test(telDigitos)) throw new Error(`Telefone inválido: 
 const telLink = '+55' + telDigitos;
 const whatsappExibido = whatsapp.replace(/^55(..)(\d+)(\d{4})$/, '($1) $2-$3'); // pode ser diferente do telefone de voz
 
+// Atos oficiais citados nas páginas, com {{ATO chave|texto}}. Só entra endereço oficial conferido: docs/revisao-juridica.md
+const planalto = 'https://www.planalto.gov.br/ccivil_03/';
+const ATOS = {
+  cc: planalto + 'leis/2002/l10406compilada.htm', ctn: planalto + 'leis/l5172compilado.htm', cpc: planalto + '_ato2015-2018/2015/lei/l13105.htm',
+  l5868: planalto + 'leis/l5868.htm', l6015: planalto + 'leis/l6015compilada.htm', l6766: planalto + 'leis/l6766compilado.htm', l10267: planalto + 'leis/leis_2001/l10267.htm',
+  l13097: planalto + '_ato2015-2018/2015/lei/l13097.htm', l13465: planalto + '_ato2015-2018/2017/lei/l13465.htm', l14382: planalto + '_ato2019-2022/2022/lei/l14382.htm',
+  d4449: planalto + 'decreto/2002/d4449compilado.htm', d12689: planalto + '_ato2023-2026/2025/decreto/D12689.htm',
+  cnj150: 'https://atos.cnj.jus.br/atos/detalhar/5258', cnj571: 'https://atos.cnj.jus.br/atos/detalhar/5705',
+  cg17: 'https://extrajudicial.tjsp.jus.br/pexPtl/visualizarDetalhesPublicacao.do?cdTipopublicacao=3&nuSeqpublicacao=351',
+  itcmd: 'https://www.al.sp.gov.br/repositorio/legislacao/lei/2000/lei-10705-28.12.2000.html', itu38: 'https://siave.camaraitu.sp.gov.br/Documentos/Documento/31364',
+  sumula239: 'https://scon.stj.jus.br/SCON/sumstj/toc.jsp?sumula=239.num.',
+  tema985: 'https://processo.stj.jus.br/repetitivos/temas_repetitivos/pesquisa.jsp?novaConsulta=true&tipo_pesquisa=T&cod_tema_inicial=985&cod_tema_final=985',
+};
+const escapar = t => t.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+const jsonLd = d => JSON.stringify(d).replace(/</g, '\\u003c'); // "<" escapado: nenhum texto fecha o <script>
+// Serviço e trilha das páginas de tema. Dois níveis: todas são acessíveis direto da página inicial
+const grafoServico = (tema, url) => `<script type="application/ld+json">${jsonLd({ '@context': 'https://schema.org', '@graph': [
+  { '@type': 'Service', '@id': url + '#servico', name: tema, url, provider: { '@id': site + '/#escritorio' } },
+  { '@type': 'BreadcrumbList', itemListElement: [{ '@type': 'ListItem', position: 1, name: 'Início', item: site + '/' }, { '@type': 'ListItem', position: 2, name: tema, item: url }] },
+] })}</script>`;
+
 // Rastreamento e newsletter: desligados, nenhum código, aviso ou identificador entra em dist/. Guia: TRACKING_SETUP.md
 const amb = lerAmbiente(raiz), ligado = amb.midia || amb.newsletter;
 
@@ -50,17 +71,20 @@ if (ligado) gravar('rastreamento.js', (await build({ entryPoints: [path.join(src
 const paginas = fs.readdirSync(path.join(src, 'paginas')).filter(f => f.endsWith('.html'));
 await Promise.all(paginas.map(async arq => {
   const bruto = ler('paginas', arq);
-  const { situacao } = JSON.parse(bruto.match(/^<!--pagina (.*)-->\n/)[1]);
+  const { situacao, tema } = JSON.parse(bruto.match(/^<!--pagina (.*)-->\n/)[1]);
   let h = bruto.replace(/^<!--pagina .*-->\n/, '');
   while (h.includes('{{>')) h = h.replace(/\{\{>([\w.-]+)\}\}/g, (_, p) => ler('parciais', p.includes('.') ? p : p + '.html').trimEnd()); // um parcial pode conter outro
   const chave = arq === '404.html' ? 'erro_404' : arq.replace('.html', ''); // identificador fixo do arquivo, nunca o endereço acessado
   const tipo = { erro_404: 'erro', index: 'inicial', privacidade: 'institucional' }[chave] ?? 'tema';
+  if ((tipo === 'tema') !== (typeof tema === 'string' && tema.trim() !== '')) throw new Error(`${arq}: "tema" na primeira linha é obrigatório nas páginas de serviço, e só nelas`);
   // O menu sem JavaScript repete os links do menu móvel, que continua sendo a única fonte
   h = h.replace('{{MENU_RESERVA}}', () => h.match(/<nav id="menu-movel"[^>]*>([\s\S]*?)<\/nav>/)[1].match(/<a [\s\S]*?<\/a>/g).filter(a => /href="(\/?#|\{\{CONTATO)/.test(a)).join(''));
   const rota = arq === 'index.html' ? '/' : '/' + arq.replace('.html', '');
   // Uma só fonte por página: og:title, og:description, canonical e og:url saem do title, da description e do nome do arquivo
   const titulo = h.match(/<title>([^<]+)<\/title>/)[1], descricao = h.match(/<meta name="description" content="([^"]+)"/)[1];
   h = h.replaceAll('{{TITULO}}', () => titulo.replace(/"/g, '&quot;')).replaceAll('{{DESCRICAO}}', () => descricao).replaceAll('{{URL}}', site + rota);
+  if (tema) h = h.replaceAll('{{TEMA}}', () => escapar(tema)).replace('{{SERVICO_JSON}}', () => grafoServico(tema, site + rota));
+  h = h.replace(/\{\{ATO (\w+)\|([^}]+)\}\}/g, (_, k, texto) => { if (!ATOS[k]) throw new Error(`${arq}: ato oficial desconhecido "${k}"`); return `<a class="underline underline-offset-4" href="${escapar(ATOS[k])}" target="_blank" rel="noopener">${texto}</a>`; });
   // A política só deixa de ser minuta com aprovação expressa: campo ausente ou com outro valor mantém o noindex
   const condicoes = { rastreamento: ligado, midia: amb.midia, google: amb.google, avancado: amb.avancado, meta: !!amb.servicos.pixel, newsletterModal: amb.modal, newsletter: amb.newsletter, barra: tipo !== 'institucional', minuta: arq === 'privacidade.html' && situacao !== 'aprovada' };
   for (const [nome, vale] of Object.entries(condicoes)) h = h.replace(new RegExp(`\\{\\{([#^])${nome}\\}\\}\\n?([\\s\\S]*?)\\{\\{/${nome}\\}\\}\\n?`, 'g'), (_, t, c) => (t === '#') === vale ? c : '');
@@ -77,7 +101,7 @@ await Promise.all(paginas.map(async arq => {
     .replaceAll('{{WA}}', `https://wa.me/${whatsapp}`)
     .replaceAll('{{WAICON}}', ler('parciais', 'icone-whatsapp.txt').trim())
     .replaceAll('{{WHATSAPP_EXIBIDO}}', whatsappExibido).replaceAll('{{TELEFONE}}', cfg.telefoneExibido)
-    .replaceAll('{{GOOGLE}}', google.replace(/&(?!amp;)/g, '&amp;')).replaceAll('{{INSTAGRAM}}', instagram).replaceAll('{{TEL_LINK}}', telLink).replaceAll('{{SITE}}', site)
+    .replaceAll('{{GOOGLE}}', google.replace(/&(?!amp;)/g, '&amp;')).replaceAll('{{GOOGLE_JSON}}', () => jsonLd(google.replace(/&amp;/g, '&')).slice(1, -1)).replaceAll('{{INSTAGRAM}}', instagram).replaceAll('{{TEL_LINK}}', telLink).replaceAll('{{SITE}}', site)
     .replace(/\/assets\/([\w.-]+)/g, (_, n) => { if (!nomes[n]) throw new Error(`${arq}: falta src/assets/${n}`); return '/assets/' + nomes[n]; });
   const sobra = h.match(/\{\{[^}]*\}\}/);
   if (sobra) throw new Error(`${arq}: marcador não preenchido ${sobra[0]}`);

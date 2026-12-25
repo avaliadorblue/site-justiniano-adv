@@ -55,6 +55,10 @@ Itens a definir não aparecem na página: ficam em `docs/pendencias-privacidade.
 
 Cada página define `<title>` e `description` uma vez. O build copia os dois para o Open Graph e gera `canonical` e `og:url` a partir do nome do arquivo. O verificador recusa títulos repetidos, endereços trocados, imagem social ausente, JSON-LD inválido e sitemap com página `noindex`. A tabela de títulos e o método para comparar CTR estão em `docs/indexacao.md`.
 
+Nas páginas de serviço, a primeira linha traz o nome legível do serviço: `<!--pagina {"tema": "Inventário de imóveis"}-->`. Dele saem a trilha visível (`src/parciais/trilha.html`) e o JSON-LD de serviço e trilha, gerado em `scripts/build.mjs`. O escritório e o advogado ficam só em `src/parciais/empresa.html`. O título vai até 60 caracteres: tema, Itu/SP e marca curta.
+
+Para citar uma lei com link, escreva `{{ATO cc|Código Civil, art. 1.245}}`. As chaves e os endereços oficiais estão na lista `ATOS`, em `scripts/build.mjs`. O build recusa link para fonte não oficial e também revisor ou data de revisão, até que a revisão jurídica esteja registrada.
+
 ## Desempenho
 
 O CSS fica dentro de cada página e é minificado no build. Colocá-lo em arquivo separado foi testado e deixou a primeira visita mais lenta. Medições, condições e decisões estão em `docs/desempenho.md`. Estilo usado por uma só página fica em parcial próprio, como `estilos-linha-do-tempo.css`.
@@ -92,6 +96,7 @@ Se a Cloudflare injetar algo pelo painel (Web Analytics, Zaraz, ofuscação de e
 - [ ] **Endereços técnicos:** `workers.dev` e um eventual `pages.dev` antigo. As prévias de branch já saem com `noindex`; confira o endereço `workers.dev` de produção.
 - [ ] **HTTPS:** Always Use HTTPS, sem loop. Full (strict) só importa se houver outra origem. Depois disso, `Strict-Transport-Security` em uma só camada, começando com `max-age=300` até `31536000`, sem `includeSubDomains` nem `preload` antes de conferir todos os subdomínios.
 - [ ] **WAF e cache:** eventos 429, desafios em HTML, `robots.txt`, `sitemap.xml` e `/assets/*`. Nenhuma Cache Rule guardando HTML por muito tempo.
+- [ ] **Buscadores:** as regras de WAF não podem desafiar os robôs legítimos (Googlebot, Bingbot). Depois da publicação autorizada, envie o `sitemap.xml` no Search Console e rode o Rich Results Test na trilha (BreadcrumbList).
 - [ ] **Injeções:** Web Analytics, Zaraz e outras tags desligadas.
 
 ## Medição e anúncios

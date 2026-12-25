@@ -93,3 +93,17 @@ test.describe('sem JavaScript', () => {
     await utilizavelSemScript(page, p);
   });
 });
+
+for (const p of PAGINAS.filter(x => x.tipo === 'tema')) test(`${p.nome}: trilha visível abaixo do cabeçalho e igual ao JSON-LD`, async ({ page }) => {
+  for (const viewport of [{ width: 320, height: 640 }, { width: 1280, height: 900 }]) {
+    await page.setViewportSize(viewport);
+    await page.goto(p.rota);
+    const trilha = page.getByRole('navigation', { name: 'Caminho' }), [t, topo] = [await trilha.boundingBox(), await page.locator('#topo').boundingBox()];
+    expect(t.y, 'trilha encoberta pelo cabeçalho').toBeGreaterThan(topo.y + topo.height);
+    expect(t.x + t.width).toBeLessThanOrEqual(viewport.width);
+  }
+  const itens = await page.locator('script[type="application/ld+json"]').evaluateAll(l => l.map(e => JSON.parse(e.textContent)).flatMap(d => d['@graph'] ?? []).find(n => n['@type'] === 'BreadcrumbList').itemListElement.map(i => i.name));
+  await expect(page.getByRole('navigation', { name: 'Caminho' })).toHaveText(itens.join(' / '));
+  await page.getByRole('navigation', { name: 'Caminho' }).getByRole('link').click();
+  await expect(page).toHaveURL(u => u.pathname === '/');
+});

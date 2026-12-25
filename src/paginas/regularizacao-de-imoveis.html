@@ -1,10 +1,10 @@
-<!--pagina {}-->
+<!--pagina {"tema": "Regularização de imóveis"}-->
 <!DOCTYPE html>
 <html lang="pt-BR" class="scroll-smooth">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Regularização de imóveis em Itu/SP | Justiniano</title>
+<title>Regularização de imóveis em Itu/SP | Justiniano Advocacia</title>
 <meta name="description" content="Atuação jurídica em regularização de imóveis em Itu/SP e região: usucapião, inventário, adjudicação compulsória, averbações e retificação de área.">
 <link rel="canonical" href="{{URL}}">
 <meta name="theme-color" content="#1E6B38">
@@ -22,6 +22,7 @@
 {{>fontes}}
 
 {{>empresa}}
+{{SERVICO_JSON}}
 
 <style>{{TAILWIND}}
 {{>estilos-comuns.css}}{{>estilos-principal.css}}</style>
@@ -78,6 +79,7 @@
   <div class="relative mx-auto grid max-w-7xl items-center lg:min-h-[min(44rem,calc(100vh-5rem))] lg:grid-cols-12 lg:gap-10 lg:px-8">
 
     <div class="px-5 py-14 sm:py-20 lg:col-span-7 lg:px-0 lg:pr-6">
+{{>trilha}}
       <h1 class="font-titulo text-[2.6rem] font-semibold leading-[1.06] text-verde sm:text-6xl xl:text-[4.1rem]">Na compra e venda de um imóvel, por que o registro importa?</h1>
       <p class="mt-7 max-w-xl text-lg">A matrícula mostra quem consta como proprietário, como o imóvel está descrito e quais ônus existem. Compras não registradas, heranças e posses antigas podem não aparecer nela.</p>
       <p class="mt-4 max-w-xl">A Justiniano Advocacia e Consultoria atua em Itu/SP e região na análise dessa documentação e no acompanhamento das providências em cartório ou na Justiça.</p>
@@ -134,7 +136,7 @@
       <article class="border-t border-verde/20 pt-6">
         <h3 class="font-titulo text-3xl font-semibold leading-tight text-verde">Compra, doação ou permuta</h3>
         <p class="mt-4">Entre pessoas vivas, a propriedade passa ao novo titular com o registro do título na matrícula. Enquanto isso não ocorre, quem vendeu ou doou continua a constar como dono.</p>
-        <p class="mt-4 text-sm"><strong class="font-semibold text-tinta">Base legal:</strong> Código Civil, art. 1.245</p>
+        <p class="mt-4 text-sm"><strong class="font-semibold text-tinta">Base legal:</strong> {{ATO cc|Código Civil, art. 1.245}}</p>
       </article>
       <article class="border-t border-verde/20 pt-6">
         <h3 class="font-titulo text-3xl font-semibold leading-tight text-verde">Herança</h3>
@@ -144,7 +146,7 @@
       <article class="border-t border-verde/20 pt-6">
         <h3 class="font-titulo text-3xl font-semibold leading-tight text-verde">Usucapião</h3>
         <p class="mt-4">A propriedade é adquirida pela posse, no prazo e nas condições da lei. A decisão, na Justiça ou no cartório, reconhece esse direito e permite levá-lo à matrícula.</p>
-        <p class="mt-4 text-sm"><strong class="font-semibold text-tinta">Base legal:</strong> Código Civil, art. 1.238, entre outros</p>
+        <p class="mt-4 text-sm"><strong class="font-semibold text-tinta">Base legal:</strong> {{ATO cc|Código Civil, art. 1.238}}, entre outros</p>
       </article>
     </div>
     <p class="mt-10 max-w-3xl">Por isso, uma matrícula desatualizada não significa, por si só, falta de direito. Ela indica que é preciso examinar os documentos e a história do imóvel.</p>
@@ -337,14 +339,14 @@
           Contrato de gaveta garante a propriedade do imóvel?
           <svg hidden class="faq-sinal h-6 w-6 shrink-0" viewBox="0 0 24 24" fill="none" stroke="#1E6B38" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
         </span></h3>
-        <div id="faq-1" class="faq-resposta aberta"><div><p class="max-w-2xl pb-7">Não. O contrato vale entre as partes que o assinaram, mas a propriedade de um imóvel comprado se transfere com o registro do título na matrícula (art. 1.245 do Código Civil). Até o registro, o vendedor continua a ser tratado como dono. O contrato, porém, é um documento relevante e pode servir de base para a regularização, por escritura, adjudicação compulsória ou usucapião, conforme o caso.</p></div></div>
+        <div id="faq-1" class="faq-resposta aberta"><div><p class="max-w-2xl pb-7">Não. O contrato vale entre as partes que o assinaram, mas a propriedade de um imóvel comprado se transfere com o registro do título na matrícula ({{ATO cc|art. 1.245 do Código Civil}}). Até o registro, o vendedor continua a ser tratado como dono. O contrato, porém, é um documento relevante e pode servir de base para a regularização, por escritura, adjudicação compulsória ou usucapião, conforme o caso.</p></div></div>
       </div>
       <div class="border-b border-verde/20">
         <h3><span class="faq-pergunta flex w-full items-center justify-between gap-6 py-6 text-left font-semibold text-verde sm:text-lg" data-resposta="faq-2">
           É possível fazer usucapião diretamente em cartório?
           <svg hidden class="faq-sinal h-6 w-6 shrink-0" viewBox="0 0 24 24" fill="none" stroke="#1E6B38" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
         </span></h3>
-        <div id="faq-2" class="faq-resposta"><div><p class="max-w-2xl pb-7">Sim. O art. 216-A da Lei de Registros Públicos (Lei nº 6.015/1973) permite o pedido diretamente no Cartório de Registro de Imóveis, com representação obrigatória por advogado ou defensor público. São exigidos, entre outros documentos, ata notarial, planta com memorial descritivo e certidões. Se houver impugnação fundamentada ou se os requisitos não forem atendidos, a questão pode ser levada à via judicial.</p></div></div>
+        <div id="faq-2" class="faq-resposta"><div><p class="max-w-2xl pb-7">Sim. O art. 216-A da Lei de Registros Públicos ({{ATO l6015|Lei nº 6.015/1973}}) permite o pedido diretamente no Cartório de Registro de Imóveis, com representação obrigatória por advogado ou defensor público. São exigidos, entre outros documentos, ata notarial, planta com memorial descritivo e certidões. Se houver impugnação fundamentada ou se os requisitos não forem atendidos, a questão pode ser levada à via judicial.</p></div></div>
       </div>
       <div class="border-b border-verde/20">
         <h3><span class="faq-pergunta flex w-full items-center justify-between gap-6 py-6 text-left font-semibold text-verde sm:text-lg" data-resposta="faq-3">

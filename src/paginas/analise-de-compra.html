@@ -1,10 +1,10 @@
-<!--pagina {}-->
+<!--pagina {"tema": "Análise jurídica para compra de imóvel"}-->
 <!DOCTYPE html>
 <html lang="pt-BR" class="scroll-smooth">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Análise jurídica para compra de imóvel em Itu/SP | Justiniano</title>
+<title>Análise jurídica na compra de imóvel em Itu/SP | Justiniano</title>
 <meta name="description" content="Análise jurídica antes da compra de imóvel: matrícula, certidões do vendedor, contrato, sinal e riscos do contrato de gaveta. Atuação em Itu/SP e região.">
 <link rel="canonical" href="{{URL}}">
 <meta name="theme-color" content="#1E6B38">
@@ -22,6 +22,7 @@
 {{>fontes}}
 
 {{>empresa}}
+{{SERVICO_JSON}}
 
 <style>{{TAILWIND}}
 {{>estilos-comuns.css}}{{>estilos-servicos.css}}</style>
@@ -81,6 +82,7 @@
   <div class="degrade-hero absolute bottom-0 right-0 top-[7.25rem] hidden w-[36%] lg:block" aria-hidden="true"></div>
   <div class="relative mx-auto grid max-w-7xl items-center lg:min-h-[min(44rem,calc(100vh-7.25rem))] lg:grid-cols-12 lg:gap-10 lg:px-8">
     <div class="px-5 py-14 sm:py-20 lg:col-span-7 lg:px-0 lg:pr-6">
+{{>trilha}}
       <p class="text-[0.8125rem] font-semibold tracking-wide text-grafite">COMPRA E VENDA DE IMÓVEL • ITU/SP E REGIÃO</p>
       <h1 class="mt-5 font-titulo text-[2.4rem] font-semibold leading-[1.08] text-verde sm:text-5xl xl:text-[3.6rem]">Antes de pagar o sinal, saiba o que a matrícula conta</h1>
       <p class="mt-6 max-w-xl text-lg">Penhoras, herdeiros não informados, obras sem averbação e dívidas do vendedor podem aparecer depois da compra. A análise prévia aponta os riscos do negócio enquanto ainda é possível negociar ou desistir.</p>
@@ -155,7 +157,7 @@
     </div>
     <div class="mt-16 grid gap-8 bg-verde p-8 text-white md:grid-cols-12 md:p-10">
       <h3 class="font-titulo text-3xl font-semibold leading-tight md:col-span-4">Matrícula sem ônus é suficiente?</h3>
-      <div class="space-y-4 md:col-span-8"><p>É o ponto mais importante, mas nem sempre basta. A Lei 13.097/2015 protege o comprador de boa-fé contra situações que não constavam na matrícula, com exceções.</p><p>Uma delas costuma pesar: a venda feita por quem tem débito tributário inscrito em dívida ativa pode ser considerada fraudulenta, conforme o art. 185 do Código Tributário Nacional. Por isso a pesquisa sobre o vendedor continua recomendável.</p></div>
+      <div class="space-y-4 md:col-span-8"><p>É o ponto mais importante, mas nem sempre basta. A {{ATO l13097|Lei 13.097/2015}} protege o comprador de boa-fé contra situações que não constavam na matrícula, com exceções.</p><p>Uma delas costuma pesar: a venda feita por quem tem débito tributário inscrito em dívida ativa pode ser considerada fraudulenta, conforme o {{ATO ctn|art. 185 do Código Tributário Nacional}}. Por isso a pesquisa sobre o vendedor continua recomendável.</p></div>
     </div>
   </div>
 </section>

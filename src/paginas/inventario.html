@@ -1,10 +1,10 @@
-<!--pagina {}-->
+<!--pagina {"tema": "Inventário de imóveis"}-->
 <!DOCTYPE html>
 <html lang="pt-BR" class="scroll-smooth">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Inventário de imóveis em Itu/SP | Justiniano</title>
+<title>Inventário de imóveis em Itu/SP | Justiniano Advocacia</title>
 <meta name="description" content="Inventário e partilha de imóveis: quando pode ser feito em cartório, prazos, ITCMD em São Paulo, documentos e etapas. Atuação jurídica em Itu/SP e região.">
 <link rel="canonical" href="{{URL}}">
 <meta name="theme-color" content="#1E6B38">
@@ -22,6 +22,7 @@
 {{>fontes}}
 
 {{>empresa}}
+{{SERVICO_JSON}}
 
 <style>{{TAILWIND}}
 {{>estilos-comuns.css}}{{>estilos-servicos.css}}</style>
@@ -81,6 +82,7 @@
   <div class="degrade-hero absolute bottom-0 right-0 top-[7.25rem] hidden w-[36%] lg:block" aria-hidden="true"></div>
   <div class="relative mx-auto grid max-w-7xl items-center lg:min-h-[min(44rem,calc(100vh-7.25rem))] lg:grid-cols-12 lg:gap-10 lg:px-8">
     <div class="px-5 py-14 sm:py-20 lg:col-span-7 lg:px-0 lg:pr-6">
+{{>trilha}}
       <p class="text-[0.8125rem] font-semibold tracking-wide text-grafite">INVENTÁRIO E PARTILHA • ITU/SP E REGIÃO</p>
       <h1 class="mt-5 font-titulo text-[2.4rem] font-semibold leading-[1.08] text-verde sm:text-5xl xl:text-[3.6rem]">O imóvel da família ainda está no nome de quem faleceu?</h1>
       <p class="mt-6 max-w-xl text-lg">Sem inventário e registro da partilha, os herdeiros têm direito à herança, mas em regra não conseguem vender, financiar ou dividir o imóvel. Entenda os caminhos em cartório e na Justiça.</p>
@@ -145,7 +147,7 @@
   <div class="mx-auto max-w-7xl px-5 lg:px-8">
     <div class="max-w-2xl">
       <h2 class="font-titulo text-4xl font-semibold leading-tight text-verde sm:text-5xl">Prazos e imposto em São Paulo</h2>
-      <p class="mt-5 text-lg">A lei processual prevê a abertura em dois meses do falecimento. No Estado de São Paulo, o atraso também pode gerar multa sobre o ITCMD, o imposto da herança.</p>
+      <p class="mt-5 text-lg">A {{ATO cpc|lei processual}} prevê a abertura em dois meses do falecimento. No Estado de São Paulo, o atraso também pode gerar multa sobre o ITCMD, o imposto da herança.</p>
     </div>
     <div class="mt-14" role="img" aria-label="Multa do ITCMD conforme o prazo para requerer o inventário: até 60 dias, sem multa por atraso; de 61 a 180 dias, 10%; acima de 180 dias, 20%">
       <div class="grid gap-1 md:grid-cols-[1fr_2fr_1.4fr]">
@@ -154,10 +156,10 @@
         <div class="bg-tinta p-6 text-white"><p class="font-titulo text-5xl font-semibold leading-none">20%</p><p class="mt-3">Acima de 180 dias</p></div>
       </div>
     </div>
-    <p class="mt-4 text-sm">Multa por atraso no pedido de inventário, calculada sobre o valor do imposto (Lei estadual 10.705/2000, art. 21, I). No inventário em cartório, há divergência entre a Fazenda e decisões do Tribunal de Justiça sobre o ato que interrompe a contagem.</p>
+    <p class="mt-4 text-sm">Multa por atraso no pedido de inventário, calculada sobre o valor do imposto ({{ATO itcmd|Lei estadual 10.705/2000, art. 21, I}}). No inventário em cartório, há divergência entre a Fazenda e decisões do Tribunal de Justiça sobre o ato que interrompe a contagem.</p>
     <div class="mt-14 grid gap-x-12 gap-y-10 md:grid-cols-3">
-      <div class="border-t border-verde/20 pt-6"><h3 class="font-titulo text-3xl font-semibold leading-tight text-verde">Alíquota de 4%</h3><p class="mt-4">É a alíquota atual do ITCMD paulista. A Constituição passou a exigir alíquotas progressivas, o que depende de nova lei estadual. Convém conferir a regra vigente na data do falecimento.</p></div>
-      <div class="border-t border-verde/20 pt-6"><h3 class="font-titulo text-3xl font-semibold leading-tight text-verde">Isenções</h3><p class="mt-4">A lei estadual prevê hipóteses de isenção ligadas ao valor do imóvel e à moradia dos herdeiros. O enquadramento é verificado caso a caso, antes da declaração.</p></div>
+      <div class="border-t border-verde/20 pt-6"><h3 class="font-titulo text-3xl font-semibold leading-tight text-verde">Alíquota de 4%</h3><p class="mt-4">É a alíquota atual do ITCMD paulista ({{ATO itcmd|Lei estadual 10.705/2000, art. 16}}). A Constituição passou a exigir alíquotas progressivas, o que depende de nova lei estadual. Convém conferir a regra vigente na data do falecimento.</p></div>
+      <div class="border-t border-verde/20 pt-6"><h3 class="font-titulo text-3xl font-semibold leading-tight text-verde">Isenções</h3><p class="mt-4">A {{ATO itcmd|lei estadual}} prevê hipóteses de isenção ligadas ao valor do imóvel e à moradia dos herdeiros. O enquadramento é verificado caso a caso, antes da declaração.</p></div>
       <div class="border-t border-verde/20 pt-6"><h3 class="font-titulo text-3xl font-semibold leading-tight text-verde">Meação não é herança</h3><p class="mt-4">A metade que já pertencia ao cônjuge pelo regime de bens não é transmitida pelo falecimento e, em regra, não entra no cálculo do imposto.</p></div>
     </div>
   </div>
@@ -168,7 +170,7 @@
   <div class="mx-auto max-w-7xl px-5 lg:px-8">
     <div class="max-w-3xl">
       <h2 class="font-titulo text-4xl font-semibold leading-tight text-verde sm:text-5xl">Inventário em cartório ou na Justiça</h2>
-      <p class="mt-5 text-lg">Com consenso entre os herdeiros, o inventário pode ser feito por escritura pública. Desde 2024, as normas do CNJ admitem essa via também em alguns casos com menores, incapazes ou testamento.</p>
+      <p class="mt-5 text-lg">Com consenso entre os herdeiros, o inventário pode ser feito por escritura pública. Desde 2024, as {{ATO cnj571|normas do CNJ}} admitem essa via também em alguns casos com menores, incapazes ou testamento.</p>
     </div>
     <p class="mt-8 inline-block rounded-sm bg-verde px-2.5 py-1 text-[0.8125rem] font-semibold text-white md:hidden">Extrajudicial (Cartório): costuma ser mais célere quando há consenso</p>
     <table class="comparativo mt-5 w-full border-collapse text-left md:mt-12 md:bg-white">

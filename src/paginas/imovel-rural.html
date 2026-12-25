@@ -1,4 +1,4 @@
-<!--pagina {}-->
+<!--pagina {"tema": "Regularização de imóvel rural"}-->
 <!DOCTYPE html>
 <html lang="pt-BR" class="scroll-smooth">
 <head>
@@ -22,6 +22,7 @@
 {{>fontes}}
 
 {{>empresa}}
+{{SERVICO_JSON}}
 
 <style>{{TAILWIND}}
 {{>estilos-comuns.css}}{{>estilos-servicos.css}}</style>
@@ -81,6 +82,7 @@
   <div class="degrade-hero absolute bottom-0 right-0 top-[7.25rem] hidden w-[36%] lg:block" aria-hidden="true"></div>
   <div class="relative mx-auto grid max-w-7xl items-center lg:min-h-[min(44rem,calc(100vh-7.25rem))] lg:grid-cols-12 lg:gap-10 lg:px-8">
     <div class="px-5 py-14 sm:py-20 lg:col-span-7 lg:px-0 lg:pr-6">
+{{>trilha}}
       <p class="text-[0.8125rem] font-semibold tracking-wide text-grafite">IMÓVEL RURAL • ITU/SP E REGIÃO</p>
       <h1 class="mt-5 font-titulo text-[2.4rem] font-semibold leading-[1.08] text-verde sm:text-5xl xl:text-[3.6rem]">Sítio, chácara ou fazenda: os cadastros contam a mesma história?</h1>
       <p class="mt-6 max-w-xl text-lg">O imóvel rural tem matrícula, cadastro no Incra, na Receita Federal e no órgão ambiental. Quando as áreas ou os titulares não coincidem, a venda, a divisão, o crédito e o inventário podem depender de correção prévia.</p>
@@ -152,11 +154,11 @@
       <div class="border-b border-verde/20 py-7 md:grid md:grid-cols-12 md:gap-8"><dt class="md:col-span-5"><span class="font-titulo text-3xl font-semibold leading-tight text-verde">CCIR</span><span class="mt-1 block text-sm font-medium text-tinta">Incra</span></dt><dd class="mt-3 md:col-span-7 md:mt-0">Certificado de cadastro do imóvel rural. É exigido para vender, dividir, hipotecar e partilhar, e informa a fração mínima de parcelamento.</dd></div>
       <div class="border-b border-verde/20 py-7 md:grid md:grid-cols-12 md:gap-8"><dt class="md:col-span-5"><span class="font-titulo text-3xl font-semibold leading-tight text-verde">ITR e CIB</span><span class="mt-1 block text-sm font-medium text-tinta">Receita Federal</span></dt><dd class="mt-3 md:col-span-7 md:mt-0">O ITR é o imposto anual. O CIB é o número do imóvel no cadastro da Receita. A venda costuma pedir prova de quitação dos últimos cinco exercícios.</dd></div>
       <div class="border-b border-verde/20 py-7 md:grid md:grid-cols-12 md:gap-8"><dt class="md:col-span-5"><span class="font-titulo text-3xl font-semibold leading-tight text-verde">CAR</span><span class="mt-1 block text-sm font-medium text-tinta">Órgão ambiental estadual</span></dt><dd class="mt-3 md:col-span-7 md:mt-0">Registra a reserva legal, as áreas de preservação e o uso do solo. É obrigatório para todo imóvel rural.</dd></div>
-      <div class="border-b border-verde/20 py-7 md:grid md:grid-cols-12 md:gap-8"><dt class="md:col-span-5"><span class="font-titulo text-3xl font-semibold leading-tight text-verde">Georreferenciamento</span><span class="mt-1 block text-sm font-medium text-tinta">Técnico habilitado e Incra</span></dt><dd class="mt-3 md:col-span-7 md:mt-0">Descreve o perímetro por coordenadas certificadas. O prazo geral vai até 21 de outubro de 2029, conforme o Decreto 12.689/2025.</dd></div>
+      <div class="border-b border-verde/20 py-7 md:grid md:grid-cols-12 md:gap-8"><dt class="md:col-span-5"><span class="font-titulo text-3xl font-semibold leading-tight text-verde">Georreferenciamento</span><span class="mt-1 block text-sm font-medium text-tinta">Técnico habilitado e Incra</span></dt><dd class="mt-3 md:col-span-7 md:mt-0">Descreve o perímetro por coordenadas certificadas. O prazo geral vai até 21 de outubro de 2029, conforme o {{ATO d12689|Decreto 12.689/2025}}.</dd></div>
     </dl>
     <div class="mt-16 grid gap-8 bg-verde p-8 text-white md:grid-cols-12 md:p-10">
       <h3 class="font-titulo text-3xl font-semibold leading-tight md:col-span-4">A área mínima para dividir</h3>
-      <div class="space-y-4 md:col-span-8"><p>O imóvel rural não pode, em regra, ser dividido em partes menores que a fração mínima de parcelamento do Município, que consta no CCIR (Lei 5.868/1972, art. 8º). Há exceções previstas em lei.</p><p>Está em discussão no Congresso o Projeto de Lei 6.088/2023, que pretende reduzir essa área. Enquanto não houver mudança, vale a regra atual.</p></div>
+      <div class="space-y-4 md:col-span-8"><p>O imóvel rural não pode, em regra, ser dividido em partes menores que a fração mínima de parcelamento do Município, que consta no CCIR ({{ATO l5868|Lei 5.868/1972, art. 8º}}). Há exceções previstas em lei.</p><p>Está em discussão no Congresso o Projeto de Lei 6.088/2023, que pretende reduzir essa área. Enquanto não houver mudança, vale a regra atual.</p></div>
     </div>
   </div>
 </section>
@@ -282,7 +284,7 @@
           Preciso do georreferenciamento para vender o sítio agora?
           <svg hidden class="faq-sinal h-6 w-6 shrink-0" viewBox="0 0 24 24" fill="none" stroke="#1E6B38" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
         </span></h3>
-        <div id="faq-2" class="faq-resposta"><div><p class="max-w-2xl pb-7">Pelo Decreto 12.689/2025, a exigência geral para transferências e parcelamentos começa em 21 de outubro de 2029. Ainda assim, a descrição imprecisa pode gerar exigências do cartório antes disso, e em ações judiciais sobre o imóvel ele pode ser pedido.</p></div></div>
+        <div id="faq-2" class="faq-resposta"><div><p class="max-w-2xl pb-7">Pelo {{ATO d12689|Decreto 12.689/2025}}, a exigência geral para transferências e parcelamentos começa em 21 de outubro de 2029. Ainda assim, a descrição imprecisa pode gerar exigências do cartório antes disso, e em ações judiciais sobre o imóvel ele pode ser pedido.</p></div></div>
       </div>
       <div class="border-b border-verde/20">
         <h3><span class="faq-pergunta flex w-full items-center justify-between gap-6 py-6 text-left font-semibold text-verde sm:text-lg" data-resposta="faq-3">

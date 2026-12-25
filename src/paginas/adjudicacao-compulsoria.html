@@ -1,11 +1,11 @@
-<!--pagina {}-->
+<!--pagina {"tema": "Adjudicação compulsória"}-->
 <!DOCTYPE html>
 <html lang="pt-BR" class="scroll-smooth">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Adjudicação compulsória em Itu/SP | Justiniano</title>
-<meta name="description" content="Adjudicação compulsória para quem quitou o imóvel e não recebeu a escritura: requisitos, documentos, via em cartório e na Justiça. Atuação em Itu/SP e região.">
+<title>Adjudicação compulsória em Itu/SP | Justiniano Advocacia</title>
+<meta name="description" content="Entenda quando a adjudicação compulsória pode ser pedida em cartório ou na Justiça, quais documentos reunir e como funciona o procedimento em Itu/SP.">
 <link rel="canonical" href="{{URL}}">
 <meta name="theme-color" content="#1E6B38">
 <meta property="og:type" content="website">
@@ -22,6 +22,7 @@
 {{>fontes}}
 
 {{>empresa}}
+{{SERVICO_JSON}}
 
 <style>{{TAILWIND}}
 {{>estilos-comuns.css}}{{>estilos-servicos.css}}</style>
@@ -81,6 +82,7 @@
   <div class="degrade-hero absolute bottom-0 right-0 top-[7.25rem] hidden w-[36%] lg:block" aria-hidden="true"></div>
   <div class="relative mx-auto grid max-w-7xl items-center lg:min-h-[min(44rem,calc(100vh-7.25rem))] lg:grid-cols-12 lg:gap-10 lg:px-8">
     <div class="px-5 py-14 sm:py-20 lg:col-span-7 lg:px-0 lg:pr-6">
+{{>trilha}}
       <p class="text-[0.8125rem] font-semibold tracking-wide text-grafite">ADJUDICAÇÃO COMPULSÓRIA • ITU/SP E REGIÃO</p>
       <h1 class="mt-5 font-titulo text-[2.4rem] font-semibold leading-[1.08] text-verde sm:text-5xl xl:text-[3.6rem]">Você quitou o imóvel e nunca recebeu a escritura?</h1>
       <p class="mt-6 max-w-xl text-lg">Quando o vendedor não assina, faleceu ou desapareceu, a adjudicação compulsória pode suprir a escritura que faltou e levar o imóvel a registro no nome do comprador, se os requisitos da lei forem atendidos.</p>
@@ -136,7 +138,7 @@
         <p class="mt-4 text-sm"><strong class="font-semibold text-tinta">O que observar:</strong> Todas as cessões precisam ser reunidas para demonstrar a sequência até o comprador atual.</p>
       </article>
     </div>
-    <p class="mt-10 max-w-3xl"><strong class="font-semibold text-tinta">O contrato não precisa estar registrado.</strong> É o entendimento do Superior Tribunal de Justiça na Súmula 239, e a Lei de Registros Públicos segue a mesma linha para a via em cartório.</p>
+    <p class="mt-10 max-w-3xl"><strong class="font-semibold text-tinta">O contrato não precisa estar registrado.</strong> É o entendimento do Superior Tribunal de Justiça na {{ATO sumula239|Súmula 239}}, e a {{ATO l6015|Lei de Registros Públicos}} segue a mesma linha para a via em cartório.</p>
   </div>
 </section>
 
@@ -158,7 +160,7 @@
       <div class="bg-verde text-white p-7"><h3 class="font-titulo text-2xl font-semibold leading-tight ">Adjudicação compulsória</h3><p class="mt-3">Há contrato e quitação, mas falta a assinatura do vendedor.</p></div>
       <div class="bg-suave p-7"><h3 class="font-titulo text-2xl font-semibold leading-tight text-verde">Usucapião</h3><p class="mt-3">Falta contrato ou quitação, mas a posse é longa, contínua e sem oposição.</p></div>
     </div>
-    <p class="mt-6 text-sm"><strong class="font-semibold text-tinta">Base legal:</strong> Código Civil, arts. 1.417 e 1.418, e Lei 6.015/1973, art. 216-B.</p>
+    <p class="mt-6 text-sm"><strong class="font-semibold text-tinta">Base legal:</strong> {{ATO cc|Código Civil, arts. 1.417 e 1.418}}, e {{ATO l6015|Lei 6.015/1973, art. 216-B}}.</p>
   </div>
 </section>
 
@@ -167,7 +169,7 @@
   <div class="mx-auto max-w-7xl px-5 lg:px-8">
     <div class="max-w-3xl">
       <h2 class="font-titulo text-4xl font-semibold leading-tight text-verde sm:text-5xl">Adjudicação em cartório ou na Justiça</h2>
-      <p class="mt-5 text-lg">Desde 2022, a lei permite pedir a adjudicação diretamente ao Registro de Imóveis. O procedimento foi regulamentado pelo CNJ em 2023, e a via judicial continua disponível.</p>
+      <p class="mt-5 text-lg">Desde 2022, a {{ATO l14382|lei}} permite pedir a adjudicação diretamente ao Registro de Imóveis. O procedimento foi {{ATO cnj150|regulamentado pelo CNJ em 2023}}, e a via judicial continua disponível.</p>
     </div>
     <p class="mt-8 inline-block rounded-sm bg-verde px-2.5 py-1 text-[0.8125rem] font-semibold text-white md:hidden">Extrajudicial (Cartório): costuma ser mais célere sem oposição</p>
     <table class="comparativo mt-5 w-full border-collapse text-left md:mt-12 md:bg-white">
