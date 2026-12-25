@@ -50,19 +50,20 @@ if (ligado) gravar('rastreamento.js', (await build({ entryPoints: [path.join(src
 const paginas = fs.readdirSync(path.join(src, 'paginas')).filter(f => f.endsWith('.html'));
 await Promise.all(paginas.map(async arq => {
   const bruto = ler('paginas', arq);
-  const { saudacao, barra, situacao } = JSON.parse(bruto.match(/^<!--pagina (.*)-->\n/)[1]);
-  if (typeof saudacao !== 'string' || !saudacao.trim()) throw new Error(`${arq}: falta a saudação no comentário "pagina"`);
+  const { situacao } = JSON.parse(bruto.match(/^<!--pagina (.*)-->\n/)[1]);
   let h = bruto.replace(/^<!--pagina .*-->\n/, '');
   while (h.includes('{{>')) h = h.replace(/\{\{>([\w.-]+)\}\}/g, (_, p) => ler('parciais', p.includes('.') ? p : p + '.html').trimEnd()); // um parcial pode conter outro
+  const chave = arq === '404.html' ? 'erro_404' : arq.replace('.html', ''); // identificador fixo do arquivo, nunca o endereço acessado
+  const tipo = { erro_404: 'erro', index: 'inicial', privacidade: 'institucional' }[chave] ?? 'tema';
+  // O menu sem JavaScript repete os links do menu móvel, que continua sendo a única fonte
+  h = h.replace('{{MENU_RESERVA}}', () => h.match(/<nav id="menu-movel"[^>]*>([\s\S]*?)<\/nav>/)[1].match(/<a [\s\S]*?<\/a>/g).filter(a => /href="(\/?#|\{\{CONTATO)/.test(a)).join(''));
   const rota = arq === 'index.html' ? '/' : '/' + arq.replace('.html', '');
   // Uma só fonte por página: og:title, og:description, canonical e og:url saem do title, da description e do nome do arquivo
   const titulo = h.match(/<title>([^<]+)<\/title>/)[1], descricao = h.match(/<meta name="description" content="([^"]+)"/)[1];
   h = h.replaceAll('{{TITULO}}', () => titulo.replace(/"/g, '&quot;')).replaceAll('{{DESCRICAO}}', () => descricao).replaceAll('{{URL}}', site + rota);
   // A política só deixa de ser minuta com aprovação expressa: campo ausente ou com outro valor mantém o noindex
-  const condicoes = { rastreamento: ligado, midia: amb.midia, google: amb.google, avancado: amb.avancado, meta: !!amb.servicos.pixel, newsletterModal: amb.modal, newsletter: amb.newsletter, barra: !!barra, minuta: arq === 'privacidade.html' && situacao !== 'aprovada' };
+  const condicoes = { rastreamento: ligado, midia: amb.midia, google: amb.google, avancado: amb.avancado, meta: !!amb.servicos.pixel, newsletterModal: amb.modal, newsletter: amb.newsletter, barra: tipo !== 'institucional', minuta: arq === 'privacidade.html' && situacao !== 'aprovada' };
   for (const [nome, vale] of Object.entries(condicoes)) h = h.replace(new RegExp(`\\{\\{([#^])${nome}\\}\\}\\n?([\\s\\S]*?)\\{\\{/${nome}\\}\\}\\n?`, 'g'), (_, t, c) => (t === '#') === vale ? c : '');
-  const chave = arq === '404.html' ? 'erro_404' : arq.replace('.html', ''); // identificador fixo do arquivo, nunca o endereço acessado
-  const tipo = { erro_404: 'erro', index: 'inicial', privacidade: 'institucional' }[chave] ?? 'tema';
   const { css } = await postcss([tailwind({ ...temaTailwind, content: [{ raw: h + js, extension: 'html' }] })])
     .process('@tailwind base;@tailwind components;@tailwind utilities;', { from: undefined });
   h = h.replace(/[ \t]*<!--[\s\S]*?-->\n?/g, '').replace('{{TAILWIND}}', () => css);
@@ -72,9 +73,8 @@ await Promise.all(paginas.map(async arq => {
     h = h.replace(tudo, () => `<style>${min}</style>`);
   }
   h = h
-    .replaceAll('{{PAGINA}}', chave).replaceAll('{{TIPO_PAGINA}}', tipo).replaceAll('{{BARRA_ROTULO}}', barra?.rotulo).replaceAll('{{BARRA_DESTINO}}', barra?.destino).replaceAll('{{RASTREAMENTO_JSON}}', amb.json).replaceAll('{{PROVEDORES}}', amb.provedores)
-    .replaceAll('{{SAUDACAO}}', () => saudacao.replace(/&/g, '&amp;').replace(/</g, '&lt;'))
-    .replaceAll('{{WA}}', () => `https://wa.me/${whatsapp}?text=${encodeURIComponent(saudacao)}`)
+    .replaceAll('{{PAGINA}}', chave).replaceAll('{{TIPO_PAGINA}}', tipo).replaceAll('{{CONTATO}}', tipo === 'institucional' ? '/#contato-direto' : '#contato-direto').replaceAll('{{RASTREAMENTO_JSON}}', amb.json).replaceAll('{{PROVEDORES}}', amb.provedores)
+    .replaceAll('{{WA}}', `https://wa.me/${whatsapp}`)
     .replaceAll('{{WAICON}}', ler('parciais', 'icone-whatsapp.txt').trim())
     .replaceAll('{{WHATSAPP_EXIBIDO}}', whatsappExibido).replaceAll('{{TELEFONE}}', cfg.telefoneExibido)
     .replaceAll('{{GOOGLE}}', google.replace(/&(?!amp;)/g, '&amp;')).replaceAll('{{INSTAGRAM}}', instagram).replaceAll('{{TEL_LINK}}', telLink).replaceAll('{{SITE}}', site)
@@ -88,5 +88,12 @@ await Promise.all(paginas.map(async arq => {
 const urls = paginas.filter(f => !/<meta name="robots" content="noindex/.test(fs.readFileSync(path.join(dist, f), 'utf8'))).map(f => site + (f === 'index.html' ? '/' : '/' + f.replace('.html', ''))).sort();
 fs.writeFileSync(path.join(dist, 'sitemap.xml'), `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls.map(u => `  <url><loc>${u}</loc></url>`).join('\n')}\n</urlset>\n`);
 fs.writeFileSync(path.join(dist, 'robots.txt'), `User-agent: *\nAllow: /\n\nSitemap: ${site}/sitemap.xml\n`);
-for (const f of ['_headers', 'compartilhamento.jpg']) fs.copyFileSync(path.join(src, f), path.join(dist, f));
+fs.copyFileSync(path.join(src, 'compartilhamento.jpg'), path.join(dist, 'compartilhamento.jpg'));
+// A política de segurança (CSP) de src/_headers só aceita o próprio site. Com rastreamento aprovado e ligado, entram só os domínios de cada serviço.
+let cabecalhos = ler('_headers');
+if (amb.midia) {
+  const g = amb.google, m = !!amb.servicos.pixel, abrir = { 'script-src': [g && 'https://www.googletagmanager.com https://www.googleadservices.com https://googleads.g.doubleclick.net', m && 'https://connect.facebook.net'], 'img-src': [g && 'https://*.google-analytics.com https://www.googletagmanager.com https://googleads.g.doubleclick.net https://www.google.com https://www.google.com.br', m && 'https://www.facebook.com'], 'connect-src': [g && 'https://*.google-analytics.com https://*.analytics.google.com https://www.googletagmanager.com https://*.g.doubleclick.net https://www.google.com', m && 'https://www.facebook.com'] };
+  for (const [d, hosts] of Object.entries(abrir)) cabecalhos = cabecalhos.replace(new RegExp(`(${d} [^;]*)`), `$1 ${hosts.filter(Boolean).join(' ')}`);
+}
+fs.writeFileSync(path.join(dist, '_headers'), cabecalhos);
 console.log(`Build concluído: ${paginas.length} páginas em dist/ (WhatsApp ${whatsapp}; rastreamento ${amb.midia ? 'ATIVO: ' + Object.keys(amb.servicos).join(', ') : 'desativado'}; newsletter ${amb.newsletter ? 'ATIVA' : 'desativada'})`);

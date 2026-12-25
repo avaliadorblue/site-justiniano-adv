@@ -8,28 +8,28 @@ import { RAIZ, copiar, rodar, trocar } from './apoio/copia.mjs';
 const js = d => path.join(d, 'src', 'site.js'), css = d => path.join(d, 'src', 'parciais', 'estilos-comuns.css');
 const PROVAS = [
   {
-    nome: 'previa-apagada', erro: 'a prévia apagada volta a ser montada com as respostas',
-    mudar: d => trocar(js(d), 'if (!editado) texto.value = resumo();', 'if (!editado || !texto.value.trim()) texto.value = resumo();'),
-    teste: 'triagem.spec.mjs', filtro: 'inventario edição, exclusão e espaços', motivo: /toHaveValue/,
+    nome: 'rascunho-no-historico', erro: 'voltar ou recarregar restaura o rascunho',
+    mudar: d => trocar(path.join(d, 'src', 'parciais', 'editor.html'), ' autocomplete="off"', ''),
+    teste: 'contato.spec.mjs', filtro: 'inventario sair, voltar e recarregar', motivo: /restaurado pelo histórico/,
   },
   {
-    nome: 'previa-historico', erro: 'voltar ou recarregar restaura respostas e prévia (comportamento da versão auditada)',
-    mudar: d => trocar(js(d), 'form.reset(); exibirTelefone(); atualizar();', 'exibirTelefone(); atualizar();'),
-    teste: 'triagem.spec.mjs', filtro: 'inventario histórico', motivo: /restaurada pelo histórico/,
+    nome: 'atalho-direto', erro: 'atalho abre o WhatsApp sem passar pelo aviso',
+    mudar: d => trocar(path.join(d, 'src', 'parciais', 'contato-rapido.html'), '<a href="{{CONTATO}}" class="border-white text-white">', '<a href="{{WA}}" class="border-white text-white">'),
+    teste: 'contato.spec.mjs', filtro: 'inventario: atalhos passam pelo aviso', motivo: /atalho sem passar pelo aviso/,
   },
   {
     nome: 'barra-cortada', erro: 'barra antiga, com colunas fixas e texto sem quebra, corta a 320 px',
     mudar: d => {
       trocar(css(d), 'grid-template-columns:repeat(auto-fit, minmax(min(100%, 8.25rem), 1fr))', 'grid-template-columns:3fr 2fr');
       trocar(css(d), 'gap:.4em; min-width:0; min-height:44px;', 'gap:.4em; min-width:auto; white-space:nowrap; min-height:44px;');
-      trocar(path.join(d, 'src', 'paginas', 'averbacao-de-construcao.html'), '"rotulo": "Ver Contatos"', '"rotulo": "Verificar Minha Obra"');
+      trocar(path.join(d, 'src', 'parciais', 'contato-rapido.html'), '>Ligar</a>', '>Verificar Minha Obra</a>');
     },
     teste: 'interface.spec.mjs', filtro: 'averbacao-de-construcao barra e largura em 320 px, fonte 100%', motivo: /corte da barra/,
   },
   {
     nome: 'dados-no-link', erro: 'o link do WhatsApp leva as respostas',
-    mudar: d => trocar(js(d), 'aviso.textContent = \'\';\n      atualizar();\n    });\n    // O navegador rola', 'aviso.textContent = \'\';\n      atualizar();\n      form.querySelector(\'a[href*="wa.me"]\').href += encodeURIComponent(resumo());\n    });\n    // O navegador rola'),
-    teste: 'triagem.spec.mjs', filtro: 'inventario fluxo completo, celular', motivo: /só a saudação pública/,
+    mudar: d => trocar(js(d), 'await navigator.clipboard.writeText(campo.value);', 'await navigator.clipboard.writeText(campo.value); document.querySelector(\'#contato-direto a[href*="wa.me"]\').href += "?text=" + encodeURIComponent(campo.value);'),
+    teste: 'contato.spec.mjs', filtro: 'inventario fluxo completo, celular', motivo: /sem consulta/,
   },
   {
     nome: 'script-obrigatorio', erro: 'o conteúdo do FAQ some se site.js não carregar',

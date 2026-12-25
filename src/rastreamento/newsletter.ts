@@ -52,12 +52,12 @@ export function iniciarNewsletter(cfg: Config): void {
   if (secao) secao.hidden = false;
   const modal = $<HTMLDialogElement>('newsletter-modal');
   if (!cfg.modal || !modal || !matchMedia('(hover: hover) and (min-width: 48em)').matches) return;
-  // Uma vez a cada 30 dias, depois de 30 segundos, e nunca sobre a triagem, o consentimento ou o aviso do WhatsApp
+  // Uma vez a cada 30 dias, depois de 30 segundos, e nunca durante um rascunho, o consentimento ou o aviso do WhatsApp
   let ocupado = false;
   addEventListener('site:medicao', () => { ocupado = true; });
   const inicio = Date.now();
   const sair = (e: MouseEvent) => {
-    if (e.relatedTarget || e.clientY > 0 || ocupado || Date.now() - inicio < 30_000 || $('midia-escolha')?.hidden === false) return;
+    if (e.relatedTarget || e.clientY > 0 || ocupado || $<HTMLTextAreaElement>('rascunho')?.value.trim() || Date.now() - inicio < 30_000 || $('midia-escolha')?.hidden === false) return;
     try { if (Date.now() - Number(localStorage.getItem(VISTO) ?? 0) < DIAS * 864e5) return; } catch { return; }
     document.removeEventListener('mouseout', sair);
     lembrar(); modal.showModal();

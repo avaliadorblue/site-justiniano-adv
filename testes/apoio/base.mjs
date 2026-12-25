@@ -18,15 +18,14 @@ export const PAGINAS = fs.readdirSync(path.join(raiz, 'src', 'paginas')).filter(
     nome, ...JSON.parse(fonte.match(/^<!--pagina (.*)-->/)[1]),
     rota: { index: '/', 404: INEXISTENTE }[nome] ?? '/' + nome,
     tipo: { index: 'inicial', 404: 'erro', privacidade: 'institucional' }[nome] ?? 'tema',
-    temDocumentos: fonte.includes('data-exclusivo'),
   };
 });
-/** As 11 páginas com contato, triagem e FAQ */
+/** As 11 páginas com contato, rascunho e FAQ */
 export const FLUXOS = PAGINAS.filter(p => p.tipo === 'inicial' || p.tipo === 'tema');
 
 // Todo dado digitado nos testes é sintético e leva esta marca: se ela aparecer em qualquer requisição, o teste falha
 export const MARCA = 'ZQX';
-export const DADOS = { nome: `Pessoa Sintética ${MARCA} & Filhos`, relato: `Relato fictício ${MARCA}, com acento\nSegunda linha`, telefone: '11999990000', telefoneFormatado: '(11) 99999-0000' };
+export const DADOS = { relato: `Relato fictício ${MARCA} & Filhos, com acento\nSegunda linha` };
 
 const CONTATO = /^https:\/\/(wa\.me|www\.instagram\.com|share\.google|www\.google\.com\/maps)\//;
 const legivel = t => { try { return decodeURIComponent(t); } catch { return t; } };
@@ -79,23 +78,24 @@ export const test = original.extend({
 });
 export { expect };
 
-export const urlWhatsapp = pagina => `https://wa.me/${NUMERO}?text=${encodeURIComponent(pagina.saudacao)}`;
+export const URL_WHATSAPP = `https://wa.me/${NUMERO}`;
 
-/** Toca no link, confere a nova aba interceptada e a fecha. Só a saudação da página pode sair. */
-export async function abrirWhatsapp(page, link, pagina, opcoes) {
+/** Toca no link, confere a nova aba interceptada e a fecha. Nada além do número pode sair. */
+export async function abrirWhatsapp(page, link, opcoes) {
   const [aba] = await Promise.all([page.context().waitForEvent('page'), link.click(opcoes)]);
   await aba.waitForLoadState().catch(() => {});
-  const url = new URL(aba.url() === 'about:blank' || aba.url().startsWith('chrome-error') ? await link.getAttribute('href') : aba.url());
-  expect(url.origin + url.pathname, 'número').toBe('https://wa.me/' + NUMERO);
-  expect(decodeURIComponent(url.search), 'só a saudação pública').toBe('?text=' + pagina.saudacao);
+  const url = aba.url() === 'about:blank' || aba.url().startsWith('chrome-error') ? await link.getAttribute('href') : aba.url();
+  expect(url, 'só o número, sem consulta').toBe(URL_WHATSAPP);
   expect(await aba.evaluate(() => window.opener), 'a nova aba não controla o site').toBeNull();
   await aba.close();
 }
+/** Link direto, junto do aviso. A página de privacidade não tem: leva ao aviso da inicial. */
+export const direto = page => page.locator('#contato-direto a[href*="wa.me"]');
 export const eventos = page => page.evaluate(() => window.__eventos);
 export const semTransbordo = page => page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
-export async function abrirTriagem(page) {
-  await page.locator('#organizar > summary').click();
-  await expect(page.locator('#f-nome')).toBeVisible();
+export async function abrirRascunho(page) {
+  await page.locator('details:has(#rascunho) > summary').click();
+  await expect(page.locator('#rascunho')).toBeVisible();
 }
 /** Troca a área de transferência por uma versão controlada: "nega", "ausente" ou "funciona" */
 export const areaDeTransferencia = (page, modo) => page.addInitScript(modo => {

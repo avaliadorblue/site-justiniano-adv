@@ -7,8 +7,7 @@
   @media (max-width: 63.99em) { .hero-ficha { background: radial-gradient(circle at 50% 0%, #7BB638 0%, #4C9238 34%, #1E6B38 72%); } }
   .degrade-rodape { background: radial-gradient(ellipse 70% 120% at 12% 0%, #2F7D3A 0%, #1E6B38 60%); }
 
-  /* Validação dos formulários */
-  .erro { margin-top:.375rem; font-size:.875rem; font-weight:500; line-height:1.4; color:#A32A1E; }
+  /* Validação do cadastro de conteúdos */
   .campo[aria-invalid="true"] { border-color:#A32A1E; box-shadow:inset 0 0 0 1px #A32A1E; }
 
   .seta { transition:transform .2s ease; }
@@ -16,6 +15,10 @@
 
   /* hidden vence as classes de exibição: controles só aparecem quando o script os ativa */
   [hidden] { display:none !important; }
+
+  /* Sem JavaScript, o cabeçalho rola com a página: o menu aberto não fica sobre o texto */
+  html:not(.js) #topo { position:absolute; }
+  .js #menu-reserva { display:none; }
 
   /* Foco: escuro sobre fundos claros (14:1 no branco), branco sobre o verde (6,4:1) */
   :focus-visible { outline:3px solid var(--foco, #12301D); outline-offset:3px; }

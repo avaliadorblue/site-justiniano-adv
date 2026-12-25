@@ -20,10 +20,11 @@ Alternativa sem terminal: no painel da Cloudflare, criar um projeto do Pages por
 | O quê | Onde |
 |---|---|
 | Número do WhatsApp, telefone exibido, Instagram, perfil no Google e domínio | `site.config.json` |
-| Saudação do WhatsApp de cada página | `saudacao`, na primeira linha do arquivo em `src/paginas/` |
-| Bloco "Copiar resumo" e "Abrir WhatsApp" (todos os formulários) | `src/parciais/resumo.html` |
-| Barra "Contato rápido" (texto do botão de cada página) | `barra`, na primeira linha do arquivo em `src/paginas/` |
-| Botões de contato direto | `src/parciais/contato-direto.html` |
+| Aviso, "Abrir WhatsApp" e "Ligar" (único link direto do WhatsApp) | `src/parciais/aviso-contato.html` |
+| Texto ao lado do contato e rascunho opcional | `src/parciais/editor.html` |
+| Barra "Contato rápido" (celular) e botão redondo | `src/parciais/contato-rapido.html` |
+| Menu sem JavaScript | `src/parciais/menu-reserva.html`; os links vêm do menu móvel de cada página |
+| Cabeçalhos de segurança e cache | `src/_headers` |
 | Aviso exibido depois de abrir o WhatsApp | `src/parciais/aviso-whatsapp.html` e `src/site.js` |
 | Texto de uma página | `src/paginas/` |
 | Logo (todas as páginas) | `src/assets/logo.svg`, símbolos `logo-monograma` e `logo-nome` |
@@ -33,7 +34,6 @@ Alternativa sem terminal: no painel da Cloudflare, criar um projeto do Pages por
 | Página geral de regularização (antiga inicial) | `src/paginas/regularizacao-de-imoveis.html` |
 | Rodapé: advogado, OAB e aviso legal | `src/parciais/identificacao.html` |
 | Aviso de privacidade (página, em minuta) | `src/paginas/privacidade.html` |
-| Aviso curto antes do formulário | `src/parciais/aviso-privacidade.html` |
 | Google, Meta e newsletter (desativados) | Variáveis de ambiente: `TRACKING_SETUP.md` |
 
 Depois de qualquer alteração, rode `npm test` e, se tudo passar, `npm run deploy`. Não edite `dist/`: ela é refeita a cada build.
@@ -41,13 +41,15 @@ A variável de ambiente `WHATSAPP_NUMERO`, se definida no build, vale mais que o
 
 ## Privacidade
 
-As respostas da triagem ficam só na memória da página. O link do WhatsApp leva apenas a saudação, que revela o assunto da página; o resumo sai do site somente se o visitante copiar e colar. Depois do envio, o WhatsApp e o escritório tratam a mensagem.
+O link do WhatsApp leva só o número: sem mensagem, assunto ou página de origem. Nos fontes, use `{{CONTATO}}` nos atalhos; `{{WA}}` só é aceito em `aviso-contato.html` e `aviso-whatsapp.html`, junto do aviso.
+
+O rascunho é opcional, não tem formulário nem nome de campo, não é gravado e só vai para a área de transferência quando a pessoa toca em "Copiar texto". Depois do envio, o WhatsApp e o escritório tratam a mensagem.
 
 Os textos jurídicos foram revistos e aguardam aprovação do advogado responsável: veja o antes e depois em `docs/revisao-comunicacao.md`. O build recusa a volta das alegações retiradas.
 
 O aviso de privacidade é uma **minuta**: não publique como versão final antes de resolver `docs/pendencias-privacidade.md`. A análise de finalidade e hipótese legal está em `docs/matriz-privacidade.md`. A pasta `docs/` não vai para o site.
 
-Para a versão final em `src/paginas/privacidade.html`: preencha os itens com `data-pendente` e retire essa marca, troque `"situacao": "minuta"` por `"situacao": "aprovada"` na primeira linha e atualize a data em "Versão deste aviso". O build então retira o aviso de minuta e o `noindex` e inclui a página no sitemap.
+Itens a definir não aparecem na página: ficam em `docs/pendencias-privacidade.md`, e o build recusa "a confirmar" em texto publicado. Para a versão final em `src/paginas/privacidade.html`, depois da aprovação do controlador, troque `"situacao": "minuta"` por `"situacao": "aprovada"` na primeira linha e atualize a data em "Versão deste aviso". O build então retira o aviso de minuta e o `noindex` e inclui a página no sitemap.
 
 ## Títulos e indexação
 
@@ -67,7 +69,7 @@ O build e a publicação não precisam de navegador. Para os testes, instale o C
 | `npm run tipos` | `tsc --noEmit` no código do navegador e do Worker |
 | `npm run lint` | ESLint em todo o projeto |
 | `npm run test:estatico` | Confirma que o build e o verificador reprovam erros simulados e testa a API sem rede; não usa navegador |
-| `npm run test:comportamento` | Contato, triagem, FAQ, menu, barra, sem JavaScript, falhas simuladas, medição, rotas e mídia simulada |
+| `npm run test:comportamento` | Contato, rascunho, FAQ, menu, barra, sem JavaScript, CSP, falhas simuladas, medição, rotas e mídia simulada |
 | `npm run test:acessibilidade` | axe-core e percurso por teclado, em celular e computador |
 | `npm test` | Todos os anteriores |
 | `npm run test:provas` | Reintroduz erros antigos em cópias e exige que os testes os detectem |
@@ -76,7 +78,21 @@ Os testes usam o Wrangler local, dados sintéticos e nenhum acesso externo a par
 
 ## Sem JavaScript
 
-Links, telefone, navegação e FAQ funcionam direto do HTML. O menu, o FAQ recolhível e "Organizar informações" só são ativados no fim de `site.js`; se ele falhar, a página continua utilizável.
+Links, telefone, navegação e FAQ funcionam direto do HTML. O menu vira um `details` nativo, e o cabeçalho rola com a página para não cobrir o texto. `site.js` acrescenta a classe `js` na última linha: se ele falhar, a página continua utilizável.
+
+## Segurança
+
+`src/_headers` define a política de conteúdo (CSP): só scripts, fontes, imagens e conexões do próprio site. A exceção `'unsafe-inline'` vale apenas para estilos. Não escreva `<script>` nem `onclick` nas páginas: a política bloqueia, e o build recusa.
+
+Se a Cloudflare injetar algo pelo painel (Web Analytics, Zaraz, ofuscação de e-mail, Rocket Loader), a política também bloqueia. Decida antes se o serviço é necessário e aprovado; só então ajuste a política. O rastreamento opcional, quando aprovado e ligado, acrescenta os próprios domínios no build.
+
+## Conferir no painel da Cloudflare
+
+- [ ] **Domínio:** `www.justiniano.adv.br` em Custom Domains do Worker `site-justiniano-adv`, com certificado ativo. Domínio raiz com regra 301 para `www`, mantendo caminho e parâmetros. Nenhum registro DNS concorrente.
+- [ ] **Endereços técnicos:** `workers.dev` e um eventual `pages.dev` antigo. As prévias de branch já saem com `noindex`; confira o endereço `workers.dev` de produção.
+- [ ] **HTTPS:** Always Use HTTPS, sem loop. Full (strict) só importa se houver outra origem. Depois disso, `Strict-Transport-Security` em uma só camada, começando com `max-age=300` até `31536000`, sem `includeSubDomains` nem `preload` antes de conferir todos os subdomínios.
+- [ ] **WAF e cache:** eventos 429, desafios em HTML, `robots.txt`, `sitemap.xml` e `/assets/*`. Nenhuma Cache Rule guardando HTML por muito tempo.
+- [ ] **Injeções:** Web Analytics, Zaraz e outras tags desligadas.
 
 ## Medição e anúncios
 

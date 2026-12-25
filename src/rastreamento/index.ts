@@ -1,4 +1,4 @@
-// Entrada. Independe de src/site.js: se este arquivo falhar, os contatos e a triagem continuam iguais.
+// Entrada. Independe de src/site.js: se este arquivo falhar, os contatos e o rascunho continuam iguais.
 import { lerConfig } from './config.ts';
 import { iniciarConsentimento } from './consentimento.ts';
 import { iniciarAtribuicao } from './atribuicao.ts';

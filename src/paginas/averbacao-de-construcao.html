@@ -1,4 +1,4 @@
-<!--pagina {"saudacao": "Olá, gostaria de orientação sobre averbação de construção.", "barra": {"rotulo": "Ver Contatos", "destino": "#analise"}}-->
+<!--pagina {}-->
 <!DOCTYPE html>
 <html lang="pt-BR" class="scroll-smooth">
 <head>
@@ -56,7 +56,7 @@
 
     <div class="flex items-center gap-3">
       <a href="#analise" class="hidden whitespace-nowrap rounded bg-verde px-5 py-3 text-sm font-semibold text-white transition-colors hover:bg-claro hover:text-tinta md:inline-block">Ver Contatos</a>
-      <a id="menu-link" href="#navegacao" class="grid min-h-[2.75rem] place-items-center px-1 font-semibold text-verde underline underline-offset-4 xl:hidden">Menu</a>
+{{>menu-reserva}}
       <button id="menu-botao" type="button" hidden class="grid h-11 w-11 place-items-center rounded text-verde xl:hidden" aria-expanded="false" aria-controls="menu-movel" aria-label="Abrir menu">
         <svg class="h-7 w-7" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path id="menu-icone" d="M4 7h16M4 12h16M4 17h16"/></svg>
       </button>
@@ -85,7 +85,7 @@
       <h1 class="mt-5 font-titulo text-[2.4rem] font-semibold leading-[1.08] text-verde sm:text-5xl xl:text-[3.6rem]">A casa está pronta. Na matrícula, ainda é só um terreno.</h1>
       <p class="mt-6 max-w-xl text-lg">A averbação leva a construção, a ampliação ou a demolição para a matrícula. Sem ela, o registro descreve um imóvel diferente do que existe, o que pode dificultar financiamento, venda e partilha.</p>
       <div class="mt-9 flex flex-col gap-5 sm:flex-row sm:items-center sm:gap-7">
-        <a href="{{WA}}" target="_blank" rel="noopener" class="rounded bg-verde px-7 py-4 text-center font-semibold text-white transition-colors hover:bg-claro hover:text-tinta">Conversar pelo WhatsApp</a>
+        <a href="{{CONTATO}}" class="rounded bg-verde px-7 py-4 text-center font-semibold text-white transition-colors hover:bg-claro hover:text-tinta">Conversar pelo WhatsApp</a>
         <a href="#documentos" class="py-2 text-center font-medium text-verde underline decoration-claro decoration-2 underline-offset-8 hover:decoration-verde">Ver documentos</a>
       </div>
       <p class="mt-9 max-w-xl border-t border-verde/20 pt-5 text-sm leading-relaxed">Advogado responsável: Diego Justiniano da Silva, <span class="whitespace-nowrap font-semibold text-tinta">OAB/SP nº 376.601</span></p>
@@ -239,63 +239,18 @@
   </div>
 </section>
 
-<!-- ==================== ANÁLISE DE VIABILIDADE (formulário) ====================
-     Não envia nem armazena dados: as respostas apenas montam o resumo exibido na tela. -->
+<!-- ==================== CONTATO ==================== -->
 <section id="analise" class="bg-suave py-20 lg:py-28">
   <div class="mx-auto grid max-w-7xl gap-12 px-5 lg:grid-cols-12 lg:gap-16 lg:px-8">
     <div class="lg:col-span-5">
-      <h2 class="font-titulo text-4xl font-semibold leading-tight text-verde sm:text-5xl">Contato para análise da obra</h2>
-      <p class="mt-5 text-lg">Fale direto pelo WhatsApp ou por telefone. Se preferir, organize as informações antes de conversar.</p>
-{{>contato-direto}}
+      <h2 class="font-titulo text-4xl font-semibold leading-tight text-verde sm:text-5xl">Informações de atendimento</h2>
+      <p class="mt-5 text-lg">Fale com o escritório pelo WhatsApp ou por telefone.</p>
+{{>aviso-contato}}
     </div>
 
-    <details id="organizar" class="self-start bg-white lg:col-span-7">
-{{>organizar-titulo}}
-    <form id="form-analise" data-lead method="dialog" hidden class="px-6 pb-8 sm:px-10 sm:pb-10">
-{{>aviso-privacidade}}
-      <div class="grid gap-6 sm:grid-cols-2">
-        <div class="sm:col-span-2">
-          <label for="f-nome" class="font-semibold text-tinta">Seu nome</label>
-          <input id="f-nome" data-rotulo="Nome" type="text" maxlength="80" autocomplete="name" class="campo">
-        </div>
-        <div>
-          <label for="f-campo-1" class="font-semibold text-tinta">O que mudou no imóvel</label>
-          <select id="f-campo-1" data-rotulo="Obra" class="campo"><option value="">Selecione</option><option>Construção em terreno</option><option>Ampliação ou reforma</option><option>Demolição</option><option>Mais de uma situação</option></select>
-        </div>
-        <div>
-          <label for="f-campo-2" class="font-semibold text-tinta">Projeto na Prefeitura</label>
-          <select id="f-campo-2" data-rotulo="Projeto" class="campo"><option value="">Selecione</option><option>Aprovado e com habite-se</option><option>Aprovado, sem habite-se</option><option>Não houve projeto</option><option>Não sei</option></select>
-        </div>
-        <div>
-          <label for="f-campo-3" class="font-semibold text-tinta">Motivo da averbação</label>
-          <select id="f-campo-3" data-rotulo="Motivo" class="campo"><option value="">Selecione</option><option>Venda</option><option>Financiamento</option><option>Inventário ou partilha</option><option>Regularização em geral</option></select>
-        </div>
-        <div>
-          <label for="f-cidade" class="font-semibold text-tinta">Cidade do imóvel</label>
-          <input id="f-cidade" data-rotulo="Cidade" type="text" maxlength="60" placeholder="Ex: Itu, Salto, Indaiatuba..." class="campo">
-        </div>
-      </div>
-      <div class="mt-6">
-        <label for="f-resumo" class="font-semibold text-tinta">Resumo do caso</label>
-        <textarea id="f-resumo" data-rotulo="Resumo do caso" rows="4" maxlength="600" placeholder="Conte em poucas linhas o que aconteceu com o imóvel." class="campo"></textarea>
-      </div>
-{{>telefone-alternativo}}
-      <fieldset data-grupo="Documentos" data-exclusivo class="mt-8">
-        <legend class="font-semibold text-tinta">Documentos que você já tem</legend>
-        <div class="mt-3 grid gap-x-6 sm:grid-cols-2">
-          <label class="flex min-h-[2.75rem] items-center gap-3"><input id="f-prova-1" type="checkbox" value="Matrícula do imóvel" class="h-5 w-5 shrink-0 accent-verde">Matrícula do imóvel</label>
-          <label class="flex min-h-[2.75rem] items-center gap-3"><input id="f-prova-2" type="checkbox" value="Carnê de IPTU" class="h-5 w-5 shrink-0 accent-verde">Carnê de IPTU</label>
-          <label class="flex min-h-[2.75rem] items-center gap-3"><input id="f-prova-3" type="checkbox" value="Habite-se" class="h-5 w-5 shrink-0 accent-verde">Habite-se</label>
-          <label class="flex min-h-[2.75rem] items-center gap-3"><input id="f-prova-4" type="checkbox" value="Projeto ou planta" class="h-5 w-5 shrink-0 accent-verde">Projeto ou planta</label>
-          <label class="flex min-h-[2.75rem] items-center gap-3"><input id="f-prova-5" type="checkbox" value="ART ou RRT" class="h-5 w-5 shrink-0 accent-verde">ART ou RRT</label>
-          <label class="flex min-h-[2.75rem] items-center gap-3"><input id="f-prova-6" type="checkbox" value="Ainda não reuni nada" class="h-5 w-5 shrink-0 accent-verde">Ainda não reuni nada</label>
-        </div>
-      </fieldset>
-{{>resumo}}
-      <p class="mt-5 border-l-4 border-claro pl-4 font-medium text-tinta">Atendimento presencial em Itu/SP e 100% digital para clientes de todo o Brasil.</p>
-      <p class="mt-4 text-sm">Prefere telefone? Ligue para <a href="tel:{{TEL_LINK}}" class="whitespace-nowrap font-medium text-verde underline underline-offset-4">{{TELEFONE}}</a>.</p>
-    </form>
-    </details>
+    <div class="self-start bg-white lg:col-span-7 p-6 sm:p-10">
+{{>editor}}
+    </div>
   </div>
 </section>
 

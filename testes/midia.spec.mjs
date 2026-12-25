@@ -1,7 +1,7 @@
 // Consentimento, eventos e newsletter com identificadores fictícios, em cópias do site. Nenhum provedor real é acessado.
 // Variante "ads": gtag direto (GA4 + Ads) em modo avançado, Pixel e modal. Variante "gtm": Tag Manager em modo básico e Pixel.
 import { createHash } from 'node:crypto';
-import { test as base, expect, PAGINAS, DADOS, abrirWhatsapp, abrirTriagem } from './apoio/base.mjs';
+import { test as base, expect, PAGINAS, DADOS, abrirWhatsapp, abrirRascunho, direto } from './apoio/base.mjs';
 import AxeBuilder from '@axe-core/playwright';
 
 const GOOGLE = `document.cookie='_ga=teste; path=/';document.cookie='_gcl_au=teste; path=/'`;
@@ -30,7 +30,6 @@ const test = base.extend({
   },
 });
 const pag = nome => PAGINAS.find(p => p.nome === nome);
-const direto = page => page.locator('#contato-direto a').first();
 const estado = page => page.locator('#midia-estado');
 const camada = page => page.evaluate(() => (window.dataLayer ?? []).map(a => a.length !== undefined ? [...a] : a));
 /** Eventos vistos pelo Google, na forma do gtag ou do Tag Manager */
@@ -58,7 +57,7 @@ for (const [largura, nome] of [[1280, 'usucapiao'], [390, 'index'], [320, 'regul
       expect(c[0][2]).toEqual(NEGADO);
     } else expect(await page.evaluate(() => typeof window.dataLayer), 'modo básico: nada carrega').toBe('undefined');
     // O banner não cobre o contato, e o aviso do WhatsApp tem prioridade
-    await abrirWhatsapp(page, largura < 768 ? page.locator('.barra a[href*="wa.me"]') : page.locator('#inicio a[href*="wa.me"]').first(), p);
+    await abrirWhatsapp(page, direto(page));
     await expect(page.locator('#aviso-wa-acoes')).toBeVisible();
     await expect(painel).toBeHidden();
     await page.click('#aviso-wa-fechar');
@@ -86,8 +85,8 @@ for (const [largura, nome] of [[1280, 'usucapiao'], [390, 'index'], [320, 'regul
     const visita = nome === 'index' ? ['PageView'] : ['PageView', 'ViewContent'];
     await expect.poll(() => midia.meta().map(m => m.ev)).toEqual(visita);
     expect((await consentimentos(page)).at(-1)).toMatchObject({ ad_storage: 'granted', ad_user_data: 'granted', ad_personalization: 'granted', analytics_storage: 'granted' });
-    await abrirTriagem(page);
-    await page.fill('#f-nome', DADOS.nome);
+    await abrirRascunho(page);
+    await page.fill('#rascunho', DADOS.relato);
     await direto(page).dblclick();
     await expect.poll(() => midia.api.length).toBe(1);
     await espera(page);
@@ -102,22 +101,22 @@ for (const [largura, nome] of [[1280, 'usucapiao'], [390, 'index'], [320, 'regul
       expect(g.filter(e => e.nome === 'conversion')).toEqual([expect.objectContaining({ send_to: 'AW-000000000/rotuloTeste', transaction_id: lead[0].id })]);
       expect(g.filter(e => e.nome === 'page_view' && e.send_to === 'AW-000000000'), 'remarketing').toHaveLength(1);
     }
-    expect(JSON.stringify([await camada(page), midia.api]), 'parâmetro desconhecido e texto digitado ficam de fora').not.toMatch(/joao|Sintética|Olá/);
+    expect(JSON.stringify([await camada(page), midia.api]), 'parâmetro desconhecido e texto digitado ficam de fora').not.toMatch(/joao|fictício/);
   });
 
   test('retirar: preserva o rascunho, apaga cookies e vale para outra aba', async ({ page, context, midia }) => {
     await page.goto(p.rota + '?utm_source=google');
     await page.click('#midia-aceitar');
     await expect.poll(async () => (await context.cookies()).map(c => c.name).sort()).toEqual(['_fbp', '_ga', '_gcl_au']);
-    await abrirTriagem(page);
-    await page.fill('#f-nome', DADOS.nome);
+    await abrirRascunho(page);
+    await page.fill('#rascunho', DADOS.relato);
     await page.click('#midia-gerir');
     await expect(page.locator('#midia-titulo')).toBeFocused();
     await page.click('#midia-recusar');
     await expect(page.locator('#midia-recarregar')).toBeVisible();
-    await expect(page.locator('#f-nome')).toHaveValue(DADOS.nome);
+    await expect(page.locator('#rascunho')).toHaveValue(DADOS.relato);
     const antes = midia.meta().length;
-    await abrirWhatsapp(page, direto(page), p);
+    await abrirWhatsapp(page, direto(page));
     await espera(page);
     expect(midia.meta()).toHaveLength(antes);
     expect(midia.api).toEqual([]);
@@ -161,7 +160,7 @@ test('preferências: só analytics não liga marketing', async ({ page, midia })
 test('inventário: mesmo com aceite, sem Pixel, CAPI ou personalização', async ({ page, midia }) => {
   await page.goto('/inventario');
   await page.click('#midia-aceitar');
-  await abrirWhatsapp(page, direto(page), pag('inventario'));
+  await abrirWhatsapp(page, direto(page));
   await espera(page);
   expect(midia.scriptMeta()).toEqual([]);
   expect(midia.api).toEqual([]);
@@ -281,7 +280,7 @@ test.describe('falhas simuladas', () => {
     test('o contato continua', async ({ page }) => {
       await page.goto(p.rota);
       await page.click('#midia-aceitar');
-      await abrirWhatsapp(page, direto(page), p);
+      await abrirWhatsapp(page, direto(page));
       await expect(page.locator('#aviso-wa-texto')).toContainText('Falta enviar');
     });
   });
@@ -291,7 +290,7 @@ test.describe('falhas simuladas', () => {
       await page.route(/\/assets\/rastreamento\./, r => r.abort());
       await page.goto(p.rota);
       for (const id of ['#midia-escolha', '#midia-gerir', '#newsletter']) await expect(page.locator(id)).toBeHidden();
-      await abrirWhatsapp(page, direto(page), p);
+      await abrirWhatsapp(page, direto(page));
       expect(midia.todas()).toEqual([]);
     });
   });
@@ -300,7 +299,7 @@ test.describe('falhas simuladas', () => {
     test('sem banner, sem envio e com contato', async ({ page, midia }) => {
       await page.goto(p.rota);
       for (const id of ['#midia-escolha', '#newsletter']) await expect(page.locator(id)).toBeHidden();
-      await abrirWhatsapp(page, direto(page), p);
+      await abrirWhatsapp(page, direto(page));
       expect(midia.todas()).toEqual([]);
     });
   });

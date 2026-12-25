@@ -1,0 +1,14 @@
+      <h3 class="font-titulo text-3xl font-semibold leading-tight text-verde">Para começar a conversa</h3>
+      <p class="mt-4">Basta dizer, em poucas linhas, a situação do imóvel e a cidade onde ele fica. Se algum documento for necessário, o escritório pedirá depois. O contato não gera contratação nem substitui a análise jurídica.</p>
+      <p class="mt-5 border-l-4 border-claro pl-4 font-medium text-tinta">Atendimento presencial em Itu/SP e 100% digital para clientes de todo o Brasil.</p>
+      <!-- Rascunho opcional: sem form, sem name e sem gravação. site.js só o mostra depois de ligar o botão. -->
+      <details class="mt-8 border-t border-verde/20 pt-2" hidden>
+        <summary class="flex min-h-[3.25rem] cursor-pointer list-none items-center justify-between gap-4 py-3 font-semibold text-verde [&::-webkit-details-marker]:hidden">Escrever um rascunho (opcional)
+          <svg class="seta h-5 w-5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+        </summary>
+        <label for="rascunho" class="mt-2 block font-semibold text-tinta">Sua mensagem</label>
+        <textarea id="rascunho" rows="6" maxlength="600" autocomplete="off" aria-describedby="rascunho-ajuda" class="campo leading-relaxed"></textarea>
+        <p id="rascunho-ajuda" class="mt-3 text-sm">O texto fica só nesta página e não é gravado nem enviado. Ao copiar, ele vai para a área de transferência do seu dispositivo, à qual outros aplicativos podem ter acesso. Depois, cole na conversa, se quiser.</p>
+        <button type="button" id="copiar" class="mt-5 rounded border-2 border-verde bg-white px-6 py-4 font-semibold text-verde transition-colors hover:bg-verde hover:text-white">Copiar texto</button>
+        <p role="status" id="estado" class="mt-3 font-medium text-tinta"></p>
+      </details>

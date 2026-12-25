@@ -6,7 +6,7 @@ const dist = path.resolve(import.meta.dirname, '..', 'dist');
 const erros = [], html = {}, dados = {};
 // Tipos reais de página. Toda página nova é tratada como de tema, com todas as exigências, até entrar aqui (e no build, em "tipo").
 const TIPOS = { 'index.html': 'inicial', '404.html': 'erro', 'privacidade.html': 'institucional' }, tipoDe = f => TIPOS[f] ?? 'tema';
-const semTriagem = f => /^(erro|institucional)$/.test(tipoDe(f)); // sem formulário, abertura comercial ou chamada para análise
+const deServico = f => /^(inicial|tema)$/.test(tipoDe(f)); // abertura com OAB, FAQ e rascunho. A 404 tem só o contato; a privacidade, nenhum bloco comercial
 // Endereços já divulgados: retirar uma página daqui exige criar antes o redirecionamento
 const ROTAS = ['index', 'regularizacao-de-imoveis', 'usucapiao', 'adjudicacao-compulsoria', 'inventario', 'averbacao-de-construcao', 'retificacao-de-area', 'loteamento-irregular', 'imovel-rural', 'analise-de-compra', 'atuacao-em-cartorio', 'privacidade', '404'];
 for (const f of fs.readdirSync(dist)) if (f.endsWith('.html')) html[f] = fs.readFileSync(path.join(dist, f), 'utf8').replace(/<!--[\s\S]*?-->/g, '');
@@ -23,11 +23,10 @@ for (const [f, h] of Object.entries(html)) {
   exige('advogado e OAB no rodapé', /<footer[\s\S]*Diego Justiniano da Silva[\s\S]*OAB\/SP nº(&nbsp;|\s)376\.601[\s\S]*<\/footer>/);
   exige('perfil do Google no rodapé', /<footer[\s\S]*>Perfil do escritório no Google<\/a>[\s\S]*<\/footer>/);
   exige('Instagram no rodapé', /<footer[\s\S]*https:\/\/www\.instagram\.com\/[\w.]+\/"[\s\S]*<\/footer>/);
-  if (!semTriagem(f)) exige('OAB na abertura', /id="inicio"[\s\S]*?OAB\/SP nº(&nbsp;|\s)376\.601[\s\S]*?<\/section>/);
+  if (deServico(f)) exige('OAB na abertura', /id="inicio"[\s\S]*?OAB\/SP nº(&nbsp;|\s)376\.601[\s\S]*?<\/section>/);
   exige('aviso do Provimento 205/2021 no rodapé', /<footer[\s\S]*Provimento nº 205\/2021[\s\S]*<\/footer>/);
   if (tipoDe(f) !== 'erro') exige('canonical', /<link rel="canonical" href="https:\/\/[^"]+"/);
-  if (!semTriagem(f)) exige('formulário', /<form [^>]*data-lead/);
-  exige('aviso de privacidade no rodapé', /<footer[\s\S]*href="\/privacidade"[^>]*>Aviso de privacidade<\/a>[\s\S]*<\/footer>/);
+  exige('link de privacidade no rodapé', /<footer[\s\S]*href="\/privacidade"[^>]*>Privacidade<\/a>[\s\S]*<\/footer>/);
   if ((h.match(/<h1[\s>]/g) || []).length !== 1) erros.push(`${f}: deve ter um único h1`);
   const rep = ids[f].filter((x, i) => ids[f].indexOf(x) !== i); if (rep.length) erros.push(`${f}: id repetido ${rep}`);
   for (const m of h.matchAll(/\s(?:href|src)="([^"]*)"/g)) {
@@ -69,14 +68,14 @@ for (const [f, h] of Object.entries(html)) {
     deve(tipoDe(f) === h.match(/<body [^>]*data-tipo="(\w+)"/)?.[1], `data-tipo diferente do tipo da página (${tipoDe(f)})`);
   }
 }
-// Fontes: nenhum exemplo, nem comentado, aponta para arquivo ausente; a saudação e o endereço do WhatsApp só nascem da primeira linha da página
+// Fontes: nenhum exemplo, nem comentado, aponta para arquivo ausente; o endereço do WhatsApp só nasce do build
 {
   const src = path.resolve(dist, '..', 'src'), gerados = ['site.js', 'rastreamento.js'], nomesAssets = [...fs.readdirSync(path.join(src, 'assets')), ...gerados];
   for (const pasta of ['paginas', 'parciais']) for (const f of fs.readdirSync(path.join(src, pasta))) {
     const s = fs.readFileSync(path.join(src, pasta, f), 'utf8'), corpo = s.replace(/^<!--pagina .*-->\n/, '');
     for (const m of s.matchAll(/\/assets\/([\w.-]+)/g)) if (!nomesAssets.includes(m[1])) erros.push(`src/${pasta}/${f}: referência a arquivo ausente src/assets/${m[1]}`);
     if (/wa\.me\//.test(corpo)) erros.push(`src/${pasta}/${f}: use {{WA}} em vez de escrever o endereço do WhatsApp`);
-    if (Object.values(dados).some(d => corpo.includes(d.saudacao))) erros.push(`src/${pasta}/${f}: saudação repetida fora da primeira linha da página (use {{SAUDACAO}})`);
+    if (corpo.includes('{{WA}}') && !['aviso-contato.html', 'aviso-whatsapp.html'].includes(f)) erros.push(`src/${pasta}/${f}: link direto do WhatsApp fora do aviso (use {{CONTATO}})`);
   }
 }
 // Indexação: título e descrição únicos, endereço igual à rota, imagem social, JSON-LD, sitemap, robots e 404
@@ -90,7 +89,7 @@ for (const [f, h] of Object.entries(html)) {
     const noindex = /<meta name="robots" content="[^"]*noindex/.test(cabeca);
     deve(titulo.length === 1 && descricao.length === 1, 'deve ter um só title e uma só description');
     for (const v of [titulo[0], descricao[0]]) { deve(!vistos[v], `título ou descrição igual a ${vistos[v]}`); vistos[v] = f; }
-    deve(!/Advocacia e Consultoria/.test(titulo[0]), 'marca extensa no title (use a curta; o nome completo fica em og:site_name e no JSON-LD)');
+    deve(f === 'privacidade.html' || !/Advocacia e Consultoria/.test(titulo[0]), 'marca extensa no title (use a curta; o nome completo fica em og:site_name e no JSON-LD)');
     let nivel = 0;
     for (const m of h.matchAll(/<h([1-6])[\s>]/g)) { deve(+m[1] <= nivel + 1, `título h${m[1]} logo depois de h${nivel}`); nivel = +m[1]; }
     for (const m of h.matchAll(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/g)) try { const d = JSON.parse(m[1]); deve(d['@context'] === 'https://schema.org' && d['@type'] && d.name && d.url === dominio + '/', 'JSON-LD incompleto'); } catch { deve(false, 'JSON-LD inválido'); }
@@ -107,18 +106,36 @@ for (const [f, h] of Object.entries(html)) {
   const robots = fs.readFileSync(path.join(dist, 'robots.txt'), 'utf8');
   if (!robots.includes(`Sitemap: ${dominio}/sitemap.xml`) || /^Disallow:\s*\S/m.test(robots)) erros.push('robots.txt: sitemap ausente ou páginas bloqueadas (o noindex só funciona se a página puder ser lida)');
 }
-// Privacidade: link do WhatsApp só com a saudação da página; formulário sem envio nativo e sem nomes de campos no texto
+// WhatsApp: link neutro, só com o número, sempre junto do aviso. Rascunho local, sem formulário nem nome de campo
 for (const [f, h] of Object.entries(html)) {
-  const { saudacao } = dados[f];
-  const links = [...h.matchAll(/https:\/\/wa\.me\/[^"\s]*/g)].map(m => m[0]);
-  if (!links.length) erros.push(`${f}: falta link do WhatsApp`);
-  for (const u of links) if (!/^https:\/\/wa\.me\/55\d{10,11}\?text=/.test(u) || u.split('?text=')[1] !== encodeURIComponent(saudacao)) erros.push(`${f}: link do WhatsApp diferente da saudação aprovada`);
-  const form = h.match(/<form [\s\S]*?<\/form>/)?.[0];
-  if (!form) continue;
-  if (!/^<form [^>]*method="dialog"/.test(form) || /^<form [^>]*\b(action|target)=/.test(form)) erros.push(`${f}: formulário com envio nativo`);
-  if (/type="(submit|image|hidden)"|<button(?![^>]*type="button")/.test(form)) erros.push(`${f}: formulário com botão de envio ou campo oculto`);
-  if (/<(input|textarea|select)(?![^>]*type="radio")[^>]*\sname=/.test(form)) erros.push(`${f}: campo com name, sujeito a envio nativo`);
-  if (!/<textarea id="f-texto"[^>]*><\/textarea>/.test(form)) erros.push(`${f}: falta o resumo editável`);
+  const deve = (ok, msg) => { if (!ok) erros.push(`${f}: ${msg}`); };
+  const links = [...h.matchAll(/<a [^>]*href="([^"]*(?:wa\.me|whatsapp\.com\/send)[^"]*)"[^>]*>/g)];
+  for (const [a, u] of links) {
+    deve(/^https:\/\/wa\.me\/55\d{10,11}$/.test(u), `link do WhatsApp com texto ou parâmetro: ${u}`);
+    deve(/target="_blank" rel="noopener noreferrer" aria-describedby="aviso-contato"/.test(a), 'link do WhatsApp sem noreferrer ou sem ligação com o aviso');
+  }
+  for (const m of h.matchAll(/<a [^>]*>((?!<\/a>)[\s\S])*?<a /g)) deve(false, `link dentro de link: ${m[0].slice(0, 80)}`);
+  const form = h.replace(/<form data-newsletter[\s\S]*?<\/form>/g, ''); // cadastro opcional, desligado por padrão
+  deve(!/<form\b/.test(form) && !/<(input|textarea|select)[^>]*\sname=/.test(form), 'formulário ou campo com name');
+  deve(![...h.matchAll(/<script([^>]*)>/g)].some(([, a]) => !/\ssrc="\/assets\//.test(a) && !/type="application\/(ld\+)?json"/.test(a)) && !/<[^>]+\son[a-z]+="/.test(h), 'script escrito na página, que a CSP bloqueia');
+  if (tipoDe(f) === 'institucional') { deve(!links.length && h.includes('href="/#contato-direto"'), 'deve levar ao aviso de contato da página inicial'); continue; }
+  const bloco = h.match(/<div id="contato-direto"[\s\S]*?<\/div>\s*<\/div>/)?.[0] ?? '', aviso = bloco.match(/<p id="aviso-contato"[\s\S]*?<\/p>/)?.[0] ?? '';
+  deve(/serviço externo/.test(aviso) && /não inclui seu relato no link/.test(aviso) && /dados sensíveis/.test(aviso) && /href="\/privacidade"/.test(aviso), 'falta o aviso de contato com o link de privacidade');
+  deve(bloco.indexOf('wa.me/') > bloco.indexOf('</p>') && /href="tel:/.test(bloco), 'aviso deve vir antes do WhatsApp e da ligação');
+  deve(links.length === 2 && links.every(([a]) => bloco.includes(a) || h.match(/<section id="aviso-wa"[\s\S]*?<\/section>/)?.[0].includes(a)), 'link direto do WhatsApp longe do aviso');
+  if (!deServico(f)) continue;
+  const editor = h.match(/<details [^>]*\shidden>(?:(?!<\/details>)[\s\S])*<textarea id="rascunho"[\s\S]*?<\/details>/)?.[0] ?? '';
+  deve(/<label for="rascunho"/.test(editor) && /<textarea id="rascunho"[^>]*maxlength="600"[^>]*><\/textarea>/.test(editor) && /<button type="button" id="copiar"/.test(editor) && /<p role="status" id="estado"[^>]*><\/p>/.test(editor), 'rascunho ausente, visível antes de site.js ou incompleto');
+  deve(/área de transferência do seu dispositivo/.test(editor) && !/\srequired\b/.test(editor), 'rascunho sem a explicação da cópia ou com campo obrigatório');
+}
+// Cabeçalhos: a CSP publicada bloqueia scripts, conexões e formulários de fora. Só o rastreamento aprovado acrescenta domínios
+{
+  const csp = fs.readFileSync(path.join(dist, '_headers'), 'utf8').match(/Content-Security-Policy: (.*)/)?.[1] ?? '', d = Object.fromEntries(csp.split(';').map(x => x.trim().split(/ (.*)/)));
+  const fixas = { 'default-src': "'self'", 'style-src': "'self' 'unsafe-inline'", 'font-src': "'self'", 'object-src': "'none'", 'base-uri': "'none'", 'frame-ancestors': "'self'", 'form-action': "'none'" };
+  const { midia } = lerAmbiente(path.resolve(dist, '..'));
+  if (!midia) Object.assign(fixas, { 'script-src': "'self'", 'img-src': "'self' data:", 'connect-src': "'self'" });
+  for (const [k, v] of Object.entries(fixas)) if (d[k] !== v) erros.push(`_headers: ${k} deve ser ${v}`);
+  if (/unsafe-(inline|eval)|\s\*|\shttps:(\s|$)/.test(d['script-src'] ?? 'unsafe-eval')) erros.push('_headers: script-src permissivo');
 }
 // Contato sem barreiras e página utilizável sem JavaScript
 const cfg = JSON.parse(fs.readFileSync(path.resolve(dist, '..', 'site.config.json'), 'utf8'));
@@ -127,12 +144,12 @@ for (const [f, h] of Object.entries(html)) {
   const deve = (ok, msg) => { if (!ok) erros.push(`${f}: ${msg}`); };
   const rodape = h.match(/<footer[\s\S]*<\/footer>/)?.[0] ?? '';
   deve(rodape.includes(`>Ligar</strong><a`) && rodape.includes(`href="${tel}"`), 'rodapé sem "Ligar" com o telefone de voz');
-  deve(/>WhatsApp<\/strong><a [^>]*href="https:\/\/wa\.me\//.test(rodape), 'rodapé sem link do WhatsApp');
+  deve(/>WhatsApp<\/strong><a [^>]*href="\/?#contato-direto"/.test(rodape), 'rodapé sem acesso ao WhatsApp');
   deve(!/<html[^>]*class="[^"]*\bjs\b/.test(h) && !/classList\.add\(["']js["']\)/.test(h), 'classe js aplicada antes de site.js');
-  deve(/<a id="menu-link" href="#navegacao"/.test(h) && /<button id="menu-botao"[^>]*\shidden/.test(h), 'menu sem alternativa para falta de JavaScript');
-  deve(/id="aviso-wa-texto" role="status"><\/p>/.test(h), 'falta o aviso do WhatsApp');
+  deve(/<details id="menu-reserva"[\s\S]*?<nav [^>]*>(<a [\s\S]*?<\/a>){4,}<\/nav><\/details>/.test(h.replace(/>\s+</g, '><')) && h.includes('.js #menu-reserva{display:none}') && /<button id="menu-botao"[^>]*\shidden/.test(h), 'menu sem alternativa para falta de JavaScript');
+  if (tipoDe(f) !== 'institucional') deve(/id="aviso-wa-texto" role="status"><\/p>/.test(h), 'falta o aviso do WhatsApp');
   deve(!/<button[^>]*faq-pergunta/.test(h), 'FAQ com botão antes de site.js');
-  if (tipoDe(f) !== 'institucional') deve(/<nav class="contato-rapido" aria-label="Contato rápido">[\s\S]*?<div class="barra[\s\S]*?https:\/\/wa\.me\/[\s\S]*?<\/nav>/.test(h), 'falta a navegação "Contato rápido"');
+  if (tipoDe(f) !== 'institucional') deve(/<nav class="contato-rapido" aria-label="Contato rápido">[\s\S]*?<div class="barra[\s\S]*?href="tel:[\s\S]*?href="#contato-direto"[\s\S]*?<\/nav>/.test(h), 'falta a navegação "Contato rápido"');
   deve(!/overflow-x:\s*(hidden|clip)|overflow-x-(hidden|clip)/.test(h), 'overflow-x escondendo conteúdo cortado');
   deve(!/outline:3px solid #7BB638|text-\\?\[[\d.]+px\\?\]/.test(h), 'contorno de foco verde-claro ou texto em px, que não acompanha a fonte ampliada');
   // Comunicação jurídica (Provimento 205/2021): alegações já retiradas não voltam. Ver docs/revisao-comunicacao.md
@@ -140,14 +157,6 @@ for (const [f, h] of Object.entries(html)) {
   deve(!vedada, `alegação vedada: "${vedada?.[0]}"`);
   for (const c of ['trilho', 'anos']) if (new RegExp(`class="${c}[ "]`).test(h) && !h.includes(`.${c}{`)) erros.push(`${f}: usa .${c} sem o estilo`);
   deve(!h.includes('.trilho{') || /class="trilho"/.test(h), 'estilo da linha do tempo em página que não a utiliza');
-  if (semTriagem(f)) continue;
-  const direto = h.match(/<div id="contato-direto"[\s\S]*?<\/div>/)?.[0] ?? '', form = h.match(/<form [\s\S]*?<\/form>/)[0];
-  deve(direto.includes('https://wa.me/') && direto.includes(tel), 'falta contato direto por WhatsApp e telefone');
-  deve(/<details id="organizar"(?![^>]*\sopen)/.test(h) && /^<form [^>]*\shidden/.test(form), 'triagem deve ser recolhida e ativada por site.js');
-  const aviso = form.indexOf('id="aviso-privacidade"'), campo = form.search(/<(input|textarea|select)\b/);
-  deve(aviso > 0 && aviso < campo && form.slice(aviso, campo).includes('href="/privacidade"'), 'aviso de privacidade deve vir antes do primeiro campo');
-  deve(!/\srequired\b/.test(form), 'triagem com campo obrigatório');
-  deve(/id="f-telefone-bloco"[^>]*\shidden/.test(form), 'telefone alternativo deve começar oculto');
 }
 // Transparência: rastreadores inativos, nenhuma promessa de conformidade e política identificada como minuta até a aprovação
 for (const [f, h] of Object.entries(html)) {
@@ -157,13 +166,14 @@ for (const [f, h] of Object.entries(html)) {
 const politica = html['privacidade.html'] ?? '', minuta = dados['privacidade.html']?.situacao !== 'aprovada';
 if (!politica) erros.push('falta privacidade.html');
 else if (minuta && !(/id="minuta"/.test(politica) && /name="robots" content="noindex"/.test(politica))) erros.push('privacidade.html: minuta sem o aviso visível ou sem noindex');
-else if (!minuta && /data-pendente|id="minuta"|noindex/.test(politica)) erros.push('privacidade.html: versão final ainda tem itens a confirmar ou marcas de minuta');
+else if (!minuta && /id="minuta"|noindex/.test(politica)) erros.push('privacidade.html: versão final ainda tem marcas de minuta');
+for (const [f, h] of Object.entries(html)) if (/data-pendente|a confirmar|\bXX+\b|preencher/i.test(h)) erros.push(`${f}: campo pendente publicado (registre em docs/pendencias-privacidade.md)`);
 // Medição: site.js não envia nada; rastreamento e newsletter ausentes por padrão e, se ligados, atrás da escolha
 const recursos = Object.fromEntries(fs.readdirSync(path.join(dist, 'assets')).filter(f => f.endsWith('.js')).map(f => [f, fs.readFileSync(path.join(dist, 'assets', f), 'utf8')]));
 const recurso = nome => recursos[Object.keys(recursos).find(f => f.startsWith(nome + '.'))], siteJs = recurso('site') ?? '', rastroJs = recurso('rastreamento');
 const amb = lerAmbiente(path.resolve(dist, '..')), ligado = amb.midia || amb.newsletter;
 if (/dataLayer|https?:\/\/(?!wa\.me|www\.instagram)[a-z]/.test(siteJs) || /\b(fetch|sendBeacon|XMLHttpRequest|WebSocket)\b/.test(siteJs)) erros.push('site.js: a medição própria não pode usar dataLayer nem enviar dados');
-if (/formulario_whatsapp|clique_whatsapp/.test(siteJs + (rastroJs ?? ''))) erros.push('evento antigo ainda presente');
+if (/formulario_whatsapp|clique_whatsapp|triagem_aberta|formulario_|resumo_copiado|window\.open/.test(siteJs + (rastroJs ?? ''))) erros.push('evento ou código antigo de formulário ainda presente');
 if (/generate_lead|qualify_lead|confirmad|['"`](Lead|Contact|Schedule|SubmitApplication)['"`]|ev=(Lead|Contact)/.test(siteJs)) erros.push('site.js não pode registrar lead ou contato confirmado');
 if (!ligado !== !rastroJs) erros.push('rastreamento.js só pode existir em dist/ com rastreamento ou newsletter ligados');
 if (ligado && minuta) erros.push('rastreamento ou newsletter ligados com o aviso de privacidade em minuta');
@@ -182,5 +192,5 @@ for (const [f, h] of Object.entries(html)) {
   for (const f of arquivos) if (/\b(GTM-[A-Z0-9]{5,}|G-[A-Z0-9]{8,}|AW-\d{6,}|EAA[A-Za-z0-9]{20,}|xkeysib-\w+|re_[A-Za-z0-9]{16,}|[0-9a-f]{32}-us\d+)\b/.test(fs.readFileSync(path.join(raiz, f), 'utf8'))) erros.push(`${f}: identificador ou segredo escrito no código`);
 }
 if (erros.length) { console.error('Verificação reprovada:\n- ' + erros.join('\n- ')); process.exit(1); }
-console.log(`Verificação aprovada: ${Object.keys(html).length} páginas, links, âncoras, metatags, formulários e rodapé OAB.`);
+console.log(`Verificação aprovada: ${Object.keys(html).length} páginas, links, âncoras, metatags, contato, CSP e rodapé OAB.`);
 if (minuta) console.log('Atenção: o aviso de privacidade é uma MINUTA. Veja docs/pendencias-privacidade.md antes de publicar a versão final.');

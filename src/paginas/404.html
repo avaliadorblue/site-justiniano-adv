@@ -1,4 +1,4 @@
-<!--pagina {"saudacao": "Olá, gostaria de conversar com o escritório sobre um atendimento.", "barra": {"rotulo": "Ver Contatos", "destino": "/#contato"}}-->
+<!--pagina {}-->
 <!DOCTYPE html>
 <html lang="pt-BR" class="scroll-smooth">
 <head>
@@ -38,8 +38,8 @@
     </nav>
 
     <div class="flex items-center gap-3">
-      <a href="{{WA}}" target="_blank" rel="noopener" class="hidden whitespace-nowrap rounded bg-verde px-5 py-3 text-sm font-semibold text-white transition-colors hover:bg-claro hover:text-tinta md:inline-block">Falar com o Escritório</a>
-      <a id="menu-link" href="#navegacao" class="grid min-h-[2.75rem] place-items-center px-1 font-semibold text-verde underline underline-offset-4 xl:hidden">Menu</a>
+      <a href="{{CONTATO}}" class="hidden whitespace-nowrap rounded bg-verde px-5 py-3 text-sm font-semibold text-white transition-colors hover:bg-claro hover:text-tinta md:inline-block">Falar com o Escritório</a>
+{{>menu-reserva}}
       <button id="menu-botao" type="button" hidden class="grid h-11 w-11 place-items-center rounded text-verde xl:hidden" aria-expanded="false" aria-controls="menu-movel" aria-label="Abrir menu">
         <svg class="h-7 w-7" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path id="menu-icone" d="M4 7h16M4 12h16M4 17h16"/></svg>
       </button>
@@ -52,7 +52,7 @@
     <a class="block border-b border-verde/10 py-4 font-medium" href="/#atendimento">Atendimento Online</a>
     <a class="block border-b border-verde/10 py-4 font-medium" href="/#faq">Dúvidas</a>
     <a class="block border-b border-verde/10 py-4 font-medium" href="/#contato">Contato</a>
-    <a href="{{WA}}" target="_blank" rel="noopener" class="mt-3 block rounded bg-verde px-5 py-4 text-center font-semibold text-white md:hidden">Falar com o Escritório</a>
+    <a href="{{CONTATO}}" class="mt-3 block rounded bg-verde px-5 py-4 text-center font-semibold text-white md:hidden">Falar com o Escritório</a>
 {{>menu-identificacao}}
   </nav>
 </header>
@@ -63,6 +63,8 @@
     <h1 class="max-w-2xl font-titulo text-[2.4rem] font-semibold leading-[1.08] text-verde sm:text-5xl">Esta página não existe ou mudou de endereço</h1>
     <p class="mt-6 max-w-xl text-lg">Confira o endereço digitado ou volte à página principal para encontrar o tema que procura.</p>
     <a href="/" class="mt-9 inline-block rounded bg-verde px-7 py-4 font-semibold text-white transition-colors hover:bg-claro hover:text-tinta">Ir para a página principal</a>
+    <h2 class="mt-14 font-titulo text-3xl font-semibold leading-tight text-verde">Falar com o escritório</h2>
+{{>aviso-contato}}
   </div>
 </section>
 </main>

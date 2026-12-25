@@ -1,4 +1,4 @@
-<!--pagina {"saudacao": "Olá, gostaria de agendar uma análise documental de imóvel.", "barra": {"rotulo": "Ver Contatos", "destino": "#triagem"}}-->
+<!--pagina {}-->
 <!DOCTYPE html>
 <html lang="pt-BR" class="scroll-smooth">
 <head>
@@ -50,8 +50,8 @@
     </nav>
 
     <div class="flex items-center gap-3">
-      <a href="{{WA}}" target="_blank" rel="noopener" class="hidden whitespace-nowrap rounded bg-verde px-5 py-3 text-sm font-semibold text-white transition-colors hover:bg-claro hover:text-tinta md:inline-block">Falar com o Escritório</a>
-      <a id="menu-link" href="#navegacao" class="grid min-h-[2.75rem] place-items-center px-1 font-semibold text-verde underline underline-offset-4 xl:hidden">Menu</a>
+      <a href="{{CONTATO}}" class="hidden whitespace-nowrap rounded bg-verde px-5 py-3 text-sm font-semibold text-white transition-colors hover:bg-claro hover:text-tinta md:inline-block">Falar com o Escritório</a>
+{{>menu-reserva}}
       <button id="menu-botao" type="button" hidden class="grid h-11 w-11 place-items-center rounded text-verde xl:hidden" aria-expanded="false" aria-controls="menu-movel" aria-label="Abrir menu">
         <svg class="h-7 w-7" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path id="menu-icone" d="M4 7h16M4 12h16M4 17h16"/></svg>
       </button>
@@ -65,7 +65,7 @@
     <a class="block border-b border-verde/10 py-4 font-medium" href="#como-funciona">Como Funciona</a>
     <a class="block border-b border-verde/10 py-4 font-medium" href="#escritorio">O Escritório</a>
     <a class="block py-4 font-medium" href="#faq">FAQ</a>
-    <a href="{{WA}}" target="_blank" rel="noopener" class="mt-3 block rounded bg-verde px-5 py-4 text-center font-semibold text-white md:hidden">Falar com o Escritório</a>
+    <a href="{{CONTATO}}" class="mt-3 block rounded bg-verde px-5 py-4 text-center font-semibold text-white md:hidden">Falar com o Escritório</a>
 {{>menu-identificacao}}
   </nav>
 </header>
@@ -78,11 +78,11 @@
   <div class="relative mx-auto grid max-w-7xl items-center lg:min-h-[min(44rem,calc(100vh-5rem))] lg:grid-cols-12 lg:gap-10 lg:px-8">
 
     <div class="px-5 py-14 sm:py-20 lg:col-span-7 lg:px-0 lg:pr-6">
-      <h1 class="font-titulo text-[2.6rem] font-semibold leading-[1.06] text-verde sm:text-6xl xl:text-[4.1rem]">O que a matrícula revela sobre a situação do seu imóvel?</h1>
+      <h1 class="font-titulo text-[2.6rem] font-semibold leading-[1.06] text-verde sm:text-6xl xl:text-[4.1rem]">Na compra e venda de um imóvel, por que o registro importa?</h1>
       <p class="mt-7 max-w-xl text-lg">A matrícula mostra quem consta como proprietário, como o imóvel está descrito e quais ônus existem. Compras não registradas, heranças e posses antigas podem não aparecer nela.</p>
       <p class="mt-4 max-w-xl">A Justiniano Advocacia e Consultoria atua em Itu/SP e região na análise dessa documentação e no acompanhamento das providências em cartório ou na Justiça.</p>
       <div class="mt-9 flex flex-col gap-5 sm:flex-row sm:items-center sm:gap-7">
-        <a href="{{WA}}" target="_blank" rel="noopener" class="rounded bg-verde px-7 py-4 text-center font-semibold text-white transition-colors hover:bg-claro hover:text-tinta">Conversar pelo WhatsApp</a>
+        <a href="{{CONTATO}}" class="rounded bg-verde px-7 py-4 text-center font-semibold text-white transition-colors hover:bg-claro hover:text-tinta">Conversar pelo WhatsApp</a>
         <a href="#como-funciona" class="py-2 text-center font-medium text-verde underline decoration-claro decoration-2 underline-offset-8 hover:decoration-verde">Ver como funciona</a>
       </div>
       <!-- Faixa de credibilidade técnica -->
@@ -161,8 +161,8 @@
 
     <div class="mt-12 grid gap-6 lg:grid-cols-3">
       <article class="border-t-4 border-claro bg-white p-8">
-        <h3 class="font-titulo text-[2rem] font-semibold leading-tight text-verde">Como a documentação pode afetar a venda</h3>
-        <p class="mt-4">Pendências na matrícula podem limitar as formas de pagamento, alongar a negociação e exigir providências antes da escritura. O efeito sobre o preço depende do imóvel, da pendência e do acordo entre as partes.</p>
+        <h3 class="font-titulo text-[2rem] font-semibold leading-tight text-verde">Efeitos da documentação na venda</h3>
+        <p class="mt-4">Pendências na matrícula podem limitar o financiamento e influenciar a negociação. O efeito depende do imóvel e dos documentos.</p>
       </article>
       <article class="border-t-4 border-claro bg-white p-8">
         <h3 class="font-titulo text-[2rem] font-semibold leading-tight text-verde">Análise do financiamento</h3>
@@ -272,63 +272,18 @@
   </div>
 </section>
 
-<!-- ==================== TRIAGEM INICIAL DO IMÓVEL ====================
-     Não envia nem armazena dados: as respostas apenas montam o resumo exibido na tela. -->
+<!-- ==================== CONTATO ==================== -->
 <section id="triagem" class="bg-white py-20 lg:py-28">
   <div class="mx-auto grid max-w-7xl gap-12 px-5 lg:grid-cols-12 lg:gap-16 lg:px-8">
     <div class="lg:col-span-5">
-      <h2 class="font-titulo text-4xl font-semibold leading-tight text-verde sm:text-5xl">Contato para análise do imóvel</h2>
-      <p class="mt-5 text-lg">Fale direto pelo WhatsApp ou por telefone. Se preferir, organize as informações antes de conversar.</p>
-{{>contato-direto}}
+      <h2 class="font-titulo text-4xl font-semibold leading-tight text-verde sm:text-5xl">Informações de atendimento</h2>
+      <p class="mt-5 text-lg">Fale com o escritório pelo WhatsApp ou por telefone.</p>
+{{>aviso-contato}}
     </div>
 
-    <details id="organizar" class="self-start bg-suave lg:col-span-7">
-{{>organizar-titulo}}
-    <form id="form-triagem" data-lead method="dialog" hidden class="px-6 pb-8 sm:px-10 sm:pb-10">
-{{>aviso-privacidade}}
-      <fieldset data-grupo="Situação">
-        <legend class="font-titulo text-2xl font-semibold leading-tight text-verde">1. Qual é a situação principal?</legend>
-        <div class="mt-4 grid gap-3 sm:grid-cols-2">
-          <label class="opcao"><input id="t-situacao-1" type="radio" name="situacao" value="Comprei por contrato de gaveta" class="h-5 w-5 shrink-0 accent-verde"><span>Comprei por contrato de gaveta</span></label>
-          <label class="opcao"><input id="t-situacao-2" type="radio" name="situacao" value="Construí ou reformei sem averbar" class="h-5 w-5 shrink-0 accent-verde"><span>Construí ou reformei sem averbar</span></label>
-          <label class="opcao"><input id="t-situacao-3" type="radio" name="situacao" value="Imóvel de herança sem inventário" class="h-5 w-5 shrink-0 accent-verde"><span>Imóvel de herança sem inventário</span></label>
-          <label class="opcao"><input id="t-situacao-4" type="radio" name="situacao" value="Posse antiga sem escritura" class="h-5 w-5 shrink-0 accent-verde"><span>Posse antiga sem escritura</span></label>
-          <label class="opcao"><input id="t-situacao-5" type="radio" name="situacao" value="Medidas erradas na matrícula" class="h-5 w-5 shrink-0 accent-verde"><span>Medidas erradas na matrícula</span></label>
-          <label class="opcao"><input id="t-situacao-6" type="radio" name="situacao" value="Outro caso" class="h-5 w-5 shrink-0 accent-verde"><span>Outro caso</span></label>
-        </div>
-      </fieldset>
-      <div class="mt-9">
-        <label for="t-cidade" class="block font-titulo text-2xl font-semibold leading-tight text-verde">2. Em que cidade fica o imóvel?</label>
-        <input id="t-cidade" data-rotulo="Cidade do imóvel" type="text" maxlength="60" placeholder="Ex: Itu, Salto, Indaiatuba..." class="campo">
-      </div>
-      <fieldset data-grupo="Documentos que já possuo" data-exclusivo class="mt-9">
-        <legend class="font-titulo text-2xl font-semibold leading-tight text-verde">3. Quais documentos você já possui?</legend>
-        <div class="mt-4 grid gap-3 sm:grid-cols-2">
-          <label class="opcao"><input id="t-doc-1" type="checkbox" value="Matrícula atualizada" class="h-5 w-5 shrink-0 accent-verde"><span>Matrícula atualizada</span></label>
-          <label class="opcao"><input id="t-doc-2" type="checkbox" value="Contrato ou recibos" class="h-5 w-5 shrink-0 accent-verde"><span>Contrato ou recibos</span></label>
-          <label class="opcao"><input id="t-doc-3" type="checkbox" value="Carnê de IPTU/ITR" class="h-5 w-5 shrink-0 accent-verde"><span>Carnê de IPTU/ITR</span></label>
-          <label class="opcao"><input id="t-doc-4" type="checkbox" value="Planta/Memorial" class="h-5 w-5 shrink-0 accent-verde"><span>Planta/Memorial</span></label>
-          <label class="opcao sm:col-span-2"><input id="t-doc-5" type="checkbox" value="Ainda não reuni nada" class="h-5 w-5 shrink-0 accent-verde"><span>Ainda não reuni nada</span></label>
-        </div>
-      </fieldset>
-      <fieldset class="mt-9">
-        <legend class="font-titulo text-2xl font-semibold leading-tight text-verde">4. Seus dados e o resumo do caso</legend>
-        <div class="mt-4 grid gap-6 sm:grid-cols-2">
-        <div class="sm:col-span-2">
-          <label for="f-nome" class="block font-semibold text-tinta">Seu nome</label>
-          <input id="f-nome" data-rotulo="Nome" type="text" maxlength="80" autocomplete="name" class="campo">
-        </div>
-        </div>
-        <div class="mt-6">
-        <label for="f-resumo" class="block font-semibold text-tinta">Resumo do caso</label>
-        <textarea id="f-resumo" data-rotulo="Resumo do caso" rows="4" maxlength="600" placeholder="Conte em poucas linhas o que aconteceu com o imóvel." class="campo"></textarea>
-        </div>
-{{>telefone-alternativo}}
-      </fieldset>
-{{>resumo}}
-      <p class="mt-4 text-sm">A triagem é informativa e não substitui a análise jurídica. Prefere telefone? Ligue para <a href="tel:{{TEL_LINK}}" class="whitespace-nowrap font-medium text-verde underline underline-offset-4">{{TELEFONE}}</a>.</p>
-    </form>
-    </details>
+    <div class="self-start bg-suave lg:col-span-7 p-6 sm:p-10">
+{{>editor}}
+    </div>
   </div>
 </section>
 
@@ -373,7 +328,7 @@
     <div class="lg:col-span-4">
       <h2 class="font-titulo text-4xl font-semibold leading-tight text-verde sm:text-5xl">Perguntas frequentes</h2>
       <p class="mt-5">As respostas são gerais e informativas. A orientação para o seu caso depende da análise dos documentos.</p>
-      <a href="{{WA}}" target="_blank" rel="noopener" class="mt-7 inline-block font-semibold text-verde underline decoration-claro decoration-2 underline-offset-8 hover:decoration-verde">Conversar pelo WhatsApp</a>
+      <a href="{{CONTATO}}" class="mt-7 inline-block font-semibold text-verde underline decoration-claro decoration-2 underline-offset-8 hover:decoration-verde">Conversar pelo WhatsApp</a>
     </div>
 
     <div class="border-t border-verde/20 lg:col-span-8">

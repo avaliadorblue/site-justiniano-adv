@@ -14,7 +14,7 @@ export function simularMidia(variante, nome = variante, { aprovarPolitica = true
   if (aprovarPolitica) {
     const politica = path.join(dir, 'src', 'paginas', 'privacidade.html');
     trocar(politica, '"situacao": "minuta"', '"situacao": "aprovada"');
-    fs.writeFileSync(politica, fs.readFileSync(politica, 'utf8').replaceAll(' data-pendente', ''));
+    fs.writeFileSync(politica, fs.readFileSync(politica, 'utf8').replace(/<strong data-pendente[^>]*>a confirmar<\/strong>/g, 'valor sintético de teste'));
   }
   const build = rodar('build.mjs', dir, ambiente);
   if (!build.ok) return { dir, build, verificacao: build };

@@ -55,12 +55,19 @@ reprova('sitemap incompleto', 'dist/sitemap.xml', h => h.replace(/ {2}<url>.*inv
 reprova('robots bloqueando o site', 'dist/robots.txt', h => h.replace('Allow: /', 'Disallow: /'), /robots\.txt/);
 reprova('404 indexável', 'dist/404.html', h => h.replace('content="noindex"', 'content="index"'), /404 deve ter noindex/);
 // Contato, privacidade e medição
-reprova('respostas no link do WhatsApp', 'dist/inventario.html', h => h.replace(/(wa\.me\/\d+\?text=[^"]*)"/, '$1%0ANome"'), /link do WhatsApp diferente/);
-reprova('saudação escrita em outro lugar', 'src/parciais/contato-direto.html', s => s + '<p>Olá, gostaria de orientação sobre inventário de imóvel.</p>', /saudação repetida/);
-reprova('link do WhatsApp escrito à mão', 'src/parciais/contato-direto.html', s => s + '<a href="https://wa.me/5511">x</a>', /use \{\{WA\}\}/);
-reprova('formulário com envio nativo', 'dist/inventario.html', h => h.replace('method="dialog"', 'method="post" action="/x"'), /envio nativo/);
+reprova('mensagem no link do WhatsApp', 'dist/inventario.html', h => h.replace(/(wa\.me\/\d+)"/, '$1?text=Ol%C3%A1"'), /link do WhatsApp com texto ou parâmetro/);
+reprova('link do WhatsApp escrito à mão', 'src/parciais/contato.html', s => s + '<a href="https://wa.me/5511">x</a>', /use \{\{WA\}\}/);
+reprova('link direto fora do aviso, na fonte', 'src/parciais/contato.html', s => s + '<a href="{{WA}}">x</a>', /link direto do WhatsApp fora do aviso/);
+reprova('link direto longe do aviso, na página', 'dist/usucapiao.html', h => h.replace('</footer>', h.match(/<a href="https:\/\/wa\.me[^>]*>/)[0] + 'x</a></footer>'), /longe do aviso/);
+reprova('aviso de contato sem link de privacidade', 'dist/404.html', h => h.replace(/ <a href="\/privacidade"[^>]*>Como tratamos seus dados<\/a>/, ''), /falta o aviso de contato/);
+reprova('link do WhatsApp que revela a página', 'dist/index.html', h => h.replace('noopener noreferrer', 'noopener'), /sem noreferrer/);
+reprova('formulário de volta', 'dist/inventario.html', noCorpo('<form method="get"><input name="nome"></form>'), /formulário ou campo com name/);
+reprova('rascunho visível antes de site.js', 'dist/inventario.html', h => h.replace(/(<details class="mt-8[^>]*) hidden/, '$1'), /rascunho ausente, visível/);
 reprova('página dependente de JavaScript', 'dist/inventario.html', h => h.replace(/<html/, '<html class="js"'), /classe js aplicada antes/);
-reprova('telefone obrigatório', 'dist/inventario.html', h => h.replace('id="f-telefone"', 'id="f-telefone" required'), /campo obrigatório/);
+reprova('script embutido', 'dist/index.html', antesDe('</head>', '<script>document.title</script>'), /script escrito na página/);
+reprova('menu sem reserva', 'dist/usucapiao.html', h => h.replace('id="menu-reserva"', 'id="menu-x"'), /menu sem alternativa/);
+reprova('CSP afrouxada', 'dist/_headers', h => h.replace("script-src 'self'", "script-src 'self' 'unsafe-inline'"), /script-src/);
+reprova('campo pendente publicado', 'dist/privacidade.html', noCorpo('<p>CNPJ: a confirmar</p>'), /campo pendente publicado/);
 reprova('rastreador externo', 'dist/index.html', antesDe('</head>', '<script src="https://www.googletagmanager.com/gtm.js"></script>'), /rastreador ou recurso externo/);
 reprova('minuta indexável', 'dist/privacidade.html', h => h.replace('content="noindex"', 'content="index"'), /minuta sem o aviso visível ou sem noindex/);
 reprova('promessa vedada', 'dist/index.html', noCorpo('<p>Resultado garantido</p>'), /alegação vedada/);

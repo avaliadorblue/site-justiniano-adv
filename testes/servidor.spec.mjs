@@ -82,13 +82,27 @@ test('404: página própria, em qualquer nível, com recursos carregados', async
   expect(await page.evaluate(() => [...document.images].every(i => i.complete && i.naturalWidth) && document.documentElement.classList.contains('js'))).toBe(true);
 });
 
-test('cabeçalhos e cache', async ({ request, page }) => {
+test.describe('segurança', () => {
+test.use({ errosEsperados: { lista: [/Content Security Policy.*script/i, /Content Security Policy.*exemplo\.invalid|exemplo\.invalid.*Content Security Policy/i] } });
+test('cabeçalhos, CSP e cache', async ({ request, page }) => {
   const r = await request.get('/');
   expect(r.headers()).toMatchObject({ 'x-content-type-options': 'nosniff', 'x-frame-options': 'SAMEORIGIN', 'referrer-policy': 'strict-origin-when-cross-origin' });
+  const csp = "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'none'; frame-ancestors 'self'; form-action 'none'";
+  for (const p of PAGINAS) expect((await request.get(p.rota)).headers()['content-security-policy'], p.rota).toBe(csp);
   await page.goto('/');
+  // A política é aplicada de verdade: script embutido e conexão externa são barrados
+  const barrados = await page.evaluate(async () => {
+    const lista = []; document.addEventListener('securitypolicyviolation', e => lista.push(e.effectiveDirective));
+    const s = document.createElement('script'); s.textContent = 'window.__embutido = 1'; document.head.append(s);
+    await fetch('https://exemplo.invalid/').catch(() => {});
+    await new Promise(r => setTimeout(r, 50));
+    return { lista, rodou: window.__embutido };
+  });
+  expect(barrados).toEqual({ lista: ['script-src-elem', 'connect-src'], rodou: undefined });
   const js = await page.locator('script[src]').getAttribute('src');
   expect((await request.get(js)).headers()['cache-control']).toContain('immutable');
   expect(r.headers()['cache-control'] ?? '').not.toContain('immutable');
+});
 });
 
 test('API no Worker real: desligada por padrão e fechada a outros sites', async ({ request, baseURL }) => {
@@ -99,4 +113,14 @@ test('API no Worker real: desligada por padrão e fechada a outros sites', async
   expect((await post('/api/newsletter/subscribe', { email: 'a@exemplo.com', aceite: true, ms: 5000, pagina: 'index', event_id: lead.event_id })).status()).toBe(503);
   expect((await request.get('/api/newsletter/subscribe')).status()).toBe(405);
   expect((await request.get('/api/outra')).status()).toBe(404);
+});
+
+test('fontes, logotipo SVG e imagens carregam com a CSP ativa', async ({ page }) => {
+  await page.goto('/');
+  await page.evaluate(() => document.querySelectorAll('img').forEach(i => { i.loading = 'eager'; }));
+  await page.waitForLoadState('networkidle');
+  const r = await page.evaluate(async () => { await document.fonts.ready; return { fontes: [...document.fonts].map(f => f.status), logo: document.querySelector('header svg use').getBoundingClientRect().width, imagens: [...document.images].every(i => i.naturalWidth) }; });
+  expect(r.fontes).toEqual(['loaded', 'loaded']);
+  expect(r.logo).toBeGreaterThan(20);
+  expect(r.imagens).toBe(true);
 });

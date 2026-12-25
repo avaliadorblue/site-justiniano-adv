@@ -76,7 +76,7 @@ Antes de qualquer tag, os quatro sinais do Consent Mode v2 (`ad_storage`, `ad_us
 
 No modo `avancado`, o Google recebe a página visitada e dados técnicos, como o IP, **antes da escolha**. Decida com o responsável pela privacidade se isso é aceitável. O texto do aviso muda conforme o modo.
 
-Ao retirar a autorização, os cookies acessíveis são apagados e a página recarrega. Se houver rascunho na triagem, a pessoa decide quando recarregar.
+Ao retirar a autorização, os cookies acessíveis são apagados e a página recarrega. Se houver rascunho escrito, a pessoa decide quando recarregar.
 
 **Inventário:** Pixel, API de Conversões, remarketing, personalização e dados para conversões otimizadas ficam desligados nessa página, mesmo com aceite. A política do Google trata serviços ligados a luto como sensíveis e não permite públicos próprios. A lista está em `PAGINAS_SEM_MARKETING`.
 
@@ -100,7 +100,7 @@ Google Ads direto: `generate_lead` também envia `conversion`, com `transaction_
 - **Sem duplicidade:** Pixel e servidor usam o mesmo `event_id`. O site não é SPA: cada rota é um carregamento, com um `page_view`.
 - **Sem valor em `ViewContent`:** o site não informa preço, por causa das regras de publicidade da OAB.
 - **Sem `AddToCart`, `InitiateCheckout` e `Purchase`:** o site não vende. Um novo evento de servidor precisa entrar em `EVENTOS_CAPI`.
-- **Triagem:** nada do que é escrito em "Organizar informações" é enviado, nem em SHA-256.
+- **Rascunho:** nada do que é escrito no rascunho é enviado, nem em SHA-256.
 - **Dados em SHA-256:** só os da newsletter, com aceite de marketing. À Meta vão e-mail e nome, pelo servidor; ao Google, o e-mail. O servidor também sabe tratar telefone, mas nenhum formulário o envia.
 
 ## 5. Origem das visitas
@@ -110,7 +110,7 @@ São guardados `utm_source`, `utm_medium`, `utm_campaign`, `utm_term`, `utm_cont
 - Antes da escolha, só na memória da página. Se a pessoa mudar de página sem escolher, a origem se perde.
 - Com aceite de analytics ou marketing: primeiro toque por 90 dias (`localStorage`) e último toque até fechar a aba (`sessionStorage`).
 - `gclid` e `fbclid` exigem aceite de marketing.
-- Os campos ocultos (`primeira_utm_source`, `ultima_utm_source` etc.) entram no formulário de newsletter. A triagem não os recebe porque nunca é enviada.
+- Os campos ocultos (`primeira_utm_source`, `ultima_utm_source` etc.) entram no formulário de newsletter. O rascunho não os recebe porque nunca é enviado.
 
 ## 6. Newsletter
 
@@ -123,7 +123,7 @@ São guardados `utm_source`, `utm_medium`, `utm_campaign`, `utm_term`, `utm_cont
 
 Proteções: campo invisível, tempo mínimo de 2 segundos, validação do e-mail, autorização obrigatória, mesma origem, limite de tamanho e 10 pedidos por minuto por IP. Erros são registrados sem dados pessoais.
 
-O modal aparece no máximo uma vez a cada 30 dias, depois de 30 segundos, e nunca sobre o banner ou depois de uma interação com contato ou triagem.
+O modal aparece no máximo uma vez a cada 30 dias, depois de 30 segundos, e nunca sobre o banner ou depois de uma interação com contato ou com rascunho escrito.
 
 **Conteúdo:** o Provimento 205/2021 da OAB veda mala direta, salvo a clientes, pessoas de relação ou com autorização prévia, e sem oferta de serviços. Veda também a distribuição indiscriminada de material. Por isso o formulário oferece conteúdo informativo, sem brinde ou "isca".
 
@@ -132,7 +132,8 @@ O modal aparece no máximo uma vez a cada 30 dias, depois de 30 segundos, e nunc
 1. Resolva as pendências do aviso de privacidade e marque-o como `aprovada`. Com a newsletter, informe também o serviço de e-mail e o prazo de guarda.
 2. Cadastre os segredos e variáveis do Worker.
 3. Cadastre as variáveis de build e rode um novo build.
-4. Faça os testes da seção 8 **antes** de ativar campanhas.
+4. Confira a política de segurança (CSP): com IDs preenchidos, o build acrescenta em `dist/_headers` só os domínios dos serviços ligados. Abra o console do navegador e veja se há bloqueios; a lista foi testada apenas com provedores simulados. Frames de terceiros continuam bloqueados.
+5. Faça os testes da seção 8 **antes** de ativar campanhas.
 
 Para desligar, apague as variáveis de build e publique de novo. Para cortar a API na hora, apague `META_CAPI_ACCESS_TOKEN` e `EMAIL_MARKETING_API_KEY`.
 

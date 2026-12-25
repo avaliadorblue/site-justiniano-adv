@@ -6,7 +6,7 @@ const CELULAR = { width: 390, height: 800 };
 
 /** Mede a barra na tela: cada botão, texto e ícone precisa estar inteiro dentro da tela e do próprio botão. */
 const medirBarra = page => page.evaluate(() => {
-  const barra = document.querySelector('.barra') ?? [...document.querySelectorAll('.fixed')].find(e => e.querySelector('a[href*="wa.me"]') && e.children.length === 2);
+  const barra = document.querySelector('.barra');
   const vw = document.documentElement.clientWidth, erros = [];
   if (!barra || !barra.checkVisibility()) return ['barra ausente'];
   const caixas = [...barra.querySelectorAll('a')].map(a => {
@@ -44,7 +44,7 @@ for (const p of PAGINAS) test.describe(p.nome, () => {
     await page.setViewportSize(CELULAR);
     await page.goto(p.rota);
     const botao = page.locator('#menu-botao'), menu = page.locator('#menu-movel');
-    await expect(page.locator('#menu-link')).toBeHidden();
+    await expect(page.locator('#menu-reserva')).toBeHidden();
     await botao.click();
     await expect(menu).toBeVisible();
     await expect(botao).toHaveAttribute('aria-expanded', 'true');

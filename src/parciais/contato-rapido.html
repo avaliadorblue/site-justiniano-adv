@@ -1,16 +1,18 @@
 <!-- Fica presa ao rodapé da tela (sticky) e ocupa lugar no fim da página: a altura real fica reservada, sem JavaScript.
-     Rótulo e destino do primeiro botão: "barra", na primeira linha de cada página. -->
+     O atalho do WhatsApp leva ao aviso e aos botões de contato, não direto ao aplicativo. -->
 <div class="rodape-fixo">
+{{#barra}}
 {{>aviso-whatsapp}}
+{{/barra}}
 {{>midia-escolha}}
 {{#barra}}
 <nav class="contato-rapido" aria-label="Contato rápido">
-  <a href="{{WA}}" target="_blank" rel="noopener" aria-label="Conversar pelo WhatsApp" class="flutuante hidden h-14 w-14 place-items-center rounded-full bg-verde text-white transition-colors hover:bg-claro hover:text-tinta md:grid">
+  <a href="{{CONTATO}}" aria-label="Contato por WhatsApp ou telefone" class="flutuante hidden h-14 w-14 place-items-center rounded-full bg-verde text-white transition-colors hover:bg-claro hover:text-tinta md:grid">
     <svg class="h-7 w-7" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="{{WAICON}}"/></svg>
   </a>
   <div class="barra">
-    <a href="{{BARRA_DESTINO}}" class="border-white bg-white text-verde">{{BARRA_ROTULO}}</a>
-    <a href="{{WA}}" target="_blank" rel="noopener" class="border-white text-white"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="{{WAICON}}"/></svg>WhatsApp</a>
+    <a href="tel:{{TEL_LINK}}" class="border-white bg-white text-verde">Ligar</a>
+    <a href="{{CONTATO}}" class="border-white text-white"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="{{WAICON}}"/></svg>WhatsApp</a>
   </div>
 </nav>
 {{/barra}}

@@ -2,7 +2,8 @@
 import { $, paginaMedida } from './config.ts';
 import { aoMudar, decidir, escolha, escolhida, type Escolha } from './consentimento.ts';
 
-let abertoPor: HTMLElement | null = null, rascunho = false;
+let abertoPor: HTMLElement | null = null;
+const temRascunho = (): boolean => !!$<HTMLTextAreaElement>('rascunho')?.value.trim();
 
 function apagarCookies(e: Escolha): void {
   const alvo = [!e.marketing && '_gcl_|_gac_|_fbp|_fbc', !e.analytics && '_ga|_gid'].filter(Boolean).join('|');
@@ -27,13 +28,12 @@ export function iniciarPainel(): void {
     analytics.checked = e.analytics; marketing.checked = e.marketing;
   };
   const fechar = () => { mostrar(false); abertoPor?.focus({ preventScroll: true }); abertoPor = null; };
-  addEventListener('site:medicao', ev => { if ((ev as CustomEvent<Record<string, string>>).detail.evento === 'formulario_inicio') rascunho = true; });
   aoMudar((nova, antes) => {
     atualizar();
     const e = nova ?? { analytics: false, marketing: false };
     apagarCookies(e);
     const retirou = (antes.analytics && !e.analytics) || (antes.marketing && !e.marketing);
-    if (retirou && !rascunho) { location.reload(); return; } // descarrega de vez o código das plataformas
+    if (retirou && !temRascunho()) { location.reload(); return; } // descarrega de vez o código das plataformas
     $('midia-perguntas')!.hidden = retirou; $('midia-recarregar-bloco')!.hidden = !retirou;
     if (retirou) { mostrar(true); $('midia-recarregar')!.focus(); } // há rascunho: a pessoa decide quando recarregar
     else if (nova) fechar();

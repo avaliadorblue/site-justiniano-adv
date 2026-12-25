@@ -1,5 +1,5 @@
 // axe-core sem regras desativadas, em vários estados da página, e percurso completo por teclado
-import { test, expect, PAGINAS } from './apoio/base.mjs';
+import { test, expect, PAGINAS, direto } from './apoio/base.mjs';
 import AxeBuilder from '@axe-core/playwright';
 
 const TELAS = [['celular', { width: 390, height: 800 }], ['computador', { width: 1280, height: 800 }]];
@@ -21,18 +21,18 @@ for (const p of PAGINAS) test.describe(p.nome, () => {
       await page.setViewportSize(viewport);
       await page.goto(p.rota);
       await auditar(page, info, 'página carregada');
-      // Estado com tudo aberto: triagem, erro de telefone, aviso do WhatsApp e menu
-      if (await page.locator('#organizar').count()) {
-        await page.locator('#organizar > summary').click();
-        await page.fill('#f-nome', 'Pessoa Sintética');
-        await page.check('#f-quer-telefone');
-        await page.click('#f-copiar');
-        await expect(page.locator('#e-f-telefone')).toBeVisible();
+      // Estado com tudo aberto: rascunho, aviso do WhatsApp e menu
+      if (await page.locator('#rascunho').count()) {
+        await page.locator('details:has(#rascunho) > summary').click();
+        await page.click('#copiar');
+        await expect(page.locator('#estado')).toHaveText('Escreva algo para copiar.');
       }
-      const [aba] = await Promise.all([page.context().waitForEvent('page'), page.locator('footer a[href*="wa.me"]').first().click()]);
-      await aba.close();
-      await expect(page.locator('#aviso-wa-acoes')).toBeVisible();
-      await auditar(page, info, 'triagem com erro e aviso aberto');
+      if (p.tipo !== 'institucional') {
+        const [aba] = await Promise.all([page.context().waitForEvent('page'), direto(page).click()]);
+        await aba.close();
+        await expect(page.locator('#aviso-wa-acoes')).toBeVisible();
+      }
+      await auditar(page, info, 'rascunho e aviso abertos');
       if (await page.locator('#menu-botao').isVisible()) { await page.locator('#menu-botao').click(); await auditar(page, info, 'menu aberto'); }
     });
 
@@ -40,8 +40,8 @@ for (const p of PAGINAS) test.describe(p.nome, () => {
       await page.emulateMedia({ reducedMotion: 'reduce' });
       await page.setViewportSize(viewport);
       await page.goto(p.rota);
-      // Abre a triagem sem clicar: o clique mudaria o ponto de partida do Tab
-      await page.evaluate(() => { const d = document.getElementById('organizar'); if (d) d.open = true; });
+      // Abre o rascunho sem clicar: o clique mudaria o ponto de partida do Tab
+      await page.evaluate(() => { const d = document.querySelector('details:has(#rascunho)'); if (d) d.open = true; });
       const problemas = [];
       for (const tecla of ['Tab', 'Shift+Tab']) {
         let passos = 0;
@@ -77,4 +77,14 @@ for (const p of PAGINAS) test.describe(p.nome, () => {
       expect([...new Set(problemas)]).toEqual([]);
     });
   }
+});
+
+test.describe('menu de reserva, sem JavaScript', () => {
+  test.use({ viewport: { width: 390, height: 800 }, errosEsperados: { lista: [/ERR_FAILED \(.*\/assets\/site\./, /recurso: \/assets\/site\./] } });
+  test('axe com o menu aberto', async ({ page }, info) => {
+    await page.route(/\/assets\/site\./, r => r.abort());
+    await page.goto('/usucapiao');
+    await page.locator('#menu-reserva summary').click();
+    await auditar(page, info, 'menu de reserva aberto');
+  });
 });

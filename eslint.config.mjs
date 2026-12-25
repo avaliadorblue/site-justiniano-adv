@@ -16,7 +16,7 @@ const regras = {
 export default [
   { ignores: ['dist/', 'versao-anterior/', '.testes/', '.wrangler/'] },
   // Código que vai ao navegador: a mesma versão da linguagem do build (es2018), sem módulos
-  { files: ['src/**/*.js'], languageOptions: { ecmaVersion: 2018, sourceType: 'script', globals: globals.browser }, rules: regras },
+  { files: ['src/**/*.js'], languageOptions: { ecmaVersion: 2020, sourceType: 'script', globals: globals.browser }, rules: regras },
   // O script comum não envia nem guarda nada
   { files: ['src/site.js'], rules: { 'no-restricted-globals': ['error', 'fetch', 'XMLHttpRequest', 'WebSocket', 'EventSource', 'localStorage', 'sessionStorage', 'indexedDB'] } },
   { files: ['**/*.mjs'], languageOptions: { ecmaVersion: 'latest', sourceType: 'module', globals: globals.node }, rules: regras },

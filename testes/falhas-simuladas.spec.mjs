@@ -1,5 +1,5 @@
 // Falhas provocadas de propósito, separadas dos demais testes. Cada erro previsto está declarado e precisa ocorrer.
-import { test, expect, PAGINAS, FLUXOS, DADOS, abrirWhatsapp, abrirTriagem, areaDeTransferencia, eventos } from './apoio/base.mjs';
+import { test, expect, PAGINAS, FLUXOS, DADOS, abrirWhatsapp, abrirRascunho, areaDeTransferencia, direto, eventos } from './apoio/base.mjs';
 import { utilizavelSemScript } from './apoio/sem-script.mjs';
 
 test.describe('só site.js bloqueado', () => {
@@ -14,22 +14,20 @@ test.describe('só site.js bloqueado', () => {
 for (const p of FLUXOS) for (const modo of ['nega', 'ausente']) test(`cópia ${modo === 'nega' ? 'negada' : 'indisponível'}: ${p.nome}`, async ({ page }) => {
   await areaDeTransferencia(page, modo);
   await page.goto(p.rota);
-  await abrirTriagem(page);
-  await page.fill('#f-resumo', DADOS.relato);
-  await page.click('#f-copiar');
-  await expect(page.locator('#f-aviso')).toContainText('não permitiu a cópia automática');
-  await expect(page.locator('#f-aviso')).not.toContainText('Resumo copiado');
+  await abrirRascunho(page);
+  await page.fill('#rascunho', DADOS.relato);
+  await page.click('#copiar');
+  await expect(page.locator('#estado')).toHaveText('Selecione e copie o texto manualmente.');
   // O texto fica selecionado para a cópia manual
-  expect(await page.locator('#f-texto').evaluate(t => document.activeElement === t && t.value.length > 0 && t.selectionStart === 0 && t.selectionEnd === t.value.length)).toBe(true);
-  expect((await eventos(page)).map(e => e.evento)).not.toContain('resumo_copiado');
-  await abrirWhatsapp(page, page.locator('form[data-lead] a[href*="wa.me"]'), p);
+  expect(await page.locator('#rascunho').evaluate(t => document.activeElement === t && t.value.length > 0 && t.selectionStart === 0 && t.selectionEnd === t.value.length)).toBe(true);
+  await abrirWhatsapp(page, direto(page));
 });
 
 test.describe('WhatsApp não abre', () => {
   test.use({ provedor: async ({}, use) => { await use(async r => { await r.abort(); return true; }); } });
   test('registra a tentativa, orienta e não confirma contato', async ({ page }) => {
     await page.goto('/usucapiao');
-    const [aba] = await Promise.all([page.context().waitForEvent('page'), page.locator('#contato-direto a').first().click()]);
+    const [aba] = await Promise.all([page.context().waitForEvent('page'), direto(page).click()]);
     await aba.close();
     const lista = await eventos(page);
     expect(lista.map(e => e.evento)).toEqual(['whatsapp_tentativa']);
@@ -42,31 +40,32 @@ test('medição quebrada não atinge o contato', async ({ page }) => {
   const p = PAGINAS.find(x => x.nome === 'inventario');
   await page.goto(p.rota);
   await page.evaluate(() => { window.CustomEvent = function () { throw new Error('simulado'); }; });
-  await abrirWhatsapp(page, page.locator('#contato-direto a').first(), p);
+  await abrirWhatsapp(page, direto(page));
   await expect(page.locator('#aviso-wa-texto')).toContainText('Falta enviar');
-  await abrirTriagem(page);
+  await abrirRascunho(page);
 });
 
 test('armazenamento do navegador bloqueado', async ({ page }) => {
   const p = PAGINAS.find(x => x.nome === 'index');
   await page.addInitScript(() => { for (const n of ['localStorage', 'sessionStorage']) Object.defineProperty(window, n, { get() { throw new DOMException('simulado', 'SecurityError'); } }); });
   await page.goto(p.rota);
-  await abrirTriagem(page);
-  await abrirWhatsapp(page, page.locator('#contato-direto a').first(), p);
+  await abrirRascunho(page);
+  await abrirWhatsapp(page, direto(page));
 });
 
 // Um elemento opcional a menos no HTML não pode derrubar o resto do script
-for (const sel of ['#aviso-wa', '#ano', '#menu-link', '#menu-icone', '#menu-botao', '#menu-movel', '[data-sem-js]', '#faq-2', '#aviso-wa-fechar'])
+for (const sel of ['#aviso-wa', '#ano', '#menu-reserva', '#menu-icone', '#menu-botao', '#menu-movel', '#rascunho-ajuda', '#copiar', '#faq-2', '#aviso-wa-fechar'])
   test(`elemento ausente: ${sel}`, async ({ page }) => {
     await page.route(/\/(inventario|privacidade)$/, async rota => {
       const r = await rota.fetch(), h = await r.text();
-      await rota.fulfill({ response: r, body: h.replace('<script src="/assets/site', `<script>document.querySelectorAll(${JSON.stringify(sel)}).forEach(e=>e.remove())</script><script src="/assets/site`) });
+      const headers = r.headers(); delete headers['content-security-policy']; // a CSP barraria o script que simula a falta
+      await rota.fulfill({ response: r, headers, body: h.replace('<script src="/assets/site', `<script>document.querySelectorAll(${JSON.stringify(sel)}).forEach(e=>e.remove())</script><script src="/assets/site`) });
     });
     for (const nome of ['inventario', 'privacidade']) {
       const p = PAGINAS.find(x => x.nome === nome);
       await page.goto(p.rota);
       expect(await page.locator(sel).count()).toBe(0);
       await expect(page.locator('html')).toHaveClass(/\bjs\b/);
-      await abrirWhatsapp(page, page.locator('footer a[href*="wa.me"]').first(), p);
+      if (nome === 'inventario') await abrirWhatsapp(page, direto(page));
     }
   });
