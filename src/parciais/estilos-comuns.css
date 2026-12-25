@@ -7,11 +7,27 @@
   @media (max-width: 63.99em) { .hero-ficha { background: radial-gradient(circle at 50% 0%, #7BB638 0%, #4C9238 34%, #1E6B38 72%); } }
   .degrade-rodape { background: radial-gradient(ellipse 70% 120% at 12% 0%, #2F7D3A 0%, #1E6B38 60%); }
 
-  /* Validação do cadastro de conteúdos */
+  h1, h2, h3 { text-wrap: balance; }
+  p, dd, li { text-wrap: pretty; }
+  .font-titulo { font-variant-numeric: lining-nums; }
+
+  .nav-link { border-bottom: 2px solid transparent; }
+  .nav-link:hover, .nav-link[aria-current] { color:#1E6B38; border-color:#7BB638; }
+
+  /* FAQ: respostas visíveis até o fim da inicialização de site.js, que adiciona a classe js */
+  .js .faq-resposta { display:grid; grid-template-rows:0fr; visibility:hidden; transition:grid-template-rows .3s ease, visibility .3s; }
+  .js .faq-resposta.aberta { grid-template-rows:1fr; visibility:visible; }
+  .faq-resposta > div { overflow:hidden; margin:0 -6px; padding:0 6px; } /* folga para o contorno de foco */
+  .faq-sinal { transition:transform .3s ease; }
+  [aria-expanded="true"] .faq-sinal { transform:rotate(45deg); }
+
+  /* Campos de texto. O erro do cadastro opcional (newsletter) vem sempre escrito; a cor só reforça */
+  .campo { display:block; width:100%; margin-top:.5rem; min-height:3rem; padding:.625rem .875rem; border:1px solid #58595B; border-radius:.25rem; background:#fff; color:#12301D; font-size:1rem; }
+  textarea.campo { resize:vertical; }
   .campo[aria-invalid="true"] { border-color:#A32A1E; box-shadow:inset 0 0 0 1px #A32A1E; }
 
   .seta { transition:transform .2s ease; }
-  details[open] > summary .seta { transform:rotate(180deg); }
+  details[open] .seta { transform:rotate(180deg); }
 
   /* hidden vence as classes de exibição: controles só aparecem quando o script os ativa */
   [hidden] { display:none !important; }
@@ -20,14 +36,11 @@
   html:not(.js) #topo { position:absolute; }
   .js #menu-reserva { display:none; }
 
-  /* Foco: escuro sobre fundos claros (14:1 no branco), branco sobre o verde (6,4:1) */
-  :focus-visible { outline:3px solid var(--foco, #12301D); outline-offset:3px; }
-  .degrade-rodape, .barra, :is(section, div).bg-verde { --foco:#fff; }
-  :is(section, div, form, details).bg-white, :is(section, div, form, details).bg-suave { --foco:#12301D; }
-
   /* Âncoras e foco por teclado param abaixo do cabeçalho e acima da barra. --topo: altura do cabeçalho */
   html { scroll-padding:calc(var(--topo) + .5rem) 0 1rem; }
   section[id] { scroll-margin-top:-.5rem; }
+  /* Tela muito baixa (zoom de 400% ou celular deitado): o cabeçalho rola com a página e deixa espaço para ler. Só a barra fica fixa */
+  @media (max-height: 26em) { #topo { position:absolute; } html { scroll-padding-top:1rem; } }
 
   /* Fonte ampliada em tela estreita: a palavra quebra em vez de sair da tela, e os passos ficam com o número em cima */
   body { overflow-wrap:break-word; }
@@ -50,7 +63,6 @@
   .barra a { display:flex; align-items:center; justify-content:center; gap:.4em; min-width:0; min-height:44px; padding:4px 8px; border-width:1px; border-radius:.25rem; font-size:.9375rem; font-weight:600; line-height:1.25; text-align:center; }
   .barra svg { flex:none; width:1.2em; height:1.2em; }
   .flutuante { position:fixed; right:calc(1.25rem + env(safe-area-inset-right)); bottom:calc(1.25rem + env(safe-area-inset-bottom)); box-shadow:0 0 0 2px #fff, 0 10px 15px -3px rgba(0,0,0,.2); }
-  .flutuante:focus-visible { outline-color:#12301D; box-shadow:0 0 0 9px #fff; } /* passa sobre fundos claros e escuros */
   @media (min-width: 48em) { .barra { display:none; } }
   @media (max-width: 47.99em) {
     html { scroll-padding-bottom:calc(3rem + 40px + env(safe-area-inset-bottom)); }
@@ -61,7 +73,18 @@
 
   /* Aviso depois de tentar abrir o WhatsApp: apoiado sobre a altura real da barra */
   .aviso-wa, .midia { position:absolute; left:1rem; right:1rem; bottom:calc(100% + 1rem); max-width:27rem; max-height:max(10rem, calc(100vh - var(--topo) - 9rem)); overflow-y:auto; }
-  .aviso-wa.visivel, .midia { padding:1rem 1.25rem; border-left:4px solid #7BB638; background:#fff; color:#12301D; box-shadow:0 12px 40px -8px rgba(18,48,29,.5); --foco:#12301D; }
+  .aviso-wa.visivel, .midia { padding:1rem 1.25rem; border-left:4px solid #7BB638; background:#fff; color:#12301D; box-shadow:0 12px 40px -8px rgba(18,48,29,.5); }
   .aviso-wa.visivel { padding-bottom:.5rem; }
   .aviso-wa.visivel ~ .midia { display:none; } /* a escolha sobre publicidade dá lugar ao aviso */
   @media (min-width: 48em) { .aviso-wa, .midia { left:1.25rem; right:auto; bottom:calc(100% + 1.25rem); } }
+
+  /* Foco, igual em todo o site e por último, para valer sobre as sombras dos componentes. Faixa branca junto do controle
+     (6,4:1 sobre o verde) e contorno escuro por fora (14:1 no branco): um dos dois aparece em qualquer fundo. Ocupa 6 px */
+  :focus-visible { outline:3px solid #12301D; outline-offset:3px; box-shadow:0 0 0 3px #fff; }
+  .campo[aria-invalid="true"]:focus-visible { box-shadow:0 0 0 3px #fff; }
+  @media (forced-colors: active) { :focus-visible { outline:3px solid Highlight; } }
+
+  @media (prefers-reduced-motion: reduce) {
+    html { scroll-behavior:auto !important; }
+    *, *::before, *::after { transition:none !important; } /* inclui .seta */
+  }

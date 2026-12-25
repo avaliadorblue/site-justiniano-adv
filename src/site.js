@@ -88,6 +88,11 @@
       if (e.key === 'Escape' && menuAberto()) { alternarMenu(false); botao.focus(); }
     });
 
+    // Tab além do último link fecha o menu: aberto, ele cobriria o controle que recebeu o foco
+    $('topo').addEventListener('focusout', function (e) {
+      if (menuAberto() && e.relatedTarget && !this.contains(e.relatedTarget)) alternarMenu(false);
+    });
+
     ativacoes.push(function () { botao.hidden = false; });
   }
 

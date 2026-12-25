@@ -10,7 +10,7 @@ const deServico = f => /^(inicial|tema)$/.test(tipoDe(f)); // abertura com OAB, 
 // Endereços já divulgados: retirar uma página daqui exige criar antes o redirecionamento
 const ROTAS = ['index', 'regularizacao-de-imoveis', 'usucapiao', 'adjudicacao-compulsoria', 'inventario', 'averbacao-de-construcao', 'retificacao-de-area', 'loteamento-irregular', 'imovel-rural', 'analise-de-compra', 'atuacao-em-cartorio', 'privacidade', '404'];
 for (const f of fs.readdirSync(dist)) if (f.endsWith('.html')) html[f] = fs.readFileSync(path.join(dist, f), 'utf8').replace(/<!--[\s\S]*?-->/g, '');
-for (const f of Object.keys(html)) dados[f] = JSON.parse(fs.readFileSync(path.resolve(dist, '..', 'src', 'paginas', f), 'utf8').match(/^<!--pagina (.*)-->\n/)[1]);
+for (const f of Object.keys(html)) try { dados[f] = JSON.parse(fs.readFileSync(path.resolve(dist, '..', 'src', 'paginas', f), 'utf8').match(/^<!--pagina (.*)-->\r?\n/)?.[1]); } catch { dados[f] = {}; erros.push(`${f}: primeira linha do fonte sem <!--pagina {...}--> válido`); }
 // JSON-LD de cada página. Um @id é identificador, não âncora: só vale se algum nó do site o declara
 const ld = Object.fromEntries(Object.entries(html).map(([f, h]) => [f, [...h.matchAll(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/g)].map(m => {
   if (m[1].includes('<')) erros.push(`${f}: "<" sem escape no JSON-LD`);
@@ -37,6 +37,7 @@ for (const [f, h] of Object.entries(html)) {
   const rep = ids[f].filter((x, i) => ids[f].indexOf(x) !== i); if (rep.length) erros.push(`${f}: id repetido ${rep}`);
   for (const m of h.matchAll(/\s(?:href|src)="([^"]*)"/g)) {
     const u = m[1];
+    if (u === '' || u === '#') { erros.push(`${f}: href ou src vazio ou só com "#"`); continue; }
     if (/^(https?:|tel:|data:|mailto:)/.test(u)) continue;
     const [cam, anc] = u.split('#');
     const alvo = cam === '' ? f : cam === '/' ? 'index.html' : cam.slice(1) + (path.extname(cam) ? '' : '.html');
@@ -71,6 +72,13 @@ for (const [f, h] of Object.entries(html)) {
       deve(!ancora || ids[alvo]?.includes(ancora) || idsLd.has(m[0]), `endereço absoluto com âncora inexistente: ${m[0]}`);
     }
     for (const m of h.matchAll(/\s(for|aria-controls|aria-describedby|aria-labelledby|data-resposta)="([^"]*)"/g)) for (const id of m[2].split(/\s+/)) deve(ids[f].includes(id), `${m[1]} aponta para id inexistente "${id}"`);
+    // Todo campo tem nome: label ligado pelo id, label em volta ou aria-label
+    for (const m of h.matchAll(/<(input|select|textarea)\b([^>]*)>/g)) {
+      const id = m[2].match(/\sid="([^"]+)"/)?.[1], antes = h.slice(0, m.index);
+      deve(/type="hidden"|\saria-label(ledby)?="[^"]+"/.test(m[2]) || (id && h.includes(`<label for="${id}"`)) || antes.lastIndexOf('<label') > antes.lastIndexOf('</label>'), `campo sem label: ${m[0].slice(0, 80)}`);
+    }
+    // Marcadores do build: "}}" sozinho é normal em CSS e JSON, "{{" nunca
+    deve(!h.includes('{{') && !h.replace(/<(style|script)\b[\s\S]*?<\/\1>/g, '').includes('}}'), 'marcador residual do build');
     deve(tipoDe(f) === h.match(/<body [^>]*data-tipo="(\w+)"/)?.[1], `data-tipo diferente do tipo da página (${tipoDe(f)})`);
   }
 }
@@ -78,7 +86,7 @@ for (const [f, h] of Object.entries(html)) {
 {
   const src = path.resolve(dist, '..', 'src'), gerados = ['site.js', 'rastreamento.js'], nomesAssets = [...fs.readdirSync(path.join(src, 'assets')), ...gerados];
   for (const pasta of ['paginas', 'parciais']) for (const f of fs.readdirSync(path.join(src, pasta))) {
-    const s = fs.readFileSync(path.join(src, pasta, f), 'utf8'), corpo = s.replace(/^<!--pagina .*-->\n/, '');
+    const s = fs.readFileSync(path.join(src, pasta, f), 'utf8'), corpo = s.replace(/^<!--pagina .*-->\r?\n/, '');
     for (const m of s.matchAll(/\/assets\/([\w.-]+)/g)) if (!nomesAssets.includes(m[1])) erros.push(`src/${pasta}/${f}: referência a arquivo ausente src/assets/${m[1]}`);
     if (/wa\.me\//.test(corpo)) erros.push(`src/${pasta}/${f}: use {{WA}} em vez de escrever o endereço do WhatsApp`);
     if (corpo.includes('{{WA}}') && !['aviso-contato.html', 'aviso-whatsapp.html'].includes(f)) erros.push(`src/${pasta}/${f}: link direto do WhatsApp fora do aviso (use {{CONTATO}})`);
@@ -89,11 +97,13 @@ for (const [f, h] of Object.entries(html)) {
   const { dominio: d0, perfilGoogle } = JSON.parse(fs.readFileSync(path.resolve(dist, '..', 'site.config.json'), 'utf8')), dominio = d0.replace(/\/+$/, ''), vistos = {}, indexaveis = [];
   for (const [f, h] of Object.entries(html)) {
     const deve = (ok, msg) => { if (!ok) erros.push(`${f}: ${msg}`); };
-    const cabeca = h.match(/<head>[\s\S]*?<\/head>/)[0], url = dominio + (f === 'index.html' ? '/' : '/' + f.replace('.html', ''));
+    const cabeca = h.match(/<head>[\s\S]*?<\/head>/)?.[0] ?? '', url = dominio + (f === 'index.html' ? '/' : '/' + f.replace('.html', ''));
     const todos = re => [...cabeca.matchAll(re)].map(m => m[1]), og = p => todos(new RegExp(`<meta property="og:${p}" content="([^"]*)"`, 'g'));
     const titulo = todos(/<title>([^<]*)<\/title>/g), descricao = todos(/<meta name="description" content="([^"]*)"/g), canonical = todos(/<link rel="canonical" href="([^"]*)"/g);
     const noindex = /<meta name="robots" content="[^"]*noindex/.test(cabeca);
     deve(titulo.length === 1 && descricao.length === 1, 'deve ter um só title e uma só description');
+    if (!titulo.length || !descricao.length) continue;
+    deve(descricao[0].length <= 160, `description com ${descricao[0].length} caracteres (até 160)`);
     for (const v of [titulo[0], descricao[0]]) { deve(!vistos[v], `título ou descrição igual a ${vistos[v]}`); vistos[v] = f; }
     deve(f === 'privacidade.html' || !/Advocacia e Consultoria/.test(titulo[0]), 'marca extensa no title (use a curta; o nome completo fica em og:site_name e no JSON-LD)');
     let nivel = 0;
@@ -125,6 +135,16 @@ for (const [f, h] of Object.entries(html)) {
   if (mapa.slice().sort().join() !== indexaveis.sort().join()) erros.push('sitemap.xml: deve listar exatamente as páginas indexáveis');
   const robots = fs.readFileSync(path.join(dist, 'robots.txt'), 'utf8');
   if (!robots.includes(`Sitemap: ${dominio}/sitemap.xml`) || /^Disallow:\s*\S/m.test(robots)) erros.push('robots.txt: sitemap ausente ou páginas bloqueadas (o noindex só funciona se a página puder ser lida)');
+}
+// Tamanho: folga pequena sobre o atual, para um arquivo pesado não entrar sem decisão. Medições em docs/desempenho.md
+{
+  const kB = { '.html': 100, '.js': 60, '.woff2': 45, '.webp': 90, '.svg': 40, '.jpg': 100, '.png': 100 };
+  for (const f of fs.readdirSync(dist, { recursive: true })) {
+    const max = /^assets[\\/]site\./.test(f) ? 8 : kB[path.extname(f)], tam = fs.statSync(path.join(dist, f)).size / 1000;
+    if (max && tam > max) erros.push(`${f}: ${tam.toFixed(0)} kB, acima do limite de ${max} kB`);
+  }
+  const lic = fs.existsSync(path.join(dist, 'licencas.txt')) ? fs.readFileSync(path.join(dist, 'licencas.txt'), 'utf8') : '';
+  if (!['Cormorant Project Authors', 'Montserrat Project Authors', 'SIL OPEN FONT LICENSE Version 1.1', 'PERMISSION & CONDITIONS'].every(t => lic.includes(t))) erros.push('licencas.txt: a licença das fontes precisa acompanhar os arquivos');
 }
 // WhatsApp: link neutro, só com o número, sempre junto do aviso. Rascunho local, sem formulário nem nome de campo
 for (const [f, h] of Object.entries(html)) {

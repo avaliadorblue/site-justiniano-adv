@@ -10,10 +10,10 @@ import { lerAmbiente } from './ambiente.mjs';
 
 const raiz = path.resolve(import.meta.dirname, '..');
 const src = path.join(raiz, 'src'), dist = path.join(raiz, 'dist');
-const ler = (...p) => fs.readFileSync(path.join(src, ...p), 'utf8');
+const ler = (...p) => fs.readFileSync(path.join(src, ...p), 'utf8').replace(/\r\n/g, '\n'); // o Git no Windows pode gravar CRLF: o resultado é o mesmo
 const cfg = JSON.parse(fs.readFileSync(path.join(raiz, 'site.config.json'), 'utf8'));
 
-// A variável de ambiente WHATSAPP_NUMERO, se existir, vale mais que o site.config.json
+// WHATSAPP_NUMERO, se existir, vale mais que "whatsapp" do site.config.json. Só muda o WhatsApp: a ligação sai sempre de "telefoneExibido", que pode ser outro número
 const whatsapp = (process.env.WHATSAPP_NUMERO || cfg.whatsapp).replace(/\D/g, '');
 if (!/^55[1-9]{2}\d{8,9}$/.test(whatsapp)) throw new Error(`Número de WhatsApp inválido: "${whatsapp}". Use 55 + DDD + número, só dígitos.`);
 const site = cfg.dominio.replace(/\/+$/, '');
@@ -68,20 +68,35 @@ gravar('site.js', (await transform(js, { minify: true, target: 'es2018' })).code
 
 if (ligado) gravar('rastreamento.js', (await build({ entryPoints: [path.join(src, 'rastreamento', 'index.ts')], bundle: true, write: false, format: 'iife', minify: true, target: 'es2020' })).outputFiles[0].text);
 
+/** Primeira parte capturada; se o trecho não existir, o erro diz qual arquivo e o que falta */
+const capturar = (texto, re, arq, falta) => { const m = texto.match(re); if (!m) throw new Error(`${arq}: falta ${falta}`); return m[1]; };
+
+// Um parcial pode conter outro e se repetir entre irmãos. A pilha é de cada ramo: só acusa ciclo quando um parcial inclui a si mesmo
+function expandir(h, pilha = []) {
+  const pronto = h.replace(/\{\{>([\w.-]+)\}\}/g, (_, p) => {
+    const nome = p.includes('.') ? p : p + '.html';
+    if (pilha.includes(nome)) throw new Error('Ciclo ' + [...pilha, nome].join(' → '));
+    return expandir(ler('parciais', nome).trimEnd(), [...pilha, nome]);
+  });
+  if (pronto.includes('{{>')) throw new Error('Parcial inválido em ' + (pilha.join(' → ') || 'página'));
+  return pronto;
+}
+
 const paginas = fs.readdirSync(path.join(src, 'paginas')).filter(f => f.endsWith('.html'));
 await Promise.all(paginas.map(async arq => {
   const bruto = ler('paginas', arq);
-  const { situacao, tema } = JSON.parse(bruto.match(/^<!--pagina (.*)-->\n/)[1]);
-  let h = bruto.replace(/^<!--pagina .*-->\n/, '');
-  while (h.includes('{{>')) h = h.replace(/\{\{>([\w.-]+)\}\}/g, (_, p) => ler('parciais', p.includes('.') ? p : p + '.html').trimEnd()); // um parcial pode conter outro
+  const inicio = /^<!--pagina (.*)-->\r?\n/, comentario = capturar(bruto, inicio, arq, 'o comentário <!--pagina {...}--> na primeira linha');
+  let dados; try { dados = JSON.parse(comentario); } catch { throw new Error(`${arq}: JSON inválido no comentário da primeira linha`); }
+  const { situacao, tema } = dados;
+  let h; try { h = expandir(bruto.replace(inicio, '')); } catch (e) { throw new Error(`${arq}: ${e.message}`, { cause: e }); }
   const chave = arq === '404.html' ? 'erro_404' : arq.replace('.html', ''); // identificador fixo do arquivo, nunca o endereço acessado
   const tipo = { erro_404: 'erro', index: 'inicial', privacidade: 'institucional' }[chave] ?? 'tema';
   if ((tipo === 'tema') !== (typeof tema === 'string' && tema.trim() !== '')) throw new Error(`${arq}: "tema" na primeira linha é obrigatório nas páginas de serviço, e só nelas`);
   // O menu sem JavaScript repete os links do menu móvel, que continua sendo a única fonte
-  h = h.replace('{{MENU_RESERVA}}', () => h.match(/<nav id="menu-movel"[^>]*>([\s\S]*?)<\/nav>/)[1].match(/<a [\s\S]*?<\/a>/g).filter(a => /href="(\/?#|\{\{CONTATO)/.test(a)).join(''));
+  h = h.replace('{{MENU_RESERVA}}', () => (capturar(h, /<nav id="menu-movel"[^>]*>([\s\S]*?)<\/nav>/, arq, 'o menu móvel').match(/<a [\s\S]*?<\/a>/g) ?? []).filter(a => /href="(\/?#|\{\{CONTATO)/.test(a)).join(''));
   const rota = arq === 'index.html' ? '/' : '/' + arq.replace('.html', '');
   // Uma só fonte por página: og:title, og:description, canonical e og:url saem do title, da description e do nome do arquivo
-  const titulo = h.match(/<title>([^<]+)<\/title>/)[1], descricao = h.match(/<meta name="description" content="([^"]+)"/)[1];
+  const titulo = capturar(h, /<title>([^<]+)<\/title>/, arq, 'title'), descricao = capturar(h, /<meta name="description" content="([^"]+)"/, arq, 'description');
   h = h.replaceAll('{{TITULO}}', () => titulo.replace(/"/g, '&quot;')).replaceAll('{{DESCRICAO}}', () => descricao).replaceAll('{{URL}}', site + rota);
   if (tema) h = h.replaceAll('{{TEMA}}', () => escapar(tema)).replace('{{SERVICO_JSON}}', () => grafoServico(tema, site + rota));
   h = h.replace(/\{\{ATO (\w+)\|([^}]+)\}\}/g, (_, k, texto) => { if (!ATOS[k]) throw new Error(`${arq}: ato oficial desconhecido "${k}"`); return `<a class="underline underline-offset-4" href="${escapar(ATOS[k])}" target="_blank" rel="noopener">${texto}</a>`; });
@@ -101,9 +116,9 @@ await Promise.all(paginas.map(async arq => {
     .replaceAll('{{WA}}', `https://wa.me/${whatsapp}`)
     .replaceAll('{{WAICON}}', ler('parciais', 'icone-whatsapp.txt').trim())
     .replaceAll('{{WHATSAPP_EXIBIDO}}', whatsappExibido).replaceAll('{{TELEFONE}}', cfg.telefoneExibido)
-    .replaceAll('{{GOOGLE}}', google.replace(/&(?!amp;)/g, '&amp;')).replaceAll('{{GOOGLE_JSON}}', () => jsonLd(google.replace(/&amp;/g, '&')).slice(1, -1)).replaceAll('{{INSTAGRAM}}', instagram).replaceAll('{{TEL_LINK}}', telLink).replaceAll('{{SITE}}', site)
+    .replaceAll('{{GOOGLE}}', google.replace(/&(?!amp;)/g, '&amp;')).replaceAll('{{GOOGLE_JSON}}', () => jsonLd(google.replace(/&amp;/g, '&')).slice(1, -1)).replaceAll('{{INSTAGRAM}}', instagram).replaceAll('{{TEL_LINK}}', telLink).replaceAll('{{HOST}}', new URL(site).hostname).replaceAll('{{SITE}}', site)
     .replace(/\/assets\/([\w.-]+)/g, (_, n) => { if (!nomes[n]) throw new Error(`${arq}: falta src/assets/${n}`); return '/assets/' + nomes[n]; });
-  const sobra = h.match(/\{\{[^}]*\}\}/);
+  const sobra = h.match(/\{\{[^\n<"]{0,40}/); // também sem as chaves de fechamento
   if (sobra) throw new Error(`${arq}: marcador não preenchido ${sobra[0]}`);
   fs.writeFileSync(path.join(dist, arq), h);
 }));
@@ -113,6 +128,7 @@ const urls = paginas.filter(f => !/<meta name="robots" content="noindex/.test(fs
 fs.writeFileSync(path.join(dist, 'sitemap.xml'), `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls.map(u => `  <url><loc>${u}</loc></url>`).join('\n')}\n</urlset>\n`);
 fs.writeFileSync(path.join(dist, 'robots.txt'), `User-agent: *\nAllow: /\n\nSitemap: ${site}/sitemap.xml\n`);
 fs.copyFileSync(path.join(src, 'compartilhamento.jpg'), path.join(dist, 'compartilhamento.jpg'));
+fs.copyFileSync(path.join(src, 'licencas.txt'), path.join(dist, 'licencas.txt')); // a licença das fontes exige acompanhar cada cópia
 // A política de segurança (CSP) de src/_headers só aceita o próprio site. Com rastreamento aprovado e ligado, entram só os domínios de cada serviço.
 let cabecalhos = ler('_headers');
 if (amb.midia) {

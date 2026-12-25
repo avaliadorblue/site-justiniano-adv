@@ -37,7 +37,10 @@ Alternativa sem terminal: no painel da Cloudflare, criar um projeto do Pages por
 | Google, Meta e newsletter (desativados) | Variáveis de ambiente: `TRACKING_SETUP.md` |
 
 Depois de qualquer alteração, rode `npm test` e, se tudo passar, `npm run deploy`. Não edite `dist/`: ela é refeita a cada build.
-A variável de ambiente `WHATSAPP_NUMERO`, se definida no build, vale mais que o `site.config.json` só para o WhatsApp. O telefone de voz vem sempre de `telefoneExibido`.
+
+**WhatsApp e telefone podem ser números diferentes.** O WhatsApp vem de `whatsapp`, com 55 + DDD + número. A ligação e o telefone exibido vêm de `telefoneExibido`. Hoje os dois usam o mesmo número; antes de trocar um, confira se o outro também muda.
+
+A variável de ambiente `WHATSAPP_NUMERO`, se definida no build, substitui só o `whatsapp`, em todas as páginas. Aceita espaços e sinais, mas exige o 55. Ela não altera o telefone de voz e não aparece no `site.config.json`: se o número publicado parecer errado, confira também as variáveis do painel da Cloudflare.
 
 ## Privacidade
 
@@ -63,6 +66,41 @@ Para citar uma lei com link, escreva `{{ATO cc|Código Civil, art. 1.245}}`. As 
 
 O CSS fica dentro de cada página e é minificado no build. Colocá-lo em arquivo separado foi testado e deixou a primeira visita mais lenta. Medições, condições e decisões estão em `docs/desempenho.md`. Estilo usado por uma só página fica em parcial próprio, como `estilos-linha-do-tempo.css`.
 
+## Trabalhar no projeto
+
+Para instalar, gerar, testar o build e ver no computador, nesta ordem:
+
+```bash
+npm ci
+```
+
+```bash
+npm run build
+```
+
+```bash
+node --test scripts/testar.mjs
+```
+
+```bash
+npm run preview
+```
+
+`scripts/testar.mjs` altera cópias em `.testes/`, nunca o site: parciais em ciclo ou incompletos, arquivos em CRLF, links e imagens ausentes, link do WhatsApp com mensagem e os demais erros que o build precisa recusar.
+
+**Dependências:** atualize em uma etapa própria, sem mudança de texto ou visual junto. Altere `package.json` e `package-lock.json` juntos, com `npm install`, e rode `npm test` antes de seguir. O Tailwind fica na versão 3: a 4 muda a configuração e o CSS gerado e pede uma migração à parte.
+
+**Foco do teclado:** a regra está só em `estilos-comuns.css`. Não escreva `:focus-visible` em outro arquivo.
+
+## Licenças
+
+| Item | Origem | Condição |
+|---|---|---|
+| `cormorant-garamond.woff2` (v21) e `montserrat.woff2` (v31) | Google Fonts, recorte latino, sem alteração | SIL Open Font License 1.1: o aviso de autoria e a licença acompanham cada cópia. Estão em `src/licencas.txt`, que o build publica em `/licencas.txt` |
+| Traçado de `icone-whatsapp.txt` | Simple Icons | CC0 1.0: não exige aviso. A marca WhatsApp é da Meta e segue as regras de uso dela |
+
+Ao trocar uma fonte, atualize `src/licencas.txt`. O build recusa a publicação sem esse arquivo.
+
 ## Testes
 
 O build e a publicação não precisam de navegador. Para os testes, instale o Chromium uma vez: `npx playwright install chromium`.
@@ -72,6 +110,7 @@ O build e a publicação não precisam de navegador. Para os testes, instale o C
 | `npm run build` | Gera `dist/` e roda as verificações estáticas |
 | `npm run tipos` | `tsc --noEmit` no código do navegador e do Worker |
 | `npm run lint` | ESLint em todo o projeto |
+| `node --test scripts/testar.mjs` | Exemplos isolados do build e do verificador; já incluído em `test:estatico` |
 | `npm run test:estatico` | Confirma que o build e o verificador reprovam erros simulados e testa a API sem rede; não usa navegador |
 | `npm run test:comportamento` | Contato, rascunho, FAQ, menu, barra, sem JavaScript, CSP, falhas simuladas, medição, rotas e mídia simulada |
 | `npm run test:acessibilidade` | axe-core e percurso por teclado, em celular e computador |
@@ -97,6 +136,7 @@ Se a Cloudflare injetar algo pelo painel (Web Analytics, Zaraz, ofuscação de e
 - [ ] **HTTPS:** Always Use HTTPS, sem loop. Full (strict) só importa se houver outra origem. Depois disso, `Strict-Transport-Security` em uma só camada, começando com `max-age=300` até `31536000`, sem `includeSubDomains` nem `preload` antes de conferir todos os subdomínios.
 - [ ] **WAF e cache:** eventos 429, desafios em HTML, `robots.txt`, `sitemap.xml` e `/assets/*`. Nenhuma Cache Rule guardando HTML por muito tempo.
 - [ ] **Buscadores:** as regras de WAF não podem desafiar os robôs legítimos (Googlebot, Bingbot). Depois da publicação autorizada, envie o `sitemap.xml` no Search Console e rode o Rich Results Test na trilha (BreadcrumbList).
+- [ ] **Antes e depois de cada publicação autorizada:** anote DNS, destino do deploy, certificado, HSTS, eventos do WAF e regras de cache. Depois confira a página inicial (200), um endereço inexistente (404) e um arquivo de `/assets/` (cache de um ano). Não mude regras da zona durante essa conferência.
 - [ ] **Injeções:** Web Analytics, Zaraz e outras tags desligadas.
 
 ## Medição e anúncios
