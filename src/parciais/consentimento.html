@@ -3,7 +3,7 @@
 <section id="consentimento" class="consentimento" aria-labelledby="consentimento-titulo" hidden>
   <div id="consentimento-perguntas">
     <p id="consentimento-titulo" tabindex="-1" class="font-semibold">Medição de anúncios</p>
-    <p class="consentimento-texto mt-1 text-[0.875rem] leading-snug">Com a sua autorização, {{FORNECEDORES}} mede{{#doisFornecedores}}m{{/doisFornecedores}} contatos vindos de anúncios e recebe{{#doisFornecedores}}m{{/doisFornecedores}} dados técnicos da conexão. Recusar não afeta o atendimento. <a href="/privacidade#quem-participa" class="inline-block font-medium text-verde underline underline-offset-4">Saiba mais</a></p>
+    <p class="consentimento-texto mt-1 text-[0.875rem] leading-snug">Com a sua autorização, {{FORNECEDORES}} mede{{#doisFornecedores}}m{{/doisFornecedores}} contatos vindos de anúncios e recebe{{#doisFornecedores}}m{{/doisFornecedores}} dados técnicos da conexão.{{#meta}} A Meta também recebe o endereço da página, que indica o assunto.{{/meta}} Recusar não afeta o atendimento. <a href="/privacidade#quem-participa" class="inline-block font-medium text-verde underline underline-offset-4">Saiba mais</a></p>
     <div class="consentimento-acoes">
       <button id="consentimento-aceitar" type="button" class="min-h-[2.75rem] rounded border-2 border-verde bg-white px-0.5 py-1 text-[0.875rem] font-semibold leading-tight text-verde hover:bg-verde hover:text-white">Aceitar</button>
       <button id="consentimento-recusar" type="button" class="min-h-[2.75rem] rounded border-2 border-verde bg-white px-0.5 py-1 text-[0.875rem] font-semibold leading-tight text-verde hover:bg-verde hover:text-white">Recusar</button>
@@ -15,7 +15,7 @@
       <label class="flex gap-3"><input id="consentimento-google" type="checkbox" class="mt-1 h-5 w-5 shrink-0 accent-verde"><span><strong class="font-semibold">Google Ads.</strong> Mede contatos vindos de anúncios. Usa cookies.</span></label>
 {{/google}}
 {{#meta}}
-      <label class="flex gap-3"><input id="consentimento-meta" type="checkbox" class="mt-1 h-5 w-5 shrink-0 accent-verde"><span><strong class="font-semibold">Meta (Facebook e Instagram).</strong> Mede visitas e contatos, só na página inicial. Usa cookies.</span></label>
+      <label class="flex gap-3"><input id="consentimento-meta" type="checkbox" class="mt-1 h-5 w-5 shrink-0 accent-verde"><span><strong class="font-semibold">Meta (Facebook e Instagram).</strong> Mede visitas e contatos e recebe o endereço das páginas abertas, que indica o assunto jurídico. Usa cookies.</span></label>
 {{/meta}}
       <button id="consentimento-salvar" type="button" class="min-h-[2.75rem] rounded border-2 border-verde bg-white px-4 font-semibold text-verde hover:bg-verde hover:text-white">Salvar escolha</button>
     </fieldset>

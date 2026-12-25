@@ -147,7 +147,7 @@ Google Ads e Meta Pixel estão **desligados** (`ads.ativo: false`). Nesse estado
 
 | Parte | Arquivo |
 |---|---|
-| Validação dos IDs, rotas da Meta, validade da escolha e destinos da CSP | `scripts/anuncios.mjs` |
+| Validação dos IDs, validade da escolha e destinos da CSP | `scripts/anuncios.mjs` |
 | Escolha do visitante, carregamento das tags e eventos | `src/medicao.js` |
 | Painel e botão "Rever preferências" | `src/parciais/consentimento.html` e `src/parciais/identificacao.html` |
 | Páginas de destino, UTMs, ativação e conferência no painel | `CAMPANHAS.md` |

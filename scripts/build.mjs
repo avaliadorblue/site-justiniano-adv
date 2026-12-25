@@ -6,7 +6,7 @@ import postcss from 'postcss';
 import tailwind from 'tailwindcss';
 import { transform } from 'esbuild';
 import temaTailwind from '../tailwind.config.cjs';
-import { destinosCsp, lerAnuncios, ROTAS_META, VALIDADE_DIAS } from './anuncios.mjs';
+import { destinosCsp, lerAnuncios, VALIDADE_DIAS } from './anuncios.mjs';
 
 const raiz = path.resolve(import.meta.dirname, '..');
 const src = path.join(raiz, 'src'), dist = path.join(raiz, 'dist');
@@ -85,8 +85,8 @@ function expandir(h, pilha = []) {
 }
 
 // Só configuração pública e validada. "elegivel": 404 e privacidade nunca disparam tags, mesmo com aceite; nelas só se revê a escolha
-const elegivel = (chave, tipo) => /^(inicial|tema)$/.test(tipo) && !!(ads.google || ROTAS_META.includes(chave));
-const medicaoJson = (chave, tipo) => jsonLd({ host: ads.host, versao: ads.versao, dias: VALIDADE_DIAS, elegivel: elegivel(chave, tipo), google: ads.google, meta: ads.meta && { ...ads.meta, nestaRota: ROTAS_META.includes(chave) } });
+const elegivel = tipo => /^(inicial|tema)$/.test(tipo);
+const medicaoJson = tipo => jsonLd({ host: ads.host, versao: ads.versao, dias: VALIDADE_DIAS, elegivel: elegivel(tipo), google: ads.google, meta: ads.meta });
 
 const paginas = fs.readdirSync(path.join(src, 'paginas')).filter(f => f.endsWith('.html'));
 await Promise.all(paginas.map(async arq => {
@@ -118,7 +118,7 @@ await Promise.all(paginas.map(async arq => {
     h = h.replace(tudo, () => `<style>${min}</style>`);
   }
   h = h
-    .replaceAll('{{PAGINA}}', chave).replaceAll('{{TIPO_PAGINA}}', tipo).replaceAll('{{CONTATO}}', tipo === 'institucional' ? '/#contato-direto' : '#contato-direto').replaceAll('{{MEDICAO_JSON}}', () => medicaoJson(chave, tipo)).replaceAll('{{DIAS_ESCOLHA}}', String(VALIDADE_DIAS)).replaceAll('{{FORNECEDORES}}', [ads.google && 'o Google', ads.meta && 'a Meta'].filter(Boolean).join(' e '))
+    .replaceAll('{{PAGINA}}', chave).replaceAll('{{TIPO_PAGINA}}', tipo).replaceAll('{{CONTATO}}', tipo === 'institucional' ? '/#contato-direto' : '#contato-direto').replaceAll('{{MEDICAO_JSON}}', () => medicaoJson(tipo)).replaceAll('{{DIAS_ESCOLHA}}', String(VALIDADE_DIAS)).replaceAll('{{FORNECEDORES}}', [ads.google && 'o Google', ads.meta && 'a Meta'].filter(Boolean).join(' e '))
     .replaceAll('{{WA}}', `https://wa.me/${whatsapp}`)
     .replaceAll('{{WAICON}}', ler('parciais', 'icone-whatsapp.txt').trim())
     .replaceAll('{{WHATSAPP_EXIBIDO}}', whatsappExibido).replaceAll('{{TELEFONE}}', cfg.telefoneExibido)
@@ -136,14 +136,14 @@ fs.writeFileSync(path.join(dist, 'robots.txt'), `User-agent: *\nAllow: /\n\nSite
 fs.copyFileSync(path.join(src, 'compartilhamento.jpg'), path.join(dist, 'compartilhamento.jpg'));
 fs.copyFileSync(path.join(src, 'licencas.txt'), path.join(dist, 'licencas.txt')); // a licença das fontes exige acompanhar cada cópia
 // A política de segurança (CSP) de src/_headers só aceita o próprio site. Com anúncios ligados, cada página elegível troca a regra geral
-// por uma própria, só com os destinos do fornecedor que ela usa. A 404, a privacidade e as prévias
+// por uma própria, só com os destinos dos fornecedores ligados. A 404, a privacidade e as prévias
 // ficam com a regra geral. O endereço completo é necessário: com só "/", a Cloudflare aplica a regra antes da geral e a inicial recebe as duas.
 let cabecalhos = ler('_headers');
 if (ads.ativo) for (const arq of paginas) {
   const chave = arq.replace('.html', '');
-  if (/^(404|privacidade)$/.test(chave) || !elegivel(chave, 'tema')) continue;
+  if (/^(404|privacidade)$/.test(chave)) continue;
   let csp = capturar(ler('_headers'), /Content-Security-Policy: (.*)/, '_headers', 'a CSP');
-  for (const [d, hosts] of Object.entries(destinosCsp(ads, chave))) if (hosts.length) csp = csp.replace(new RegExp(`(${d} [^;]*)`), `$1 ${hosts.join(' ')}`);
+  for (const [d, hosts] of Object.entries(destinosCsp(ads))) if (hosts.length) csp = csp.replace(new RegExp(`(${d} [^;]*)`), `$1 ${hosts.join(' ')}`);
   cabecalhos = cabecalhos.trimEnd() + `\n\nhttps://${ads.host}/${chave === 'index' ? '' : chave}\n  ! Content-Security-Policy\n  Content-Security-Policy: ${csp}\n`;
 }
 fs.writeFileSync(path.join(dist, '_headers'), cabecalhos);

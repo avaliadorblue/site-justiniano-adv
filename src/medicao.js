@@ -31,12 +31,12 @@
     return u.href;
   };
   const origemExterna = () => { try { const o = new URL(document.referrer).origin; return o === location.origin ? '' : o + '/'; } catch { return ''; } };
-  // O Pixel não aceita endereço reduzido: só roda onde nem a página, nem a visita anterior, nem os parâmetros revelam um assunto
-  // Campanha e anúncio só com código neutro, como c01 e a01: um nome como "inventario" também revelaria o assunto
+  // O Pixel lê sozinho o endereço completo e o da visita anterior no site. Se algum tiver parâmetro fora do padrão, que poderia
+  // conter dado pessoal, ele não carrega. Campanha e anúncio levam código neutro, como c01 e a01
   const NEUTROS = { utm_source: /^(google|meta|facebook|instagram)$/, utm_medium: /^(cpc|paid|paid_social|social|organic)$/, utm_campaign: /^[a-z]\d{1,4}$/, utm_content: /^[a-z]\d{1,4}$/, gclid: /./, gbraid: /./, wbraid: /./, fbclid: /./ };
+  const neutros = parametros => [...parametros].every(([k, v]) => Object.hasOwn(NEUTROS, k) && NEUTROS[k].test(v));
   const metaPermitida = () => {
-    if (!cfg.meta.nestaRota || [...busca].some(([k, v]) => !Object.hasOwn(NEUTROS, k) || !NEUTROS[k].test(v))) return false;
-    try { const r = new URL(document.referrer); return r.origin !== location.origin || r.pathname === '/'; } catch { return true; }
+    try { return neutros(busca) && (!document.referrer || neutros(new URL(document.referrer).searchParams)); } catch { return false; }
   };
 
   /* ---------- Fornecedores: nenhum código externo antes do aceite específico ---------- */

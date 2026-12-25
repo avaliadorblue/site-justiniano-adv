@@ -162,8 +162,8 @@ test('CSP mínima: por página e por fornecedor', () => {
   const c = (s, p) => cspDe(s.dist, rota(p));
   for (const p of ['404', 'privacidade']) assert.doesNotMatch(c(ambos, p), /https:/);
   assert.match(c(ambos, 'index'), /googletagmanager.*facebook/);
-  assert.match(c(ambos, 'inventario'), /googletagmanager/); assert.doesNotMatch(c(ambos, 'inventario'), /facebook/);
-  assert.doesNotMatch(c(soMeta, 'index'), /google/); assert.doesNotMatch(c(soMeta, 'inventario'), /https:/);
+  assert.equal(c(ambos, 'inventario'), c(ambos, 'index')); assert.doesNotMatch(c(soGoogle, 'inventario'), /facebook/);
+  assert.doesNotMatch(c(soMeta, 'index'), /google/); assert.match(c(soMeta, 'inventario'), /facebook/);
   for (const s of [ambos, soGoogle, soMeta]) for (const p of PAGINAS) assert.doesNotMatch(c(s, p), /\*|script-src[^;]*unsafe|frame-src/);
 });
 
@@ -196,10 +196,10 @@ for (const p of PAGINAS) test(`rota ${p}`, () => com(ambos, {}, async v => {
   assert.equal(v.google().length, 0, 'cliques anteriores não são reenviados');
   await v.zap(); await v.tel(); await v.sossega();
   assert.deepEqual(v.google().map(e => e.q.send_to), [`${GOOGLE.id}/${GOOGLE.rotuloWhatsApp}`, `${GOOGLE.id}/${GOOGLE.rotuloTelefone}`]);
-  assert.deepEqual(v.meta(), p === 'index' ? ['PageView', 'Contact whatsapp', 'Contact telefone'] : []);
-  assert.equal(v.sdk('meta'), p === 'index' ? 1 : 0);
+  assert.deepEqual(v.meta(), ['PageView', 'Contact whatsapp', 'Contact telefone']);
+  assert.equal(v.sdk('meta'), 1);
   for (const e of v.google()) assert.deepEqual([e.q.url, e.q.ref, e.q.titulo, e.referer], [SITE + '/', '', 'Site', SITE + '/']);
-  if (p !== 'index') assert.doesNotMatch(JSON.stringify(v.externas), new RegExp(p), 'o tema não sai do site');
+  if (p !== 'index') assert.doesNotMatch(JSON.stringify(v.externas.filter(e => !/facebook/.test(e.host))), new RegExp(p), 'o tema não vai ao Google');
   assert.deepEqual(v.contatos.map(u => u.replace(/\/$/, '')), Array(2).fill('https://wa.me/551148133970'));
 }));
 
@@ -224,7 +224,7 @@ for (const [nome, s, f] of [['google', () => soGoogle, 'google'], ['meta', () =>
   assert.deepEqual([v.google().length, v.meta().length], f === 'google' ? [1, 0] : [0, 2]);
   assert.equal(await v.page.locator('#consentimento-' + (f === 'google' ? 'meta' : 'google')).count(), 0);
   await v.ctx.clearCookies(); await v.page.evaluate(() => localStorage.clear()); await v.abrir('inventario');
-  assert.equal(await v.painel.isVisible(), f === 'google', 'só pergunta onde há o que autorizar');
+  assert.ok(await v.painel.isVisible());
 }));
 test('consentimento do Google: padrão negado antes de tudo, só medição liberada', () => com(soGoogle, {}, async v => {
   await v.abrir('usucapiao'); assert.equal(await v.page.evaluate(() => typeof window.dataLayer), 'undefined');
@@ -286,17 +286,18 @@ test('parâmetros: só o identificador do clique segue ao Google; links do site 
   assert.equal(await v.page.evaluate(() => localStorage.length + sessionStorage.length + document.cookie.length), 0);
   await v.escolher('aceitar'); await v.zap(); await v.sossega();
   assert.equal(v.google()[0].q.url, SITE + '/?gclid=TESTE1');
-  assert.doesNotMatch(JSON.stringify(v.externas), /Fulana|usucapiao|utm_/);
+  assert.doesNotMatch(JSON.stringify(v.externas), /Fulana|usucapiao|utm_/); assert.equal(v.sdk('meta'), 0, 'parâmetro estranho bloqueia o Pixel');
   assert.equal(await v.page.locator('a[href*="gclid"], a[href*="utm_"]').count(), 0);
 }));
 for (const [q, esperado] of [['?utm_source=meta&utm_medium=paid_social&utm_campaign=c01&utm_content=a01&fbclid=T', 1], ['?utm_campaign=inventario', 0], ['?nome=Fulana', 0]])
   test(`Pixel na inicial com ${q}: ${esperado ? 'permitido' : 'bloqueado'}`, () => com(soMeta, {}, async v => {
     await v.abrir('index', q); await v.escolher('aceitar'); await v.sossega(); assert.equal(v.sdk('meta'), esperado);
   }));
-test('Pixel bloqueado na inicial quando a visita veio de uma página de tema', () => com(soMeta, {}, async v => {
-  await v.abrir('index'); await v.escolher('aceitar'); await v.abrir('inventario'); await v.sossega(); v.externas.length = 0;
-  await v.page.locator('footer a[href="/"], header a[href="/"]').first().click(); await v.page.waitForURL(SITE + '/'); await v.sossega();
-  assert.equal(v.externas.length, 0);
+test('Pixel e navegação interna: mede a visita, mas não se o endereço anterior tinha parâmetro estranho', () => com(soMeta, {}, async v => {
+  const irAInicial = async () => { await v.sossega(); v.externas.length = 0; await v.page.locator('footer a[href="/"], header a[href="/"]').first().click(); await v.page.waitForURL(SITE + '/'); await v.sossega(); return v.meta(); };
+  await v.abrir('inventario'); await v.escolher('aceitar'); assert.deepEqual(await irAInicial(), ['PageView']);
+  assert.equal(v.externas.find(e => e.caminho === '/tr').q.dl, SITE + '/');
+  await v.abrir('inventario', '?nome=Fulana'); assert.deepEqual(await irAInicial(), []); assert.equal(v.externas.length, 0);
 }));
 test('ações que não contam: ir ao contato, menu, copiar e campos', () => com(ambos, {}, async v => {
   await v.abrir('index'); await v.escolher('aceitar'); await v.sossega(); v.externas.length = 0;

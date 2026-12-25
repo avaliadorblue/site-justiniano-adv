@@ -1,7 +1,7 @@
 // Confere o conteúdo de dist/ e interrompe o build se algo estiver faltando
 import fs from 'node:fs';
 import path from 'node:path';
-import { destinosCsp, lerAnuncios, ROTAS_META } from './anuncios.mjs';
+import { destinosCsp, lerAnuncios } from './anuncios.mjs';
 const dist = path.resolve(import.meta.dirname, '..', 'dist');
 const erros = [], html = {}, dados = {}, ads = lerAnuncios(JSON.parse(fs.readFileSync(path.resolve(dist, '..', 'site.config.json'), 'utf8')));
 // Tipos reais de página. Toda página nova é tratada como de tema, com todas as exigências, até entrar aqui (e no build, em "tipo").
@@ -182,7 +182,7 @@ for (const [f, h] of Object.entries(html)) {
     const p = r.startsWith(`https://${ads.host}/`) ? r.slice(`https://${ads.host}/`.length) || 'index' : '';
     if (!ads.ativo || !html[p + '.html'] || !deServico(p + '.html')) erros.push(`_headers: ${r} não pode ter política própria`);
     else if (!('! Content-Security-Policy' in v)) erros.push(`_headers ${r}: falta retirar a política geral antes da própria`);
-    else confere(r, destinosCsp(ads, p));
+    else confere(r, destinosCsp(ads));
   }
 }
 // Contato sem barreiras e página utilizável sem JavaScript
@@ -236,13 +236,12 @@ if (Object.keys(recursos).some(f => !/^(site|medicao)\./.test(f))) erros.push('J
 if (!ads.ativo !== !medicaoJs) erros.push('medicao.js só pode existir em dist/ com anúncios ligados');
 if (ads.ativo && minuta) erros.push('anúncios ligados com o aviso de privacidade em minuta');
 for (const [f, h] of Object.entries(html)) {
-  const p = f.replace('.html', '');
   if (!/<body data-pagina="[a-z0-9_-]+" data-tipo="(inicial|tema|institucional|erro)"/.test(h)) erros.push(`${f}: falta o identificador do tipo de página`);
   if (/<noscript|rel="(preconnect|dns-prefetch)"/.test(h)) erros.push(`${f}: noscript ou conexão antecipada, que contornam a escolha do visitante`);
   if (!ads.ativo) { if (/id="consentimento|medicao-config|assets\/medicao\./.test(h)) erros.push(`${f}: painel ou configuração de anúncios com anúncios desligados`); continue; }
   const cfgPag = JSON.parse(h.match(/<script id="medicao-config" type="application\/json">([\s\S]*?)<\/script>/)?.[1] ?? 'null');
-  if (!cfgPag || cfgPag.elegivel !== (deServico(f) && !!(ads.google || ROTAS_META.includes(p)))) erros.push(`${f}: configuração de medição ausente ou elegibilidade errada`);
-  if (cfgPag?.meta && cfgPag.meta.nestaRota !== ROTAS_META.includes(p)) erros.push(`${f}: Pixel liberado em página que revela o assunto`);
+  if (!cfgPag || cfgPag.elegivel !== deServico(f)) erros.push(`${f}: configuração de medição ausente ou elegibilidade errada`);
+  if (ads.meta && !/<section id="consentimento"[\s\S]*?indica o assunto[\s\S]*?id="consentimento-aceitar"/.test(h)) erros.push(`${f}: o painel precisa avisar, antes do aceite, que a Meta recebe o endereço da página`);
   const estilo = id => h.match(new RegExp(`<button id="consentimento-${id}" type="button"[^>]* class="([^"]*)"`))?.[1];
   if (!/<section id="consentimento"[^>]*\shidden/.test(h) || !estilo('aceitar') || ['recusar', 'personalizar'].some(b => estilo(b) !== estilo('aceitar'))) erros.push(`${f}: Aceitar, Recusar e Personalizar devem existir com o mesmo destaque`);
   if (/id="consentimento-(google|meta)"[^>]*\schecked/.test(h)) erros.push(`${f}: autorização já marcada`);
