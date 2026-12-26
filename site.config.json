@@ -4,6 +4,28 @@
   "dominio": "https://www.justiniano.adv.br",
   "instagram": "justinianoadvocacia",
   "perfilGoogle": "https://share.google/SQiHeMAWk85dvlHH9",
+  "mensagemWhatsApp": "Olá, gostaria de agendar uma consulta sobre Direito Imobiliário / Regularização de Imóveis.",
+  "endereco": {
+    "logradouro": "Av. Prudente de Moraes, 1092",
+    "bairro": "Jardim do Estádio",
+    "cidade": "Itu",
+    "uf": "SP",
+    "cep": "13309-300"
+  },
+  "latitude": -23.282618,
+  "longitude": -47.28912,
+  "horario": {
+    "abre": "09:00",
+    "fecha": "18:00",
+    "texto": "Segunda a sexta, das 09h00 às 18h00"
+  },
+  "cidadesAtendidas": [
+    "Itu",
+    "Salto",
+    "Indaiatuba"
+  ],
+  "googlePlaceId": "ChIJIX2Pny1Rz5QRO1H8YVtcjf0",
+  "mapaIncorporado": "https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3664.912799629259!2d-47.28911999999999!3d-23.282618000000003!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x94cf512d9f8f7d21%3A0xfd8d5c5b61fc513b!2sJustiniano%20Advocacia%20e%20Consultoria!5e0!3m2!1spt-BR!2sus!4v1798243459042!5m2!1spt-BR!2sus",
   "ads": {
     "ativo": false,
     "host": "www.justiniano.adv.br",

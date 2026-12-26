@@ -10,6 +10,7 @@ async function percorrer(page) {
     const r = await page.evaluate(() => {
       const e = document.activeElement;
       if (!e || e === document.body) return null;
+      if (e.tagName === 'IFRAME') return []; // o foco está dentro do mapa, outro documento: contorno e rolagem são do Google
       const q = e.getBoundingClientRect(), s = getComputedStyle(e), nome = `${e.tagName}${e.id ? '#' + e.id : ''} "${(e.textContent || e.getAttribute('aria-label') || '').trim().slice(0, 30)}"`, erros = [];
       if (s.outlineStyle !== 'solid' || s.outlineWidth !== '3px' || s.outlineOffset !== '3px' || s.outlineColor !== 'rgb(18, 48, 29)' || !/^rgb\(255, 255, 255\) 0px 0px 0px 3px$/.test(s.boxShadow)) erros.push('contorno diferente do padrão');
       // O contorno ocupa 6 px em volta: não pode sair da tela nem de um ancestral que recorta

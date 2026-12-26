@@ -1,8 +1,10 @@
 // Confere o conteúdo de dist/ e interrompe o build se algo estiver faltando
 import fs from 'node:fs';
 import path from 'node:path';
+import { lerLocal } from './local.mjs';
 import { destinosCsp, lerAnuncios } from './anuncios.mjs';
 const dist = path.resolve(import.meta.dirname, '..', 'dist');
+const local = lerLocal(JSON.parse(fs.readFileSync(path.resolve(dist, '..', 'site.config.json'), 'utf8')), '55'), mensagemWa = local.WA.slice(local.WA.indexOf('?'));
 const erros = [], html = {}, dados = {}, ads = lerAnuncios(JSON.parse(fs.readFileSync(path.resolve(dist, '..', 'site.config.json'), 'utf8')));
 // Tipos reais de página. Toda página nova é tratada como de tema, com todas as exigências, até entrar aqui (e no build, em "tipo").
 const TIPOS = { 'index.html': 'inicial', '404.html': 'erro', 'privacidade.html': 'institucional' }, tipoDe = f => TIPOS[f] ?? 'tema';
@@ -151,7 +153,7 @@ for (const [f, h] of Object.entries(html)) {
   const deve = (ok, msg) => { if (!ok) erros.push(`${f}: ${msg}`); };
   const links = [...h.matchAll(/<a [^>]*href="([^"]*(?:wa\.me|whatsapp\.com\/send)[^"]*)"[^>]*>/g)];
   for (const [a, u] of links) {
-    deve(/^https:\/\/wa\.me\/55\d{10,11}$/.test(u), `link do WhatsApp com texto ou parâmetro: ${u}`);
+    deve(/^https:\/\/wa\.me\/55\d{10,11}\?/.test(u) && u.slice(u.indexOf('?')) === mensagemWa, `link do WhatsApp com texto ou parâmetro diferente da mensagem padrão: ${u}`);
     deve(/target="_blank" rel="noopener noreferrer" aria-describedby="aviso-contato"/.test(a), 'link do WhatsApp sem noreferrer ou sem ligação com o aviso');
   }
   for (const m of h.matchAll(/<a [^>]*>((?!<\/a>)[\s\S])*?<a /g)) deve(false, `link dentro de link: ${m[0].slice(0, 80)}`);
@@ -171,7 +173,7 @@ for (const [f, h] of Object.entries(html)) {
 {
   const cabecalhos = fs.readFileSync(path.join(dist, '_headers'), 'utf8'), regras = {};
   let rota = ''; for (const l of cabecalhos.split('\n')) if (/^\S/.test(l)) { rota = l.trim(); regras[rota] = regras[rota] ?? {}; } else if (l.trim()) { const [n, v] = l.trim().split(/:\s(.*)/); regras[rota][n] = v ?? ''; }
-  const ler = csp => Object.fromEntries((csp ?? '').split(';').map(x => x.trim().split(/ (.*)/))), BASE = { 'default-src': "'self'", 'script-src': "'self'", 'style-src': "'self' 'unsafe-inline'", 'img-src': "'self' data:", 'font-src': "'self'", 'connect-src': "'self'", 'object-src': "'none'", 'base-uri': "'none'", 'frame-ancestors': "'self'", 'form-action': "'none'" };
+  const ler = csp => Object.fromEntries((csp ?? '').split(';').map(x => x.trim().split(/ (.*)/))), BASE = { 'default-src': "'self'", 'script-src': "'self'", 'style-src': "'self' 'unsafe-inline'", 'img-src': "'self' data:", 'font-src': "'self'", 'connect-src': "'self'", 'frame-src': 'https://www.google.com', 'object-src': "'none'", 'base-uri': "'none'", 'frame-ancestors': "'self'", 'form-action': "'none'" };
   const confere = (r, extra = {}) => {
     const d = ler(regras[r]?.['Content-Security-Policy']);
     for (const [k, v] of Object.entries(BASE)) { const certo = [v, ...(extra[k] ?? [])].join(' '); if (d[k] !== certo) erros.push(`_headers ${r}: ${k} deve ser ${certo}`); }
@@ -206,9 +208,19 @@ for (const [f, h] of Object.entries(html)) {
   for (const c of ['trilho', 'anos']) if (new RegExp(`class="${c}[ "]`).test(h) && !h.includes(`.${c}{`)) erros.push(`${f}: usa .${c} sem o estilo`);
   deve(!h.includes('.trilho{') || /class="trilho"/.test(h), 'estilo da linha do tempo em página que não a utiliza');
 }
+// Endereço, horário e dados estruturados iguais em todo o site, e avaliação só por convite, sem nota nem depoimento
+for (const [f, h] of Object.entries(html)) {
+  const rodape = h.match(/<footer[\s\S]*<\/footer>/)?.[0] ?? '';
+  if (![local.LOGRADOURO, local.BAIRRO, local.CEP, local.HORARIO].every(x => rodape.includes(x))) erros.push(`${f}: rodapé sem endereço ou horário completos`);
+  if (/Avenida Prudente|13\.309/.test(h)) erros.push(`${f}: endereço escrito de outra forma`);
+  if (/aggregateRating|"Review"|ratingValue/.test(h)) erros.push(`${f}: nota ou depoimento nos dados estruturados`);
+}
 // Transparência: rastreadores inativos, nenhuma promessa de conformidade e política identificada como minuta até a aprovação
 for (const [f, h] of Object.entries(html)) {
-  if (/<(script|iframe|img)[^>]*\ssrc="(https?:)?\/\//.test(h) || /googletagmanager|google-analytics|connect\.facebook|\b(gtag|fbq)\(/.test(h)) erros.push(`${f}: rastreador ou recurso externo ativo (veja docs/matriz-privacidade.md)`);
+  const quadros = h.match(/<iframe[^>]*>/g) ?? [];
+  if (quadros.length !== (f === 'index.html' ? 1 : 0)) erros.push(`${f}: o mapa deve aparecer uma vez, só na página inicial`);
+  for (const q of quadros) if (!q.includes(`src="${local.MAPA}"`) || !/\stitle="[^"]{10,}"/.test(q) || !/\sloading="lazy"/.test(q)) erros.push(`${f}: mapa diferente do configurado, sem title ou sem loading="lazy"`);
+  if (/<(script|iframe|img)[^>]*\ssrc="(https?:)?\/\//.test(quadros.reduce((t, q) => t.replace(q, ''), h)) || /googletagmanager|google-analytics|connect\.facebook|\b(gtag|fbq)\(/.test(h)) erros.push(`${f}: rastreador ou recurso externo ativo (veja docs/matriz-privacidade.md)`);
   if (/(conformidade com|adequad[oa] à|de acordo com|cumpre) a? ?(LGPD|Lei Geral de Proteção)|100% segur|totalmente segur/i.test(h)) erros.push(`${f}: declaração de conformidade sem validação jurídica`);
 }
 const politica = html['privacidade.html'] ?? '', minuta = dados['privacidade.html']?.situacao !== 'aprovada';
@@ -221,7 +233,7 @@ for (const [f, h] of Object.entries(html)) {
   for (const m of h.matchAll(/<a [^>]*href="(https?:\/\/[^"]+)"[^>]*>/g)) {
     const { host, protocol } = new URL(m[1]);
     if (m[1].startsWith(cfg.dominio.replace(/\/+$/, '') + '/')) continue;
-    if (protocol !== 'https:' || !/(^|\.)(jus|leg|gov)\.br$|^(wa\.me|share\.google|maps\.app\.goo\.gl|g\.page|g\.co|(www|maps|policies)\.google\.com|google\.com|www\.(instagram|whatsapp|cloudflare)\.com)$/.test(host)) erros.push(`${f}: link externo que não é fonte oficial nem serviço declarado: ${m[1]}`);
+    if (protocol !== 'https:' || !/(^|\.)(jus|leg|gov)\.br$|^(wa\.me|share\.google|maps\.app\.goo\.gl|g\.page|g\.co|(www|maps|policies)\.google\.com|google\.com|search\.google\.com|waze\.com|www\.(instagram|whatsapp|cloudflare)\.com)$/.test(host)) erros.push(`${f}: link externo que não é fonte oficial nem serviço declarado: ${m[1]}`);
     if (!/target="_blank" rel="noopener/.test(m[0])) erros.push(`${f}: link externo sem noopener: ${m[1]}`);
   }
   if (/reviewedBy|dateModified|(texto|conteúdo|página|juridicamente) revisad|revisão jurídica (em|por|:)/i.test(h)) erros.push(`${f}: revisor ou data de revisão sem confirmação`);

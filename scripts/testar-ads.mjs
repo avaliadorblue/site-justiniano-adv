@@ -34,6 +34,9 @@ function montar(nome, ads, { aprovada = true } = {}) {
 const lerPag = (s, p) => fs.readFileSync(path.join(s.dist, p + '.html'), 'utf8');
 const configDe = h => JSON.parse(h.match(/id="medicao-config"[^>]*>([^<]*)</)?.[1] ?? 'null');
 
+/** O quadro do mapa, só de www.google.com, vale com ou sem anúncios */
+const semMapa = csp => { assert.match(csp, /frame-src https:\/\/www\.google\.com;/); return csp.replaceAll(' frame-src https://www.google.com;', ''); };
+
 /* ---------- Site servido por interceptação no host verdadeiro, com a CSP de dist/_headers ---------- */
 function cspDe(dist, caminho) {
   let csp = '', regra = '';
@@ -73,6 +76,7 @@ async function visitante(cenario, { host = HOST, bloqueador = false, js = true, 
       return r.fulfill({ status, body: fs.readFileSync(arq), headers: { 'content-type': tipo ?? 'application/octet-stream', 'content-security-policy': cspDe(dist, u.pathname), 'referrer-policy': 'strict-origin-when-cross-origin' } });
     }
     if (u.hostname === 'wa.me') { v.contatos.push(u.href); return r.fulfill({ contentType: 'text/html', body: '<title>interceptado</title>' }); }
+    if (u.href.startsWith('https://www.google.com/maps/embed?')) return r.fulfill({ contentType: 'text/html', body: '<title>mapa simulado</title>' }); // o mapa não é publicidade
     v.externas.push({ url: u.href, host: u.hostname, caminho: u.pathname, q: Object.fromEntries(u.searchParams), referer: r.request().headers().referer ?? '' });
     if (bloqueador) return r.abort('blockedbyclient');
     if (u.pathname === '/gtag/js') return r.fulfill({ contentType: 'text/javascript', body: SDK_GOOGLE });
@@ -123,7 +127,7 @@ test('site entregue: anúncios desligados, IDs vazios e nenhum código de public
   const dist = path.join(RAIZ, 'dist');
   assert.ok(!fs.readdirSync(path.join(dist, 'assets')).some(f => f.startsWith('medicao')));
   for (const p of PAGINAS) assert.doesNotMatch(fs.readFileSync(path.join(dist, p + '.html'), 'utf8'), /id="consentimento|medicao-config|gtag|fbevents/);
-  assert.doesNotMatch(fs.readFileSync(path.join(dist, '_headers'), 'utf8'), /google|facebook/);
+  assert.doesNotMatch(semMapa(fs.readFileSync(path.join(dist, '_headers'), 'utf8')), /google|facebook/);
 });
 test('CAMPANHAS.md: 11 destinos com o H1 e as âncoras que estão no site', () => {
   const linhas = fs.readFileSync(path.join(RAIZ, 'CAMPANHAS.md'), 'utf8').split('\n').filter(l => l.startsWith('| ' + SITE + '/')).map(l => l.split('|').map(c => c.trim()));
@@ -159,7 +163,7 @@ for (const [nome, ads, aviso, google, meta] of [
   if (nome.startsWith('rótulo ausente')) assert.equal(c.google.telefone, '');
 });
 test('CSP mínima: por página e por fornecedor', () => {
-  const c = (s, p) => cspDe(s.dist, rota(p));
+  const c = (s, p) => semMapa(cspDe(s.dist, rota(p)));
   for (const p of ['404', 'privacidade']) assert.doesNotMatch(c(ambos, p), /https:/);
   assert.match(c(ambos, 'index'), /googletagmanager.*facebook/);
   assert.equal(c(ambos, 'inventario'), c(ambos, 'index')); assert.doesNotMatch(c(soGoogle, 'inventario'), /facebook/);
@@ -200,7 +204,7 @@ for (const p of PAGINAS) test(`rota ${p}`, () => com(ambos, {}, async v => {
   assert.equal(v.sdk('meta'), 1);
   for (const e of v.google()) assert.deepEqual([e.q.url, e.q.ref, e.q.titulo, e.referer], [SITE + '/', '', 'Site', SITE + '/']);
   if (p !== 'index') assert.doesNotMatch(JSON.stringify(v.externas.filter(e => !/facebook/.test(e.host))), new RegExp(p), 'o tema não vai ao Google');
-  assert.deepEqual(v.contatos.map(u => u.replace(/\/$/, '')), Array(2).fill('https://wa.me/551148133970'));
+  assert.deepEqual(v.contatos.map(u => u.replace(/\/$/, '')), Array(2).fill(`https://wa.me/551148133970?text=${encodeURIComponent(JSON.parse(fs.readFileSync(path.join(RAIZ, 'site.config.json'), 'utf8')).mensagemWhatsApp)}`));
 }));
 
 /* ---------- Escolhas ---------- */

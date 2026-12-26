@@ -19,7 +19,8 @@ Alternativa sem terminal: no painel da Cloudflare, criar um projeto do Pages por
 
 | O quê | Onde |
 |---|---|
-| Número do WhatsApp, telefone exibido, Instagram, perfil no Google e domínio | `site.config.json` |
+| WhatsApp e mensagem padrão, telefone, endereço, horário, cidades atendidas, mapa, avaliações, Instagram, perfil no Google e domínio | `site.config.json` (conferido por `scripts/local.mjs`) |
+| Localização, mapa e convite para avaliar (página inicial) | `src/parciais/localizacao.html` |
 | Aviso, "Abrir WhatsApp" e "Ligar" (único link direto do WhatsApp) | `src/parciais/aviso-contato.html` |
 | Texto ao lado do contato e rascunho opcional | `src/parciais/editor.html` |
 | Barra "Contato rápido" (celular) e botão redondo | `src/parciais/contato-rapido.html` |
@@ -44,7 +45,7 @@ A variável de ambiente `WHATSAPP_NUMERO`, se definida no build, substitui só o
 
 ## Privacidade
 
-O link do WhatsApp leva só o número: sem mensagem, assunto ou página de origem. Nos fontes, use `{{CONTATO}}` nos atalhos; `{{WA}}` só é aceito em `aviso-contato.html` e `aviso-whatsapp.html`, junto do aviso.
+O link do WhatsApp leva o número e uma mensagem padrão, igual em todas as páginas (`mensagemWhatsApp`): nunca o relato, o assunto da página ou a origem. O build recusa qualquer outro texto. Nos fontes, use `{{CONTATO}}` nos atalhos; `{{WA}}` só é aceito em `aviso-contato.html` e `aviso-whatsapp.html`, junto do aviso.
 
 O rascunho é opcional, não tem formulário nem nome de campo, não é gravado e só vai para a área de transferência quando a pessoa toca em "Copiar texto". Depois do envio, o WhatsApp e o escritório tratam a mensagem.
 
@@ -125,7 +126,7 @@ Links, telefone, navegação e FAQ funcionam direto do HTML. O menu vira um `det
 
 ## Segurança
 
-`src/_headers` define a política de conteúdo (CSP): só scripts, fontes, imagens e conexões do próprio site. A exceção `'unsafe-inline'` vale apenas para estilos. Não escreva `<script>` nem `onclick` nas páginas: a política bloqueia, e o build recusa.
+`src/_headers` define a política de conteúdo (CSP): só scripts, fontes, imagens e conexões do próprio site, e quadros só de `www.google.com`, para o mapa da inicial. A exceção `'unsafe-inline'` vale apenas para estilos. Não escreva `<script>` nem `onclick` nas páginas: a política bloqueia, e o build recusa.
 
 Se a Cloudflare injetar algo pelo painel (Web Analytics, Zaraz, ofuscação de e-mail, Rocket Loader), a política também bloqueia. Decida antes se o serviço é necessário e aprovado; só então ajuste a política. Os anúncios, quando aprovados e ligados, acrescentam no build só os domínios necessários, página por página.
 

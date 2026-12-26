@@ -54,7 +54,7 @@ reprova('sitemap incompleto', 'dist/sitemap.xml', h => h.replace(/ {2}<url>.*inv
 reprova('robots bloqueando o site', 'dist/robots.txt', h => h.replace('Allow: /', 'Disallow: /'), /robots\.txt/);
 reprova('404 indexável', 'dist/404.html', h => h.replace('content="noindex"', 'content="index"'), /404 deve ter noindex/);
 // Contato, privacidade e medição
-reprova('mensagem no link do WhatsApp', 'dist/inventario.html', h => h.replace(/(wa\.me\/\d+)"/, '$1?text=Ol%C3%A1"'), /link do WhatsApp com texto ou parâmetro/);
+reprova('mensagem no link do WhatsApp', 'dist/inventario.html', h => h.replace(/(wa\.me\/\d+)\?text=[^"]*"/, '$1?text=Ol%C3%A1"'), /link do WhatsApp com texto ou parâmetro/);
 reprova('link do WhatsApp escrito à mão', 'src/parciais/contato.html', s => s + '<a href="https://wa.me/5511">x</a>', /use \{\{WA\}\}/);
 reprova('link direto fora do aviso, na fonte', 'src/parciais/contato.html', s => s + '<a href="{{WA}}">x</a>', /link direto do WhatsApp fora do aviso/);
 reprova('link direto longe do aviso, na página', 'dist/usucapiao.html', h => h.replace('</footer>', h.match(/<a href="https:\/\/wa\.me[^>]*>/)[0] + 'x</a></footer>'), /longe do aviso/);
@@ -113,4 +113,18 @@ for (const [nome, trecho, msg] of [['recurso ausente', '<img src="/assets/fachad
     fs.rmSync(copia, { recursive: true, force: true });
     assert.equal(r.ok, false);
     assert.match(r.saida, msg);
+  });
+
+// Localização: mapa único, endereço igual em todo o site e nenhuma nota inventada
+reprova('mapa repetido', 'dist/index.html', h => h.replace(/<iframe[\s\S]*?<\/iframe>/, m => m + m), /o mapa deve aparecer uma vez/);
+reprova('mapa em página de tema', 'dist/inventario.html', noCorpo('<iframe src="https://www.google.com/maps/embed?pb=x" title="Mapa do escritório" loading="lazy"></iframe>'), /o mapa deve aparecer uma vez/);
+reprova('quadro de outro endereço', 'dist/index.html', h => h.replace('https://www.google.com/maps/embed?', 'https://exemplo.invalid/maps/embed?'), /mapa diferente do configurado/);
+reprova('mapa sem title', 'dist/index.html', h => h.replace(/ title="Mapa[^"]*"/, ''), /sem title/);
+reprova('endereço escrito de outra forma', 'dist/usucapiao.html', noCorpo('<p>Avenida Prudente de Moraes</p>'), /endereço escrito de outra forma/);
+reprova('nota nos dados estruturados', 'dist/index.html', h => h.replace('"geo":', '"aggregateRating": {"ratingValue": 5}, "geo":'), /nota ou depoimento/);
+for (const [campo, valor, msg] of [['latitude', 23.28, /fora do Brasil/], ['googlePlaceId', 'abc', /googlePlaceId/], ['mapaIncorporado', 'https://exemplo.invalid/', /Incorporar um mapa/], ['horario', { abre: '18:00', fecha: '09:00', texto: '18h00 09h00' }, /"horario"/]])
+  test(`build recusa ${campo} inválido`, () => {
+    const c = arq('site.config.json'), antes = fs.readFileSync(c, 'utf8');
+    try { fs.writeFileSync(c, JSON.stringify({ ...JSON.parse(antes), [campo]: valor })); const r = rodar('build.mjs', dir); assert.equal(r.ok, false); assert.match(r.saida, msg); }
+    finally { fs.writeFileSync(c, antes); assert.ok(rodar('build.mjs', dir).ok); }
   });

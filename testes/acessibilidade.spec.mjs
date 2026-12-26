@@ -52,6 +52,7 @@ for (const p of PAGINAS) test.describe(p.nome, () => {
             const e = document.activeElement;
             if (!e || e === document.body) return null;
             window.__focados.add(e);
+            if (e.tagName === 'IFRAME') return { visivel: true, contorno: true }; // o foco está dentro do mapa, outro documento
             const q = e.getBoundingClientRect(), s = getComputedStyle(e), barra = [...document.querySelectorAll('.barra')].find(x => x.checkVisibility());
             const fixo = e.closest('header,.contato-rapido,[href="#conteudo"]');
             const topo = fixo ? -1 : document.querySelector('header').getBoundingClientRect().bottom, base = fixo ? innerHeight + 1 : barra ? barra.getBoundingClientRect().top : innerHeight;

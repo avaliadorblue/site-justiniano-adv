@@ -87,7 +87,7 @@ test.use({ errosEsperados: { lista: [/Content Security Policy.*script/i, /Conten
 test('cabeçalhos, CSP e cache', async ({ request, page }) => {
   const r = await request.get('/');
   expect(r.headers()).toMatchObject({ 'x-content-type-options': 'nosniff', 'x-frame-options': 'SAMEORIGIN', 'referrer-policy': 'strict-origin-when-cross-origin' });
-  const csp = "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'none'; frame-ancestors 'self'; form-action 'none'";
+  const csp = "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self'; frame-src https://www.google.com; object-src 'none'; base-uri 'none'; frame-ancestors 'self'; form-action 'none'";
   for (const p of PAGINAS) expect((await request.get(p.rota)).headers()['content-security-policy'], p.rota).toBe(csp);
   await page.goto('/');
   // A política é aplicada de verdade: script embutido e conexão externa são barrados

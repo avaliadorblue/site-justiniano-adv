@@ -95,7 +95,7 @@
     <section id="whatsapp" class="grid gap-4 border-t border-verde/20 py-10 lg:grid-cols-12 lg:gap-16">
       <h2 class="font-titulo text-3xl font-semibold leading-tight text-verde lg:col-span-4">Quando você abre o WhatsApp</h2>
       <div class="space-y-4 lg:col-span-8">
-        <p>O link leva ao WhatsApp só o número do escritório. Não inclui mensagem pronta, o assunto da página nem o seu rascunho.</p>
+        <p>O link leva ao WhatsApp o número do escritório e uma mensagem padrão, igual em todas as páginas: “{{MENSAGEM}}” Você pode mudar o texto antes de enviar. O link não inclui o endereço da página nem o seu rascunho.</p>
         <p>Ao abrir o link, o WhatsApp também recebe dados técnicos da conexão, como o endereço IP e o tipo de navegador. Isso acontece antes mesmo de você enviar a mensagem.</p>
         <p>O WhatsApp trata esses dados segundo as próprias regras, na <a href="https://www.whatsapp.com/legal/privacy-policy?lang=pt_BR" target="_blank" rel="noopener" class="font-medium text-verde underline underline-offset-4">política de privacidade do serviço</a>.</p>
       </div>
@@ -145,15 +145,16 @@
 {{/meta}}<p class="mt-3">O texto do rascunho, nomes e telefones não são enviados às plataformas pelo site. Esta página e a página de erro nunca carregam código de publicidade.</p>
 <p class="mt-3">Para mudar de ideia, use “Rever preferências”, no rodapé. A partir daí, o site para de enviar avisos e apaga os cookies de publicidade que consegue alcançar. Isso não apaga o que as plataformas já receberam: para isso, use os controles da sua conta em cada uma ou fale com o escritório.</p>
 <p class="mt-3">Prazo de guarda nas plataformas, países de destino e base da transferência internacional: <strong data-pendente class="font-semibold text-tinta">a confirmar pelo responsável</strong>.</p>{{/anuncios}}</dd></div>
-          <div><dt class="font-semibold text-tinta">Transferência internacional</dt><dd class="mt-1">Cloudflare e WhatsApp são serviços internacionais e podem tratar dados fora do Brasil, conforme as próprias políticas.</dd></div>
-          <div><dt class="font-semibold text-tinta">Links externos</dt><dd class="mt-1">Instagram, Google e mapa só recebem dados do seu acesso quando você toca no link, e seguem as próprias regras.</dd></div>
+          <div><dt class="font-semibold text-tinta">Transferência internacional</dt><dd class="mt-1">Cloudflare, WhatsApp e Google são serviços internacionais e podem tratar dados fora do Brasil, conforme as próprias políticas.</dd></div>
+          <div><dt class="font-semibold text-tinta">Links externos</dt><dd class="mt-1">Instagram, Waze e os links do Google só recebem dados do seu acesso quando você toca neles, e seguem as próprias regras.</dd></div>
+          <div><dt class="font-semibold text-tinta">Mapa do Google</dt><dd class="mt-1">Na página inicial, há um mapa incorporado. Ele é carregado quando a área de contato se aproxima da tela, sem depender de um toque. Nesse momento, o Google recebe dados técnicos da conexão, como o endereço IP, e o endereço do site, e pode usar cookies próprios. As outras páginas não têm mapa. Veja a <a href="https://policies.google.com/privacy?hl=pt-BR" target="_blank" rel="noopener" class="font-medium text-verde underline underline-offset-4">política do Google</a>.</dd></div>
         </dl>
       </div>
     </section>
     <section id="responsavel" class="grid gap-4 border-t border-verde/20 py-10 lg:grid-cols-12 lg:gap-16">
       <h2 class="font-titulo text-3xl font-semibold leading-tight text-verde lg:col-span-4">Quem responde pelos dados</h2>
       <div class="space-y-4 lg:col-span-8">
-        <p>Este site é da Justiniano Advocacia e Consultoria. O advogado responsável é Diego Justiniano da Silva, OAB/SP nº&nbsp;376.601, com atendimento na Avenida Prudente de Moraes, 1092, Jardim do Estádio, Itu/SP, CEP 13.309-300.</p>
+        <p>Este site é da Justiniano Advocacia e Consultoria. O advogado responsável é Diego Justiniano da Silva, OAB/SP nº&nbsp;376.601, com atendimento na {{ENDERECO}}.</p>
       </div>
     </section>
     <section id="prazo" class="grid gap-4 border-t border-verde/20 py-10 lg:grid-cols-12 lg:gap-16">

@@ -65,17 +65,17 @@ test('trocar o domínio atualiza o texto e o link do contato', () => com(
   passa(() => assert.match(leia('dist/index.html'), /href="https:\/\/exemplo\.adv\.br\/">exemplo\.adv\.br<\/a>/))));
 test('WHATSAPP_NUMERO muda só o WhatsApp; o telefone de voz continua o do site.config.json', () => com({}, TUDO, passa(() => {
   const h = leia('dist/index.html'), rodape = h.match(/<footer[\s\S]*<\/footer>/)[0];
-  assert.deepEqual([...new Set(h.match(/https:\/\/wa\.me\/[^"]*/g))], ['https://wa.me/5511900000000']);
+  assert.deepEqual([...new Set(h.match(/https:\/\/wa\.me\/[^"]*/g))], [`https://wa.me/5511900000000?text=${encodeURIComponent(JSON.parse(leia('site.config.json')).mensagemWhatsApp)}`]);
   assert.ok(rodape.includes('(11) 90000-0000') && rodape.includes('href="tel:+551148133970"') && rodape.includes('(11) 4813-3970'));
 }), { WHATSAPP_NUMERO: '+55 (11) 90000-0000' }));
-test('mensagem somada ao link do WhatsApp na fonte', () => com({ 'src/parciais/aviso-contato.html': s => s.replace('{{WA}}', '{{WA}}?text=Ol%C3%A1') }, TUDO, falha(/link do WhatsApp com texto ou parâmetro/)));
+test('mensagem somada ao link do WhatsApp na fonte', () => com({ 'src/parciais/aviso-contato.html': s => s.replace('{{WA}}', '{{WA}}%20Ol%C3%A1') }, TUDO, falha(/link do WhatsApp com texto ou parâmetro/)));
 
 // Verificador: cada erro é colocado direto na saída da cópia
 const D = 'dist/inventario.html';
 for (const [nome, mudancas, msg] of [
   ['link para página ausente', { [D]: noRodape('<a href="/ausente">x</a>') }, /destino inexistente \/ausente/],
   ['srcset com arquivo ausente', { [D]: noRodape('<img alt="" src="/compartilhamento.jpg" srcset="/compartilhamento.jpg 1x, /assets/ausente.webp 2x">') }, /srcset com recurso inexistente/],
-  ['link do WhatsApp com consulta', { [D]: h => h.replace(/(wa\.me\/\d+)"/, '$1?text=oi"') }, /link do WhatsApp com texto ou parâmetro/],
+  ['link do WhatsApp com consulta', { [D]: h => h.replace(/(wa\.me\/\d+)\?text=[^"]*"/, '$1?text=oi"') }, /link do WhatsApp com texto ou parâmetro/],
   ['href vazio', { [D]: noRodape('<a href="">x</a>') }, /href ou src vazio/],
   ['href só com "#"', { [D]: noRodape('<a href="#">x</a>') }, /href ou src vazio/],
   ['fragmento de SVG ausente', { [D]: noRodape('<svg><use href="#nada"/></svg>') }, /símbolo de SVG inexistente|âncora inexistente/],

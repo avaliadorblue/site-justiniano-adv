@@ -77,14 +77,14 @@ export const test = original.extend({
 });
 export { expect };
 
-export const URL_WHATSAPP = `https://wa.me/${NUMERO}`;
+export const URL_WHATSAPP = `https://wa.me/${NUMERO}?text=${encodeURIComponent(CFG.mensagemWhatsApp)}`;
 
 /** Toca no link, confere a nova aba interceptada e a fecha. Nada além do número pode sair. */
 export async function abrirWhatsapp(page, link, opcoes) {
   const [aba] = await Promise.all([page.context().waitForEvent('page'), link.click(opcoes)]);
   await aba.waitForLoadState().catch(() => {});
   const url = aba.url() === 'about:blank' || aba.url().startsWith('chrome-error') ? await link.getAttribute('href') : aba.url();
-  expect(url, 'só o número, sem consulta').toBe(URL_WHATSAPP);
+  expect(url, 'só o número e a mensagem padrão, sem consulta').toBe(URL_WHATSAPP);
   expect(await aba.evaluate(() => window.opener), 'a nova aba não controla o site').toBeNull();
   await aba.close();
 }

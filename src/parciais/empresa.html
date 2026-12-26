@@ -9,13 +9,17 @@
   "telephone": "{{TEL_LINK}}",
   "address": {
     "@type": "PostalAddress",
-    "streetAddress": "Avenida Prudente de Moraes, 1092 - Jardim do Estádio",
-    "addressLocality": "Itu",
-    "addressRegion": "SP",
-    "postalCode": "13309-300",
+    "streetAddress": "{{LOGRADOURO}} - {{BAIRRO}}",
+    "addressLocality": "{{CIDADE}}",
+    "addressRegion": "{{UF}}",
+    "postalCode": "{{CEP}}",
     "addressCountry": "BR"
   },
+  "geo": { "@type": "GeoCoordinates", "latitude": {{LATITUDE}}, "longitude": {{LONGITUDE}} },
+  "hasMap": "https://www.google.com/maps/search/?api=1&query={{LATITUDE}},{{LONGITUDE}}&query_place_id={{PLACE_ID}}",
+  "openingHoursSpecification": { "@type": "OpeningHoursSpecification", "dayOfWeek": ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday"], "opens": "{{ABRE}}", "closes": "{{FECHA}}" },
+  "knowsAbout": ["Direito Imobiliário", "Regularização de Imóveis"],
   "employee": { "@type": "Person", "@id": "{{SITE}}/#advogado", "name": "Diego Justiniano da Silva", "jobTitle": "Advogado", "identifier": "OAB/SP 376.601" },
-  "areaServed": { "@type": "Country", "name": "Brasil" }
+  "areaServed": [{{CIDADES_JSON}}, { "@type": "AdministrativeArea", "name": "Região de Itu/SP" }, { "@type": "Country", "name": "Brasil" }]
 }
 </script>

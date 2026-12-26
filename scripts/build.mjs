@@ -6,6 +6,7 @@ import postcss from 'postcss';
 import tailwind from 'tailwindcss';
 import { transform } from 'esbuild';
 import temaTailwind from '../tailwind.config.cjs';
+import { lerLocal } from './local.mjs';
 import { destinosCsp, lerAnuncios, VALIDADE_DIAS } from './anuncios.mjs';
 
 const raiz = path.resolve(import.meta.dirname, '..');
@@ -25,6 +26,7 @@ if (!/^https:\/\/(share\.google|maps\.app\.goo\.gl|g\.page|g\.co|(www\.)?google\
 const telDigitos = cfg.telefoneExibido.replace(/\D/g, '');
 if (!/^[1-9]{2}\d{8,9}$/.test(telDigitos)) throw new Error(`Telefone inválido: "${cfg.telefoneExibido}". Exemplo: (11) 4813-3970`);
 const telLink = '+55' + telDigitos;
+const local = lerLocal(cfg, whatsapp);
 const whatsappExibido = whatsapp.replace(/^55(..)(\d+)(\d{4})$/, '($1) $2-$3'); // pode ser diferente do telefone de voz
 
 // Atos oficiais citados nas páginas, com {{ATO chave|texto}}. Só entra endereço oficial conferido: docs/revisao-juridica.md
@@ -119,7 +121,7 @@ await Promise.all(paginas.map(async arq => {
   }
   h = h
     .replaceAll('{{PAGINA}}', chave).replaceAll('{{TIPO_PAGINA}}', tipo).replaceAll('{{CONTATO}}', tipo === 'institucional' ? '/#contato-direto' : '#contato-direto').replaceAll('{{MEDICAO_JSON}}', () => medicaoJson(tipo)).replaceAll('{{DIAS_ESCOLHA}}', String(VALIDADE_DIAS)).replaceAll('{{FORNECEDORES}}', [ads.google && 'o Google', ads.meta && 'a Meta'].filter(Boolean).join(' e '))
-    .replaceAll('{{WA}}', `https://wa.me/${whatsapp}`)
+    .replace(/\{\{([A-Z_]+)\}\}/g, (tudo, k) => local[k] ?? tudo)
     .replaceAll('{{WAICON}}', ler('parciais', 'icone-whatsapp.txt').trim())
     .replaceAll('{{WHATSAPP_EXIBIDO}}', whatsappExibido).replaceAll('{{TELEFONE}}', cfg.telefoneExibido)
     .replaceAll('{{GOOGLE}}', google.replace(/&(?!amp;)/g, '&amp;')).replaceAll('{{GOOGLE_JSON}}', () => jsonLd(google.replace(/&amp;/g, '&')).slice(1, -1)).replaceAll('{{INSTAGRAM}}', instagram).replaceAll('{{TEL_LINK}}', telLink).replaceAll('{{HOST}}', new URL(site).hostname).replaceAll('{{SITE}}', site)

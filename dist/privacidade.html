@@ -31,14 +31,18 @@
   "telephone": "+551148133970",
   "address": {
     "@type": "PostalAddress",
-    "streetAddress": "Avenida Prudente de Moraes, 1092 - Jardim do Estádio",
+    "streetAddress": "Av. Prudente de Moraes, 1092 - Jardim do Estádio",
     "addressLocality": "Itu",
     "addressRegion": "SP",
     "postalCode": "13309-300",
     "addressCountry": "BR"
   },
+  "geo": { "@type": "GeoCoordinates", "latitude": -23.282618, "longitude": -47.28912 },
+  "hasMap": "https://www.google.com/maps/search/?api=1&query=-23.282618,-47.28912&query_place_id=ChIJIX2Pny1Rz5QRO1H8YVtcjf0",
+  "openingHoursSpecification": { "@type": "OpeningHoursSpecification", "dayOfWeek": ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday"], "opens": "09:00", "closes": "18:00" },
+  "knowsAbout": ["Direito Imobiliário", "Regularização de Imóveis"],
   "employee": { "@type": "Person", "@id": "https://www.justiniano.adv.br/#advogado", "name": "Diego Justiniano da Silva", "jobTitle": "Advogado", "identifier": "OAB/SP 376.601" },
-  "areaServed": { "@type": "Country", "name": "Brasil" }
+  "areaServed": [{"@type":"City","name":"Itu","containedInPlace":{"@type":"State","name":"São Paulo"}}, {"@type":"City","name":"Salto","containedInPlace":{"@type":"State","name":"São Paulo"}}, {"@type":"City","name":"Indaiatuba","containedInPlace":{"@type":"State","name":"São Paulo"}}, { "@type": "AdministrativeArea", "name": "Região de Itu/SP" }, { "@type": "Country", "name": "Brasil" }]
 }
 </script>
 
@@ -110,7 +114,7 @@
     <section id="whatsapp" class="grid gap-4 border-t border-verde/20 py-10 lg:grid-cols-12 lg:gap-16">
       <h2 class="font-titulo text-3xl font-semibold leading-tight text-verde lg:col-span-4">Quando você abre o WhatsApp</h2>
       <div class="space-y-4 lg:col-span-8">
-        <p>O link leva ao WhatsApp só o número do escritório. Não inclui mensagem pronta, o assunto da página nem o seu rascunho.</p>
+        <p>O link leva ao WhatsApp o número do escritório e uma mensagem padrão, igual em todas as páginas: “Olá, gostaria de agendar uma consulta sobre Direito Imobiliário / Regularização de Imóveis.” Você pode mudar o texto antes de enviar. O link não inclui o endereço da página nem o seu rascunho.</p>
         <p>Ao abrir o link, o WhatsApp também recebe dados técnicos da conexão, como o endereço IP e o tipo de navegador. Isso acontece antes mesmo de você enviar a mensagem.</p>
         <p>O WhatsApp trata esses dados segundo as próprias regras, na <a href="https://www.whatsapp.com/legal/privacy-policy?lang=pt_BR" target="_blank" rel="noopener" class="font-medium text-verde underline underline-offset-4">política de privacidade do serviço</a>.</p>
       </div>
@@ -155,15 +159,16 @@
           <div><dt class="font-semibold text-tinta">Hospedagem do site</dt><dd class="mt-1">O site foi preparado para ficar hospedado na Cloudflare. Para entregar qualquer página, a hospedagem recebe dados técnicos da conexão, como endereço IP, navegador, página pedida e horário. A finalidade é exibir o site e mantê-lo em funcionamento. A Cloudflare trata esses registros conforme a própria <a href="https://www.cloudflare.com/privacypolicy/" target="_blank" rel="noopener" class="font-medium text-verde underline underline-offset-4">política de privacidade</a>.</dd></div>
           <div><dt class="font-semibold text-tinta">Atendimento</dt><dd class="mt-1">Começa quando você envia uma mensagem ou liga. Participam o escritório e o serviço que você escolheu, WhatsApp ou telefonia. A finalidade é responder ao seu pedido.</dd></div>
           <div><dt class="font-semibold text-tinta">Publicidade e medição</dt><dd class="mt-1">Não há código de publicidade ou de medição ativo neste site. O site está preparado para recebê-lo, mas ele só pode ser ligado depois de aprovação do escritório e de atualização deste aviso. Mesmo assim, ficará bloqueado até você aceitar, com a opção de recusar no mesmo destaque e de mudar de ideia depois. Recusar não impede o contato com o escritório.</dd></div>
-          <div><dt class="font-semibold text-tinta">Transferência internacional</dt><dd class="mt-1">Cloudflare e WhatsApp são serviços internacionais e podem tratar dados fora do Brasil, conforme as próprias políticas.</dd></div>
-          <div><dt class="font-semibold text-tinta">Links externos</dt><dd class="mt-1">Instagram, Google e mapa só recebem dados do seu acesso quando você toca no link, e seguem as próprias regras.</dd></div>
+          <div><dt class="font-semibold text-tinta">Transferência internacional</dt><dd class="mt-1">Cloudflare, WhatsApp e Google são serviços internacionais e podem tratar dados fora do Brasil, conforme as próprias políticas.</dd></div>
+          <div><dt class="font-semibold text-tinta">Links externos</dt><dd class="mt-1">Instagram, Waze e os links do Google só recebem dados do seu acesso quando você toca neles, e seguem as próprias regras.</dd></div>
+          <div><dt class="font-semibold text-tinta">Mapa do Google</dt><dd class="mt-1">Na página inicial, há um mapa incorporado. Ele é carregado quando a área de contato se aproxima da tela, sem depender de um toque. Nesse momento, o Google recebe dados técnicos da conexão, como o endereço IP, e o endereço do site, e pode usar cookies próprios. As outras páginas não têm mapa. Veja a <a href="https://policies.google.com/privacy?hl=pt-BR" target="_blank" rel="noopener" class="font-medium text-verde underline underline-offset-4">política do Google</a>.</dd></div>
         </dl>
       </div>
     </section>
     <section id="responsavel" class="grid gap-4 border-t border-verde/20 py-10 lg:grid-cols-12 lg:gap-16">
       <h2 class="font-titulo text-3xl font-semibold leading-tight text-verde lg:col-span-4">Quem responde pelos dados</h2>
       <div class="space-y-4 lg:col-span-8">
-        <p>Este site é da Justiniano Advocacia e Consultoria. O advogado responsável é Diego Justiniano da Silva, OAB/SP nº&nbsp;376.601, com atendimento na Avenida Prudente de Moraes, 1092, Jardim do Estádio, Itu/SP, CEP 13.309-300.</p>
+        <p>Este site é da Justiniano Advocacia e Consultoria. O advogado responsável é Diego Justiniano da Silva, OAB/SP nº&nbsp;376.601, com atendimento na Av. Prudente de Moraes, 1092 - Jardim do Estádio, Itu - SP, CEP 13309-300.</p>
       </div>
     </section>
     <section id="prazo" class="grid gap-4 border-t border-verde/20 py-10 lg:grid-cols-12 lg:gap-16">
@@ -208,7 +213,8 @@
       </div>
 
       <address class="space-y-5 not-italic lg:col-span-5">
-        <p><strong class="block font-semibold">Endereço</strong>Avenida Prudente de Moraes, 1092<br>Jardim do Estádio, Itu/SP<br>CEP 13.309-300<br><a class="inline-block py-1 underline decoration-claro underline-offset-4 hover:decoration-white" href="https://www.google.com/maps/search/?api=1&amp;query=Avenida+Prudente+de+Moraes+1092+Itu+SP+13309-300" target="_blank" rel="noopener">Ver no mapa</a><br><a class="inline-block py-1 underline decoration-claro underline-offset-4 hover:decoration-white" href="https://share.google/SQiHeMAWk85dvlHH9" target="_blank" rel="noopener">Perfil do escritório no Google</a></p>
+        <p><strong class="block font-semibold">Endereço</strong>Av. Prudente de Moraes, 1092<br>Jardim do Estádio, Itu - SP<br>CEP 13309-300<br><a class="inline-block py-1 underline decoration-claro underline-offset-4 hover:decoration-white" href="https://www.google.com/maps/dir/?api=1&amp;destination=Av.%20Prudente%20de%20Moraes%2C%201092%20-%20Jardim%20do%20Est%C3%A1dio%2C%20Itu%20-%20SP%2C%2013309-300&amp;destination_place_id=ChIJIX2Pny1Rz5QRO1H8YVtcjf0" target="_blank" rel="noopener noreferrer">Abrir rota no Google Maps</a><br><a class="inline-block py-1 underline decoration-claro underline-offset-4 hover:decoration-white" href="https://share.google/SQiHeMAWk85dvlHH9" target="_blank" rel="noopener">Perfil do escritório no Google</a></p>
+        <p><strong class="block font-semibold">Horário de atendimento</strong>Segunda a sexta, das 09h00 às 18h00</p>
         <p><strong class="block font-semibold">Ligar</strong><a class="inline-block py-1 underline decoration-claro underline-offset-4 hover:decoration-white" href="tel:+551148133970">(11) 4813-3970</a></p>
         <p><strong class="block font-semibold">WhatsApp</strong><a class="inline-block py-1 underline decoration-claro underline-offset-4 hover:decoration-white" href="/#contato-direto">(11) 4813-3970</a></p>
         <p><strong class="block font-semibold">Instagram</strong><a class="inline-flex items-center gap-2 py-1 underline decoration-claro underline-offset-4 hover:decoration-white" href="https://www.instagram.com/justinianoadvocacia/" target="_blank" rel="noopener" aria-label="Instagram do escritório: @justinianoadvocacia"><svg class="h-5 w-5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4.2"/><circle cx="17.2" cy="6.8" r="1.2" fill="currentColor" stroke="none"/></svg>@justinianoadvocacia</a></p>
