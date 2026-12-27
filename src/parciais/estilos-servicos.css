@@ -4,12 +4,6 @@
   #topo > .bg-suave a { position:relative; height:1.5rem; }
   #topo > .bg-suave a::after { content:""; position:absolute; inset:-6px 0; }
 
-  /* Barras de prazo: um traço por ano */
-  .anos { display:flex; gap:3px; }
-  .anos i { flex:1; height:1.5rem; background:#E3EAE5; }
-  .anos .fixo { background:#1E6B38; }
-  .anos .redutivel { background:#7BB638; }
-
   /* Comparativo: no celular, cada critério vira um bloco */
   .comparativo tbody tr + tr > * { border-top:1px solid rgba(30,107,56,.2); }
   .comparativo .destaque { background:#EAF3EC; color:#12301D; }

@@ -5,7 +5,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
 import { copiar, RAIZ, rodar } from '../testes/apoio/copia.mjs';
-import { lerPolitica } from './politica.mjs';
+import { lerPolitica, linhaRevisao } from './politica.mjs';
 
 let dir;
 const arq = p => path.join(dir, ...p.split('/')), leia = p => fs.readFileSync(arq(p), 'utf8'), PAG = 'src/paginas/inventario.html';
@@ -108,6 +108,29 @@ test('guarda de publicação: recusa a minuta e é o primeiro passo de "npm run 
   const { scripts } = JSON.parse(fs.readFileSync(path.join(RAIZ, 'package.json'), 'utf8')); // só confere o texto: nada é publicado
   assert.equal(scripts.deploy, 'node scripts/guarda-publicacao.mjs && npm run build && wrangler deploy');
   assert.doesNotMatch(scripts.build + scripts.preview, /guarda/);
+});
+
+// Revisão jurídica por página: nada aparece sem registro. Nome e data sintéticos, só nas cópias
+const revisada = revisao => h => h.replace(/^<!--pagina (.*)-->/, (_, j) => `<!--pagina ${JSON.stringify({ ...JSON.parse(j), revisao })}-->`);
+const REVISAO = { data: '2026-01-15', revisor: 'Pessoa de Teste' }, CADERNO = 'REVISAO-EDITORIAL.md', registro = '| [/inventario](x) | 2026-01-15 | Pessoa de Teste |\n';
+test('repositório: nenhuma página exibe revisor ou data, e o caderno tem uma linha por tema', () => {
+  const temas = fs.readdirSync(arq('src/paginas')).map(f => f.replace('.html', '')).filter(p => !['index', '404', 'privacidade'].includes(p));
+  for (const p of temas) assert.doesNotMatch(leia(`dist/${p}.html`), /<time|Revisão jurídica/);
+  const linhas = fs.readFileSync(path.join(RAIZ, CADERNO), 'utf8').split('\n').map(l => l.match(/^\| \[\/([\w-]+)\]\(/)?.[1]).filter(Boolean);
+  assert.deepEqual(linhas.sort(), temas.sort());
+});
+test('revisão registrada: data e revisor junto às fontes', () => com({ [PAG]: revisada(REVISAO), [CADERNO]: registro }, TUDO, passa(() => {
+  assert.match(leia('dist/inventario.html'), /Fontes oficiais citadas<\/h3><ul[\s\S]*?<\/ul><p[^>]*>Revisão jurídica: <time datetime="2026-01-15">15 de janeiro de 2026<\/time>, por Pessoa de Teste\.<\/p>/);
+  assert.doesNotMatch(leia('dist/usucapiao.html'), /<time/);
+})));
+test('revisão sem registro no caderno é recusada', () => com({ [PAG]: revisada(REVISAO) }, TUDO, falha(/revisão sem registro em REVISAO-EDITORIAL\.md/)));
+test('revisão com data ou revisor inválidos', () => {
+  const le = r => linhaRevisao({ revisao: r }, 'x', new Date('2026-03-10T01:00:00Z'));
+  assert.equal(linhaRevisao({}), '');
+  for (const d of ['2026-02-30', '10/03/2026', null, undefined]) assert.throws(() => le({ ...REVISAO, data: d }), /"revisao.data" inválida/);
+  assert.throws(() => le({ ...REVISAO, data: '2026-03-10' }), /no futuro/);
+  for (const r of ['', 'a', null, '<b>nome</b>']) assert.throws(() => le({ ...REVISAO, revisor: r }), /exige "revisor"/);
+  assert.throws(() => le(null), /exige "revisor"/);
 });
 
 // Verificador: cada erro é colocado direto na saída da cópia

@@ -108,7 +108,7 @@ async function visitante(cenario, { host = HOST, bloqueador = false, js = true, 
   v.passar = async dias => { for (; dias > 0; dias -= 20) await ctx.clock.fastForward(Math.min(dias, 20) * 864e5); }; // dispara os prazos; em etapas, pelo limite de 24 dias dos temporizadores
   v.escolher = async alvo => {
     if (['aceitar', 'recusar'].includes(alvo)) return v.page.click('#consentimento-' + alvo);
-    await v.page.click('#consentimento-personalizar'); await v.page.check('#consentimento-' + alvo); await v.page.click('#consentimento-salvar');
+    await v.page.check('#consentimento-' + alvo); await v.page.click('#consentimento-salvar');
   };
   return v;
 }
@@ -229,9 +229,7 @@ test('recusa: zero requisições e zero cookies, também na nova visita', () => 
 }));
 for (const f of ['google', 'meta']) test(`${f} apenas, com os dois disponíveis`, () => com(ambos, {}, async v => {
   await v.abrir('index');
-  await v.page.click('#consentimento-personalizar');
-  for (const x of ['google', 'meta']) assert.equal(await v.page.isChecked('#consentimento-' + x), false, 'começa desmarcado');
-  await v.page.click('#consentimento-personalizar');
+  for (const x of ['google', 'meta']) { assert.ok(await v.page.isVisible('#consentimento-' + x)); assert.equal(await v.page.isChecked('#consentimento-' + x), false, 'começa desmarcado'); }
   await v.escolher(f); await v.zap(); await v.tel(); await v.sossega();
   assert.deepEqual([v.sdk('google'), v.sdk('meta')], f === 'google' ? [1, 0] : [0, 1]);
   assert.deepEqual([v.google().length, v.meta().length], f === 'google' ? [2, 0] : [0, 3]);
@@ -460,7 +458,7 @@ for (const [largura, altura, fonte] of [[320, 568], [390, 800], [768, 1024], [14
   const m = await v.page.evaluate(() => {
     const c = i => document.getElementById(i).getBoundingClientRect(), p = c('consentimento'), b = document.querySelector('.barra').getBoundingClientRect(), t = document.getElementById('topo').getBoundingClientRect();
     return { fixo: getComputedStyle(document.getElementById('consentimento')).position === 'fixed', transborda: document.documentElement.scrollWidth - document.documentElement.clientWidth, cobreBarra: b.height > 0 && getComputedStyle(document.querySelector('.barra').closest('.rodape-fixo')).position !== 'static' && p.bottom > b.top + 1 && p.top < b.bottom, cobreTopo: p.top < t.bottom - 1 && p.bottom > t.top + 1,
-      botoes: ['aceitar', 'recusar', 'personalizar'].map(x => c('consentimento-' + x)).map(r => [Math.round(r.width), Math.round(r.height)]) };
+      botoes: ['aceitar', 'recusar', 'salvar'].map(x => c('consentimento-' + x)).map(r => [Math.round(r.width), Math.round(r.height)]) };
   });
   assert.ok(m.transborda <= 0, 'rolagem lateral'); if (m.fixo) assert.equal(m.cobreBarra, false, 'cobre a barra'); // em telas muito baixas ele é parte da página, e a barra passa por cima ao rolar assert.equal(m.cobreTopo, false, 'cobre o cabeçalho');
   for (const [w, h] of m.botoes) { assert.equal(w, m.botoes[0][0], 'mesma largura'); assert.ok(h >= 44); }
@@ -478,11 +476,24 @@ for (const [largura, altura, fonte] of [[320, 568], [390, 800], [768, 1024], [14
   });
   assert.deepEqual(escondidos, [], 'foco encoberto');
 }));
+test('painel: textos aprovados, recusa com o mesmo destaque e opções só do que está configurado', async () => {
+  for (const [s, nomes] of [[ambos, ['Google Ads', 'Meta']], [soGoogle, ['Google Ads']], [soMeta, ['Meta']]]) await com(s, {}, async v => {
+    await v.abrir('index');
+    const p = await v.painel.evaluate(e => ({ titulo: e.querySelector('#consentimento-titulo').textContent, texto: e.querySelector('#consentimento-texto').textContent, opcoes: [...e.querySelectorAll('label strong')].map(x => x.textContent.replace('.', '')),
+      botoes: [...e.querySelectorAll('.consentimento-acoes button')].map(b => [b.textContent, b.className, getComputedStyle(b).backgroundColor]), marcadas: e.querySelectorAll('input:checked').length }));
+    assert.equal(p.titulo, 'Preferências de privacidade');
+    assert.ok(p.texto.startsWith('Com sua autorização, podemos medir cliques nos botões de contato para avaliar campanhas. Você pode recusar e continuar usando o site.'));
+    assert.deepEqual(p.opcoes, nomes); assert.equal(p.marcadas, 0);
+    assert.deepEqual(p.botoes.map(b => b[0]), ['Recusar opcionais', 'Salvar preferências', 'Aceitar opcionais']);
+    assert.equal(new Set(p.botoes.map(b => b[1] + b[2])).size, 1, 'mesmo destaque');
+    await v.page.click('#consentimento-salvar'); await v.zap(); await v.sossega();   // salvar sem marcar nada equivale a recusar
+    assert.deepEqual([v.externas.length, await v.cookies()], [0, []]);
+  });
+});
 test('painel: teclado, Esc e axe', () => com(ambos, {}, async v => {
   await v.abrir('index');
-  const ordem = []; for (let i = 0; i < 6; i++) { await v.page.keyboard.press('Tab'); ordem.push(await v.page.evaluate(() => document.activeElement.id)); }
-  assert.ok(ordem.includes('consentimento-aceitar') && ordem.includes('consentimento-personalizar'), 'alcançado logo no início: ' + ordem);
-  await v.page.focus('#consentimento-personalizar'); await v.page.keyboard.press('Enter');
+  const ordem = []; for (let i = 0; i < 8; i++) { await v.page.keyboard.press('Tab'); ordem.push(await v.page.evaluate(() => document.activeElement.id)); }
+  assert.ok(['recusar', 'salvar', 'aceitar', 'google', 'meta'].every(x => ordem.includes('consentimento-' + x)), 'alcançado logo no início: ' + ordem);
   const ax = await new AxeBuilder({ page: v.page }).analyze();
   assert.deepEqual(ax.violations.map(x => x.id), []);
   await v.page.focus('#consentimento-google'); await v.page.keyboard.press('Space'); await v.page.focus('#consentimento-salvar'); await v.page.keyboard.press('Enter');

@@ -82,7 +82,7 @@
     <div class="px-5 pb-14 pt-8 sm:py-20 lg:col-span-7 lg:px-0 lg:pr-6">
 {{>trilha}}
       <h1 class="font-titulo text-[2.1rem] font-semibold leading-[1.08] text-verde sm:text-5xl xl:text-[3.6rem]">Regularização de imóveis: como identificar a pendência</h1>
-      <p class="mt-5 max-w-xl text-lg">A matrícula mostra quem consta como proprietário, como o imóvel está descrito e quais ônus existem. Esta página ajuda a comparar esses dados com os documentos e a encontrar o tema correspondente.</p>
+      <p class="mt-5 max-w-xl text-lg">O caminho para regularizar um imóvel depende da pendência. A matrícula, o contrato e a situação atual do imóvel ajudam a distinguir problemas de propriedade, construção ou medidas.</p>
       <p class="mt-5 max-w-xl border-l-4 border-claro pl-4 text-sm leading-relaxed"><strong class="font-semibold text-tinta">Diego Justiniano da Silva</strong>, advogado, <span class="whitespace-nowrap font-semibold text-tinta">OAB/SP nº 376.601</span><br>Atendimento presencial em Itu/SP e online para todo o Brasil.</p>
       <div class="mt-7 flex flex-col gap-3 sm:flex-row sm:items-center sm:gap-7">
         <a href="{{CONTATO}}" class="rounded bg-verde px-7 py-4 text-center font-semibold text-white transition-colors hover:bg-claro hover:text-tinta">Informações de atendimento</a>
@@ -302,7 +302,7 @@
   <div class="mx-auto grid max-w-7xl gap-12 px-5 lg:grid-cols-12 lg:gap-16 lg:px-8">
     <div class="lg:col-span-4">
       <h2 class="font-titulo text-4xl font-semibold leading-tight text-verde sm:text-5xl">Perguntas frequentes</h2>
-      <p class="mt-5">As respostas são gerais e informativas. A orientação para o seu caso depende da análise dos documentos.</p>
+{{FONTES}}
       <a href="{{CONTATO}}" class="mt-7 inline-block font-semibold text-verde underline decoration-claro decoration-2 underline-offset-8 hover:decoration-verde">Informações de atendimento</a>
     </div>
 
@@ -388,7 +388,7 @@
       <h3 class="font-titulo text-4xl font-semibold leading-tight text-verde">Diego Justiniano da Silva</h3>
       <p class="mt-2 font-semibold text-tinta">Advogado responsável<br>OAB/SP nº&nbsp;376.601</p>
       <p class="mt-1">{{>instagram}}</p>
-      <p class="mt-5">Atua em direito imobiliário, notarial e registral, com foco na regularização de imóveis. Sua formação reúne o processo civil, a prática dos cartórios e o mercado imobiliário.</p>
+      {{>perfil}}
 {{>formacao}}
     </div>
   </div>
@@ -401,6 +401,7 @@
     <div class="lg:col-span-5">
       <h2 class="font-titulo text-4xl font-semibold leading-tight text-verde sm:text-5xl">Informações de atendimento</h2>
       <p class="mt-5 text-lg">Fale com o escritório pelo WhatsApp ou por telefone.</p>
+      {{>ressalva}}
 {{>aviso-contato}}
     </div>
 

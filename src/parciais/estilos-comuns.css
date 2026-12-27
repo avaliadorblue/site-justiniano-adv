@@ -79,13 +79,12 @@
   /* Escolha sobre anúncios (só existe com eles ligados). --painel e --barra: alturas medidas por medicao.js. A página ganha o mesmo
      espaço no fim e na rolagem por teclado, para o painel não esconder texto nem foco */
   .consentimento { position:fixed; z-index:45; left:1rem; right:1rem; bottom:calc(var(--barra, 0px) + 1rem); max-width:30rem; max-height:calc(100vh - var(--topo) - var(--barra, 0px) - 2rem); overflow-y:auto; }
-  .consentimento-acoes { display:grid; grid-template-columns:repeat(auto-fit, minmax(min(100%, 5.75rem), 1fr)); gap:.5rem; margin-top:.75rem; }
+  .consentimento-acoes { display:grid; grid-template-columns:repeat(auto-fit, minmax(min(100%, 6.125rem), 1fr)); gap:.5rem; margin-top:.75rem; }
   @media (min-width: 64em) { /* faixa baixa, para não cobrir a primeira tela */
     .consentimento { right:7rem; max-width:72rem; }
     #consentimento-perguntas { display:grid; grid-template-columns:1fr 24rem; column-gap:2rem; align-items:center; }
     #consentimento-perguntas > * { grid-column:1; }
-    #consentimento-perguntas > .consentimento-acoes { grid-column:2; grid-row:1 / span 2; margin-top:0; }
-    #consentimento-perguntas > fieldset { grid-column:1 / -1; }
+    #consentimento-perguntas > .consentimento-acoes { grid-column:2; grid-row:1 / span 3; margin-top:0; }
   }
   body:has(.aviso-wa.visivel) .consentimento { display:none; } /* dá lugar ao aviso do WhatsApp */
   html:has(.consentimento:not([hidden])) { scroll-padding-bottom:calc(var(--painel, 0px) + var(--barra, 0px) + 1.5rem); }
@@ -100,7 +99,6 @@
   /* Foco, igual em todo o site e por último, para valer sobre as sombras dos componentes. Faixa branca junto do controle
      (6,4:1 sobre o verde) e contorno escuro por fora (14:1 no branco): um dos dois aparece em qualquer fundo. Ocupa 6 px */
   :focus-visible { outline:3px solid #12301D; outline-offset:3px; box-shadow:0 0 0 3px #fff; }
-  .campo[aria-invalid="true"]:focus-visible { box-shadow:0 0 0 3px #fff; }
   @media (forced-colors: active) { :focus-visible { outline:3px solid Highlight; } }
 
   @media (prefers-reduced-motion: reduce) {

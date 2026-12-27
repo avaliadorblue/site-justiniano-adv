@@ -2,7 +2,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { lerLocal } from './local.mjs';
-import { lerPolitica, RESIDUO } from './politica.mjs';
+import { lerPolitica, linhaRevisao, RESIDUO } from './politica.mjs';
 import { destinosCsp, fornecedoresNa, lerAnuncios } from './anuncios.mjs';
 const dist = path.resolve(import.meta.dirname, '..', 'dist');
 const local = lerLocal(JSON.parse(fs.readFileSync(path.resolve(dist, '..', 'site.config.json'), 'utf8')), '55'), mensagemWa = local.WA.slice(local.WA.indexOf('?'));
@@ -208,6 +208,7 @@ for (const [f, h] of Object.entries(html)) {
   const vedada = h.replace(/<(style|script)[\s\S]*?<\/\1>/g, '').match(/só é (realmente )?seu|só é dono|só se (transfere|comprova|completa)|desvaloriza|valorização|Anoreg|atarde\.com|3[05] ?% a 50|segurança jurídica|solução ideal|destravar|(resultado|sucesso|êxito) garantid|garantimos|o melhor advogado|os melhores|100% de/i);
   deve(!vedada, `alegação vedada: "${vedada?.[0]}"`);
   for (const c of ['trilho', 'anos']) if (new RegExp(`class="${c}[ "]`).test(h) && !h.includes(`.${c}{`)) erros.push(`${f}: usa .${c} sem o estilo`);
+  deve(!h.includes('.anos{') || /class="anos[ "]/.test(h), 'estilo das barras de prazo em página que não as utiliza');
   deve(!h.includes('.trilho{') || /class="trilho"/.test(h), 'estilo da linha do tempo em página que não a utiliza');
 }
 // Endereço, horário e dados estruturados iguais em todo o site, e avaliação só por convite, sem nota nem depoimento
@@ -243,7 +244,15 @@ for (const [f, h] of Object.entries(html)) {
     if (protocol !== 'https:' || !/(^|\.)(jus|leg|gov)\.br$|^(wa\.me|share\.google|maps\.app\.goo\.gl|g\.page|g\.co|(www|maps|policies)\.google\.com|google\.com|search\.google\.com|waze\.com|www\.(instagram|whatsapp|cloudflare)\.com)$/.test(host)) erros.push(`${f}: link externo que não é fonte oficial nem serviço declarado: ${m[1]}`);
     if (!/target="_blank" rel="noopener/.test(m[0])) erros.push(`${f}: link externo sem noopener: ${m[1]}`);
   }
-  if (/reviewedBy|dateModified|(texto|conteúdo|página|juridicamente) revisad|revisão jurídica (em|por|:)/i.test(h)) erros.push(`${f}: revisor ou data de revisão sem confirmação`);
+  if (tipoDe(f) === 'tema' && !/<h3[^>]*>Fontes oficiais citadas<\/h3><ul[^>]*><li><a /.test(h)) erros.push(`${f}: falta a lista de fontes oficiais`);
+  let linha = ''; try { linha = linhaRevisao(dados[f], f); } catch (e) { erros.push(e.message); }
+  if (linha) { // revisão registrada: a página mostra a mesma linha, e REVISAO-EDITORIAL.md comprova data e revisor
+    const { data, revisor } = dados[f].revisao, caderno = path.resolve(dist, '..', 'REVISAO-EDITORIAL.md');
+    const registro = fs.existsSync(caderno) && fs.readFileSync(caderno, 'utf8').split('\n').some(l => l.startsWith(`| [/${f.replace('.html', '')}](`) && l.includes(data) && l.includes(revisor));
+    if (!h.includes(linha)) erros.push(`${f}: linha de revisão diferente da registrada na primeira linha`);
+    if (!registro) erros.push(`${f}: revisão sem registro em REVISAO-EDITORIAL.md, com a mesma data e o mesmo revisor`);
+  }
+  if (/reviewedBy|dateModified|(texto|conteúdo|página|juridicamente) revisad|revisão jurídica (em|por|:)/i.test(linha ? h.replace(linha, '') : h)) erros.push(`${f}: revisor ou data de revisão sem confirmação`);
 }
 // Medição: site.js não envia nada. Anúncios ausentes por padrão e, se ligados, atrás da escolha por fornecedor
 const recursos = Object.fromEntries(fs.readdirSync(path.join(dist, 'assets')).filter(f => f.endsWith('.js')).map(f => [f, fs.readFileSync(path.join(dist, 'assets', f), 'utf8')]));
@@ -263,7 +272,7 @@ for (const [f, h] of Object.entries(html)) {
   if (!cfgPag || cfgPag.aqui?.google !== !!aqui.google || cfgPag.aqui?.meta !== !!aqui.meta) erros.push(`${f}: configuração de medição ausente ou fornecedor em página errada`);
   if (ads.meta && !/<section id="consentimento"[\s\S]*?A Meta só é usada na página inicial[\s\S]*?id="consentimento-aceitar"/.test(h)) erros.push(`${f}: o painel precisa dizer, antes do aceite, onde a Meta é usada`);
   const estilo = id => h.match(new RegExp(`<button id="consentimento-${id}" type="button"[^>]* class="([^"]*)"`))?.[1];
-  if (!/<section id="consentimento"[^>]*\shidden/.test(h) || !estilo('aceitar') || ['recusar', 'personalizar'].some(b => estilo(b) !== estilo('aceitar'))) erros.push(`${f}: Aceitar, Recusar e Personalizar devem existir com o mesmo destaque`);
+  if (!/<section id="consentimento"[^>]*\shidden/.test(h) || !estilo('aceitar') || ['recusar', 'salvar'].some(b => estilo(b) !== estilo('aceitar'))) erros.push(`${f}: Aceitar, Recusar e Salvar devem existir com o mesmo destaque`);
   if (/id="consentimento-(google|meta)"[^>]*\schecked/.test(h)) erros.push(`${f}: autorização já marcada`);
   if (!/<footer[\s\S]*id="consentimento-rever"[\s\S]*<\/footer>/.test(h)) erros.push(`${f}: falta "Rever preferências" no rodapé`);
 }

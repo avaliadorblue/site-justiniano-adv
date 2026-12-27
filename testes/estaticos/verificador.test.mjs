@@ -77,6 +77,8 @@ reprova('advogado sem @id', 'dist/index.html', h => h.replace(/"@id": "[^"]*#adv
 reprova('serviço de outra página', 'dist/usucapiao.html', h => h.replace('"@type":"Service","@id":"' + D + '/usucapiao#servico"', '"@type":"Service","@id":"' + D + '/inventario#servico"'), /JSON-LD do serviço/);
 reprova('trilha do JSON-LD diferente da visível', 'dist/usucapiao.html', h => h.replace('aria-current="page">Usucapião', 'aria-current="page">Outro tema'), /trilha visível ausente/);
 reprova('fonte não oficial como base legal', 'dist/usucapiao.html', noCorpo('<a href="https://blog.exemplo.com.br/lei" target="_blank" rel="noopener">x</a>'), /não é fonte oficial/);
+reprova('barras de prazo em página que não as usa', 'dist/inventario.html', antesDe('</head>', '<style>.anos{gap:3px}</style>'), /barras de prazo em página que não as utiliza/);
+reprova('página de tema sem a lista de fontes', 'dist/inventario.html', h => h.replace('Fontes oficiais citadas', 'Fontes'), /falta a lista de fontes oficiais/);
 reprova('data de revisão sem confirmação', 'dist/usucapiao.html', noCorpo('<p>Conteúdo revisado em 2026</p>'), /revisor ou data de revisão/);
 test('tema com símbolos e perfil do Google com &: HTML escapado, JSON fiel', () => {
   const pag = arq('src', 'paginas', 'usucapiao.html'), cfg = arq('site.config.json'), antes = [pag, cfg].map(f => fs.readFileSync(f));

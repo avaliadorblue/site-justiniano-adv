@@ -114,8 +114,9 @@ test('fontes, logotipo SVG e imagens carregam com a CSP ativa', async ({ page })
   const status = {};
   page.on('response', r => { status[r.url()] = r.status(); });
   await page.goto('/');
-  const r = await page.evaluate(async () => { await document.fonts.ready; return { fontes: [...document.fonts].map(f => f.status), logo: document.querySelector('header svg use').getBoundingClientRect().width }; });
-  expect(r.fontes).toEqual(['loaded', 'loaded']);
+  const r = await page.evaluate(async () => { await document.fonts.ready; return { fontes: Object.fromEntries([...document.fonts].map(f => [f.family.replaceAll('"', ''), f.status])), logo: document.querySelector('header svg use').getBoundingClientRect().width }; });
+  // A reserva é uma fonte do aparelho, que pode faltar: o estado dela não importa. As duas da marca precisam carregar, e não há outra
+  expect(r.fontes).toEqual({ 'Cormorant Garamond': 'loaded', Montserrat: 'loaded', 'Montserrat Reserva': expect.any(String) });
   expect(r.logo).toBeGreaterThan(20);
   await page.evaluate(() => document.querySelectorAll('img').forEach(i => { i.loading = 'eager'; }));
   const imagens = await page.locator('img').all();

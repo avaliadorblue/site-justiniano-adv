@@ -1,3 +1,9 @@
+  /* Barras de prazo: um traço por ano. O trecho redutível também se distingue pela textura, sem depender da cor */
+  .anos { display:flex; gap:3px; }
+  .anos i { flex:1; height:1.5rem; background:#E3EAE5; }
+  .anos .fixo { background:#1E6B38; }
+  .anos .redutivel { background:repeating-linear-gradient(135deg,#fff 0 3px,#1E6B38 3px 6px); border:1px solid #1E6B38; }
+
   /* Indicador de continuidade da posse: só na página de usucapião */
   .continuidade { padding-right:1rem; }
   .trilho { position:relative; height:4px; margin:1rem 0 .75rem 6px; background:repeating-linear-gradient(90deg,#58595B 0 4px,transparent 4px 8px); }

@@ -85,7 +85,7 @@
     <div class="px-5 pb-14 pt-8 sm:py-20 lg:col-span-7 lg:px-0 lg:pr-6">
 {{>trilha}}
       <h1 class="font-titulo text-[2.1rem] font-semibold leading-[1.08] text-verde sm:text-5xl xl:text-[3.6rem]">Lote sem matrícula própria: a situação do loteamento</h1>
-      <p class="mt-5 max-w-xl text-lg">Um lote pode ter contrato e IPTU e ainda fazer parte de uma área maior no Registro de Imóveis. Esta página explica como verificar isso e quando investigar a regularização de todo o núcleo.</p>
+      <p class="mt-5 max-w-xl text-lg">Se o lote não tem matrícula própria, o primeiro passo é verificar o registro da área maior e a situação do loteamento na prefeitura. Esta página explica como fazer isso e quando investigar a regularização de todo o núcleo.</p>
       <p class="mt-5 max-w-xl border-l-4 border-claro pl-4 text-sm leading-relaxed"><strong class="font-semibold text-tinta">Diego Justiniano da Silva</strong>, advogado, <span class="whitespace-nowrap font-semibold text-tinta">OAB/SP nº 376.601</span><br>Atendimento presencial em Itu/SP e online para todo o Brasil.</p>
       <div class="mt-7 flex flex-col gap-3 sm:flex-row sm:items-center sm:gap-7">
         <a href="{{CONTATO}}" class="rounded bg-verde px-7 py-4 text-center font-semibold text-white transition-colors hover:bg-claro hover:text-tinta">Informações de atendimento</a>
@@ -272,7 +272,7 @@
   <div class="mx-auto grid max-w-7xl gap-12 px-5 lg:grid-cols-12 lg:gap-16 lg:px-8">
     <div class="lg:col-span-4">
       <h2 class="font-titulo text-4xl font-semibold leading-tight text-verde sm:text-5xl">Perguntas frequentes</h2>
-      <p class="mt-5">As respostas são gerais e informativas. A orientação para o seu caso depende da análise dos documentos.</p>
+{{FONTES}}
     </div>
     <div class="border-t border-verde/20 lg:col-span-8">
       <div class="border-b border-verde/20">
@@ -323,6 +323,7 @@
     <div class="lg:col-span-5">
       <h2 class="font-titulo text-4xl font-semibold leading-tight text-verde sm:text-5xl">Informações de atendimento</h2>
       <p class="mt-5 text-lg">Fale com o escritório pelo WhatsApp ou por telefone.</p>
+      {{>ressalva}}
 {{>aviso-contato}}
     </div>
 

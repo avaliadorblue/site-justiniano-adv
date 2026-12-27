@@ -146,7 +146,7 @@
   });
 
   /* ---------- Painel ---------- */
-  const painel = $('consentimento'), detalhes = $('consentimento-detalhes'), personalizar = $('consentimento-personalizar'), rever = $('consentimento-rever');
+  const painel = $('consentimento'), rever = $('consentimento-rever');
   const caixa = f => $('consentimento-' + f), perguntar = cfg.aqui.google || cfg.aqui.meta;
   const rascunhoAlterado = () => { const r = $('rascunho'); return !!r && r.value !== r.defaultValue; };   // o valor que já vem na página não é edição
   function medirPainel() {
@@ -154,11 +154,10 @@
     raiz.setProperty('--barra', (barra ? barra.offsetHeight : 0) + 'px');
     raiz.setProperty('--painel', (painel.hidden ? 0 : painel.offsetHeight + 16) + 'px');
   }
-  function detalhar(abrir) { detalhes.hidden = !abrir; personalizar.setAttribute('aria-expanded', abrir); medirPainel(); }
   function mostrar(abrir) {
     for (const f of FORNECEDORES) caixa(f).checked = !!(escolha && escolha[f]);   // sem escolha, desmarcadas
     painel.hidden = !abrir;
-    detalhar(false);
+    medirPainel();
   }
   /** Nova situação, decidida aqui, em outra aba ou pelo prazo. O envio para antes de qualquer outra coisa. */
   function receber(nova, expirou) {
@@ -183,7 +182,6 @@
   const todos = valor => Object.fromEntries(['google', 'meta'].map(f => [f, valor && FORNECEDORES.includes(f)]));
   $('consentimento-aceitar').addEventListener('click', () => decidir(todos(true)));
   $('consentimento-recusar').addEventListener('click', () => decidir(todos(false)));
-  personalizar.addEventListener('click', () => detalhar(detalhes.hidden));
   $('consentimento-salvar').addEventListener('click', () => decidir({ ...todos(false), ...Object.fromEntries(FORNECEDORES.map(f => [f, caixa(f).checked])) }));
   $('consentimento-recarregar').querySelector('button').addEventListener('click', () => location.reload());
   rever.addEventListener('click', () => {

@@ -3,23 +3,22 @@
 <section id="consentimento" class="consentimento" aria-labelledby="consentimento-titulo" hidden>
   <p id="consentimento-expirada" role="status" class="mb-3 empty:mb-0 text-[0.875rem] font-medium leading-snug"></p>
   <div id="consentimento-perguntas">
-    <p id="consentimento-titulo" tabindex="-1" class="font-semibold">Medição de anúncios</p>
-    <p class="consentimento-texto mt-1 text-[0.875rem] leading-snug">Com a sua autorização, {{FORNECEDORES}} mede{{#doisFornecedores}}m{{/doisFornecedores}} contatos vindos de anúncios e recebe{{#doisFornecedores}}m{{/doisFornecedores}} dados técnicos da conexão.{{#meta}} A Meta só é usada na página inicial.{{/meta}} Recusar não afeta o atendimento. <a href="/privacidade#quem-participa" class="inline-block font-medium text-verde underline underline-offset-4">Saiba mais</a></p>
-    <div class="consentimento-acoes">
-      <button id="consentimento-aceitar" type="button" class="min-h-[2.75rem] rounded border-2 border-verde bg-white px-0.5 py-1 text-[0.875rem] font-semibold leading-tight text-verde hover:bg-verde hover:text-white">Aceitar</button>
-      <button id="consentimento-recusar" type="button" class="min-h-[2.75rem] rounded border-2 border-verde bg-white px-0.5 py-1 text-[0.875rem] font-semibold leading-tight text-verde hover:bg-verde hover:text-white">Recusar</button>
-      <button id="consentimento-personalizar" type="button" aria-expanded="false" aria-controls="consentimento-detalhes" class="min-h-[2.75rem] rounded border-2 border-verde bg-white px-0.5 py-1 text-[0.875rem] font-semibold leading-tight text-verde hover:bg-verde hover:text-white">Personalizar</button>
-    </div>
-    <fieldset id="consentimento-detalhes" class="mt-4 space-y-3 text-[0.9375rem]" hidden>
-      <legend class="font-semibold">Escolha por fornecedor</legend>
+    <p id="consentimento-titulo" tabindex="-1" class="font-semibold">Preferências de privacidade</p>
+    <p id="consentimento-texto" class="mt-1 text-[0.875rem] leading-snug">Com sua autorização, podemos medir cliques nos botões de contato para avaliar campanhas. Você pode recusar e continuar usando o site. <a href="/privacidade#quem-participa" class="inline-block font-medium text-verde underline underline-offset-4">Saiba mais</a></p>
+    <fieldset aria-describedby="consentimento-texto" class="mt-2 text-[0.875rem] leading-snug">
+      <legend class="sr-only">Medição opcional, por fornecedor</legend>
 {{#google}}
-      <label class="flex gap-3"><input id="consentimento-google" type="checkbox" class="mt-1 h-5 w-5 shrink-0 accent-verde"><span><strong class="font-semibold">Google Ads.</strong> Mede contatos vindos de anúncios. Usa cookies.</span></label>
+      <label class="flex gap-3 py-1.5"><input id="consentimento-google" type="checkbox" class="mt-0.5 h-5 w-5 shrink-0 accent-verde"><span><strong class="font-semibold">Google Ads.</strong> Usa cookies e recebe dados técnicos da conexão.</span></label>
 {{/google}}
 {{#meta}}
-      <label class="flex gap-3"><input id="consentimento-meta" type="checkbox" class="mt-1 h-5 w-5 shrink-0 accent-verde"><span><strong class="font-semibold">Meta (Facebook e Instagram).</strong> Mede visitas e contatos só na página inicial. Não funciona nas páginas de cada assunto. Usa cookies.</span></label>
+      <label class="flex gap-3 py-1.5"><input id="consentimento-meta" type="checkbox" class="mt-0.5 h-5 w-5 shrink-0 accent-verde"><span><strong class="font-semibold">Meta.</strong> A Meta só é usada na página inicial, e ali também registra a visita. Usa cookies e recebe dados técnicos da conexão.</span></label>
 {{/meta}}
-      <button id="consentimento-salvar" type="button" class="min-h-[2.75rem] rounded border-2 border-verde bg-white px-4 font-semibold text-verde hover:bg-verde hover:text-white">Salvar escolha</button>
     </fieldset>
+    <div class="consentimento-acoes">
+      <button id="consentimento-recusar" type="button" class="min-h-[2.75rem] rounded border-2 border-verde bg-white px-0.5 py-1 text-[0.875rem] font-semibold leading-tight text-verde hover:bg-verde hover:text-white">Recusar opcionais</button>
+      <button id="consentimento-salvar" type="button" class="min-h-[2.75rem] rounded border-2 border-verde bg-white px-0.5 py-1 text-[0.875rem] font-semibold leading-tight text-verde hover:bg-verde hover:text-white">Salvar preferências</button>
+      <button id="consentimento-aceitar" type="button" class="min-h-[2.75rem] rounded border-2 border-verde bg-white px-0.5 py-1 text-[0.875rem] font-semibold leading-tight text-verde hover:bg-verde hover:text-white">Aceitar opcionais</button>
+    </div>
   </div>
   <div id="consentimento-recarregar" hidden>
     <p role="status" class="text-[0.9375rem]">Autorização retirada. O site interrompeu o envio de novos eventos. Para remover o código já carregado, recarregue a página. Copie antes qualquer alteração que queira guardar.</p>

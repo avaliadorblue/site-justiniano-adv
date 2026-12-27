@@ -63,11 +63,13 @@ Cada página define `<title>` e `description` uma vez. O build copia os dois par
 
 Nas páginas de serviço, a primeira linha traz o nome legível do serviço: `<!--pagina {"tema": "Inventário de imóveis"}-->`. Dele saem a trilha visível (`src/parciais/trilha.html`) e o JSON-LD de serviço e trilha, gerado em `scripts/build.mjs`. O escritório e o advogado ficam só em `src/parciais/empresa.html`. O título vai até 60 caracteres: tema, Itu/SP e marca curta.
 
-Para citar uma lei com link, escreva `{{ATO cc|Código Civil, art. 1.245}}`. As chaves e os endereços oficiais estão na lista `ATOS`, em `scripts/build.mjs`. O build recusa link para fonte não oficial e também revisor ou data de revisão, até que a revisão jurídica esteja registrada.
+Para citar uma lei com link, escreva `{{ATO cc|Código Civil, art. 1.245}}`. As chaves e os endereços oficiais estão na lista `ATOS`, em `scripts/build.mjs`. Com os atos citados, o build monta a lista "Fontes oficiais citadas", ao lado das perguntas frequentes (`{{FONTES}}`; os nomes ficam em `NOMES`). O build recusa link para fonte não oficial.
+
+Para exibir a revisão jurídica de um tema, registre-a na linha da página em `REVISAO-EDITORIAL.md` e acrescente à primeira linha do arquivo `"revisao": {"data": "AAAA-MM-DD", "revisor": "Nome de quem revisou"}`. Data futura, impossível ou sem registro no caderno interrompe o build. Não preencha sem a revisão ter ocorrido.
 
 ## Desempenho
 
-O CSS fica dentro de cada página e é minificado no build. Colocá-lo em arquivo separado foi testado e deixou a primeira visita mais lenta. Medições, condições e decisões estão em `docs/desempenho.md`. Estilo usado por uma só página fica em parcial próprio, como `estilos-linha-do-tempo.css`.
+O CSS fica dentro de cada página e é minificado no build. Colocá-lo em arquivo separado foi testado e deixou a primeira visita mais lenta. Medições, condições e decisões estão em `docs/desempenho.md`. Enquanto a Montserrat não chega, o texto usa uma fonte do aparelho com a largura ajustada ("Montserrat Reserva", em `src/parciais/fontes.html`), para as linhas não mudarem de lugar. Estilo usado por uma só página fica em parcial próprio, como `estilos-linha-do-tempo.css`.
 
 ## Trabalhar no projeto
 

@@ -7,7 +7,7 @@ import tailwind from 'tailwindcss';
 import { transform } from 'esbuild';
 import temaTailwind from '../tailwind.config.cjs';
 import { lerLocal } from './local.mjs';
-import { INICIO, politicaDoSite, RESIDUO } from './politica.mjs';
+import { INICIO, linhaRevisao, politicaDoSite, RESIDUO } from './politica.mjs';
 import { destinosCsp, fornecedoresNa, lerAnuncios, VALIDADE_DIAS } from './anuncios.mjs';
 
 const raiz = path.resolve(import.meta.dirname, '..');
@@ -42,6 +42,12 @@ const ATOS = {
   itcmd: 'https://www.al.sp.gov.br/repositorio/legislacao/lei/2000/lei-10705-28.12.2000.html', itu38: 'https://siave.camaraitu.sp.gov.br/Documentos/Documento/31364',
   sumula239: 'https://scon.stj.jus.br/SCON/sumstj/toc.jsp?sumula=239.num.',
   tema985: 'https://processo.stj.jus.br/repetitivos/temas_repetitivos/pesquisa.jsp?novaConsulta=true&tipo_pesquisa=T&cod_tema_inicial=985&cod_tema_final=985',
+};
+// Nome de cada ato na lista "Fontes oficiais citadas", que o build monta com os atos usados na página
+const NOMES = {
+  cc: 'Código Civil', ctn: 'Código Tributário Nacional', cpc: 'Código de Processo Civil', l5868: 'Lei 5.868/1972', l6015: 'Lei 6.015/1973 (Registros Públicos)', l6766: 'Lei 6.766/1979', l10267: 'Lei 10.267/2001',
+  l13097: 'Lei 13.097/2015', l13465: 'Lei 13.465/2017', l14382: 'Lei 14.382/2022', d4449: 'Decreto 4.449/2002', d12689: 'Decreto 12.689/2025', cnj150: 'Provimento CNJ 150/2023', cnj571: 'Resolução CNJ 571/2024',
+  cg17: 'Provimento CG 17/2026 (TJSP)', itcmd: 'Lei estadual 10.705/2000 (SP)', itu38: 'Lei Complementar 38/2019 (Itu)', sumula239: 'Súmula 239 do STJ', tema985: 'Tema 985 do STJ',
 };
 const escapar = t => t.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 const jsonLd = d => JSON.stringify(d).replace(/</g, '\\u003c'); // "<" escapado: nenhum texto fecha o <script>
@@ -109,6 +115,11 @@ await Promise.all(paginas.map(async arq => {
   const titulo = capturar(h, /<title>([^<]+)<\/title>/, arq, 'title'), descricao = capturar(h, /<meta name="description" content="([^"]+)"/, arq, 'description');
   h = h.replaceAll('{{TITULO}}', () => titulo.replace(/"/g, '&quot;')).replaceAll('{{DESCRICAO}}', () => descricao).replaceAll('{{URL}}', site + rota);
   if (tema) h = h.replaceAll('{{TEMA}}', () => escapar(tema)).replace('{{SERVICO_JSON}}', () => grafoServico(tema, site + rota));
+  if (tipo !== 'tema' && dados.revisao !== undefined) throw new Error(`${arq}: "revisao" só vale nas páginas de tema`);
+  h = h.replace('{{FONTES}}', () => {
+    const citados = [...new Set([...h.matchAll(/\{\{ATO (\w+)\|/g)].map(m => m[1]))];
+    return `<h3 class="mt-6 font-semibold text-verde">Fontes oficiais citadas</h3><ul class="mt-2">${citados.map(k => `<li>{{ATO ${k}|${NOMES[k] ?? k}}}</li>`).join('')}</ul>${linhaRevisao(dados, arq)}`;
+  });
   h = h.replace(/\{\{ATO (\w+)\|([^}]+)\}\}/g, (_, k, texto) => { if (!ATOS[k]) throw new Error(`${arq}: ato oficial desconhecido "${k}"`); return `<a class="underline underline-offset-4" href="${escapar(ATOS[k])}" target="_blank" rel="noopener">${texto}</a>`; });
   h = h.replaceAll('{{VERSAO_AVISO}}', () => escapar(politica.versao));
   const condicoes = { anuncios: ads.ativo, google: !!ads.google, meta: !!ads.meta, doisFornecedores: !!(ads.google && ads.meta), barra: tipo !== 'institucional', minuta: arq === 'privacidade.html' && !politica.aprovada };
