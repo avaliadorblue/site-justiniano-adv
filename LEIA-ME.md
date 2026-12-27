@@ -21,10 +21,11 @@ Alternativa sem terminal: no painel da Cloudflare, criar um projeto do Pages por
 
 | O quê | Onde |
 |---|---|
-| WhatsApp e mensagem padrão, telefone, endereço, horário, cidades atendidas, mapa, avaliações, Instagram, perfil no Google e domínio | `site.config.json` (conferido por `scripts/local.mjs`) |
-| Localização, mapa (só depois do clique) e convite para avaliar (página inicial) | `src/parciais/localizacao.html` e `src/site.js` |
-| Aviso, "Abrir WhatsApp" e "Ligar" (único link direto do WhatsApp) | `src/parciais/aviso-contato.html` |
-| Texto ao lado do contato e rascunho opcional | `src/parciais/editor.html` |
+| WhatsApp e mensagem sugerida (até 200 caracteres), telefone, endereço, horário, cidades atendidas, mapa, avaliações, Instagram, perfil no Google e domínio | `site.config.json` (conferido por `scripts/local.mjs`) |
+| Mapa (só depois do clique), rotas e convite para avaliar, no rodapé de todas as páginas | `src/parciais/mapa-avaliacao.html` e `src/site.js` |
+| Localização e contato da página inicial | `src/parciais/localizacao.html` |
+| Aviso, "Abrir WhatsApp" e "Ligar" (o outro link direto do WhatsApp é "Abrir de novo", no aviso posterior) | `src/parciais/aviso-contato.html` |
+| Texto ao lado do contato, campo da mensagem e botões de copiar e restaurar | `src/parciais/editor.html` |
 | Barra "Contato rápido" (celular) e botão redondo | `src/parciais/contato-rapido.html` |
 | Menu sem JavaScript | `src/parciais/menu-reserva.html`; os links vêm do menu móvel de cada página |
 | Cabeçalhos de segurança e cache | `src/_headers` |
@@ -39,7 +40,7 @@ Alternativa sem terminal: no painel da Cloudflare, criar um projeto do Pages por
 | Aviso de privacidade (página, em minuta) | `src/paginas/privacidade.html`; pendências em `CHECKLIST-PRIVACIDADE.md` |
 | Google Ads e Meta (desligados) | `ads`, em `site.config.json`: `CAMPANHAS.md` |
 
-Depois de qualquer alteração, rode `npm test` e, se tudo passar, `npm run deploy`. Não edite `dist/`: ela é refeita a cada build.
+Depois de qualquer alteração, rode `npm test` e, se tudo passar, `npm run deploy`. Não edite `dist/`: ela é refeita a cada build, inclusive na Cloudflare (`npm run build`). Ela está no `.gitignore`. A cópia antiga, versionada antes disso, não é usada na publicação e pode sair do Git em uma etapa própria.
 
 **WhatsApp e telefone podem ser números diferentes.** O WhatsApp vem de `whatsapp`, com 55 + DDD + número. A ligação e o telefone exibido vêm de `telefoneExibido`. Hoje os dois usam o mesmo número; antes de trocar um, confira se o outro também muda.
 
@@ -47,9 +48,9 @@ A variável de ambiente `WHATSAPP_NUMERO`, se definida no build, substitui só o
 
 ## Privacidade
 
-O link do WhatsApp leva o número e uma mensagem padrão, igual em todas as páginas (`mensagemWhatsApp`): nunca o relato, o assunto da página ou a origem. O build recusa qualquer outro texto. Nos fontes, use `{{CONTATO}}` nos atalhos; `{{WA}}` só é aceito em `aviso-contato.html` e `aviso-whatsapp.html`, junto do aviso.
+O link do WhatsApp leva só o número (`https://wa.me/551148133970`): nunca texto, assunto da página, UTM ou origem. O build recusa qualquer parâmetro. As páginas com aviso têm duas ações de WhatsApp: "Abrir WhatsApp", junto do aviso, e "Abrir de novo", depois da tentativa. A privacidade não tem nenhuma e leva ao aviso da inicial. Nos fontes, use `{{CONTATO}}` nos atalhos; `{{WA}}` só é aceito em `aviso-contato.html` e `aviso-whatsapp.html`, junto do aviso.
 
-O rascunho é opcional, não tem formulário nem nome de campo, não é gravado e só vai para a área de transferência quando a pessoa toca em "Copiar texto". Depois do envio, o WhatsApp e o escritório tratam a mensagem.
+A mensagem sugerida (`mensagemWhatsApp`) já vem escrita no campo das 11 páginas com atendimento. Ela pode ser editada, copiada ou restaurada; se for apagada, não volta sozinha. O campo não tem formulário nem nome, não é gravado e só vai para a área de transferência quando a pessoa toca em "Copiar mensagem". Sem JavaScript, o texto continua selecionável. Depois do envio, o WhatsApp e o escritório tratam a mensagem.
 
 Os textos jurídicos foram revistos e aguardam aprovação do advogado responsável: veja o antes e depois em `docs/revisao-comunicacao.md`. O build recusa a volta das alegações retiradas.
 
@@ -93,7 +94,7 @@ npm run preview
 
 `scripts/testar.mjs` altera cópias em `.testes/`, nunca o site: parciais em ciclo ou incompletos, arquivos em CRLF, links e imagens ausentes, link do WhatsApp com mensagem e os demais erros que o build precisa recusar.
 
-**Dependências:** atualize em uma etapa própria, sem mudança de texto ou visual junto. Altere `package.json` e `package-lock.json` juntos, com `npm install`, e rode `npm test` antes de seguir. O Tailwind fica na versão 3: a 4 muda a configuração e o CSS gerado e pede uma migração à parte.
+**Dependências:** atualize em uma etapa própria, sem mudança de texto ou visual junto. Altere `package.json` e `package-lock.json` juntos, com `npm install`, e rode `npm test` antes de seguir. O Tailwind fica na versão 3: a 4 muda a configuração e o CSS gerado e pede uma migração à parte. Para uma revisão futura: `@playwright/test` está fixo em 1.63.0, ao contrário dos demais pacotes, que usam `^`. Ao mudar essa versão, reinstale o Chromium e rode todas as suítes.
 
 **Foco do teclado:** a regra está só em `estilos-comuns.css`. Não escreva `:focus-visible` em outro arquivo.
 
@@ -116,7 +117,7 @@ O build e a publicação não precisam de navegador. Para os testes, instale o C
 | `npm run lint` | ESLint em todo o projeto |
 | `node --test scripts/testar.mjs` | Exemplos isolados do build e do verificador; já incluído em `test:estatico` |
 | `npm run test:estatico` | Confirma que o build e o verificador reprovam erros simulados; não usa navegador |
-| `npm run test:comportamento` | Contato, rascunho, FAQ, menu, barra, sem JavaScript, CSP, falhas simuladas, medição e rotas |
+| `npm run test:comportamento` | Contato, mensagem sugerida, mapa, avaliação, FAQ, menu, barra, sem JavaScript, CSP, falhas simuladas, medição e rotas |
 | `npm run test:anuncios` | Consentimento, tags e eventos com Google e Meta simulados (`scripts/testar-ads.mjs`) |
 | `npm run test:acessibilidade` | axe-core e percurso por teclado, em celular e computador. Um teste por vez, para não falhar por falta de CPU |
 | `npm test` | Todos os anteriores |
@@ -130,7 +131,7 @@ Links, telefone, navegação e FAQ funcionam direto do HTML. O menu vira um `det
 
 ## Segurança
 
-`src/_headers` define a política de conteúdo (CSP): só scripts, fontes, imagens e conexões do próprio site, e quadros só de `www.google.com`, para o mapa da inicial, pedido só depois do clique. A exceção `'unsafe-inline'` vale apenas para estilos. Não escreva `<script>` nem `onclick` nas páginas: a política bloqueia, e o build recusa.
+`src/_headers` define a política de conteúdo (CSP): só scripts, fontes, imagens e conexões do próprio site, e quadros só de `www.google.com`, para o mapa do rodapé, que existe em todas as páginas e só é pedido depois do clique. A exceção `'unsafe-inline'` vale apenas para estilos. Não escreva `<script>` nem `onclick` nas páginas: a política bloqueia, e o build recusa.
 
 Se a Cloudflare injetar algo pelo painel (Web Analytics, Zaraz, ofuscação de e-mail, Rocket Loader), a política também bloqueia. Decida antes se o serviço é necessário e aprovado; só então ajuste a política. Os anúncios, quando aprovados e ligados, acrescentam no build só os domínios necessários, página por página.
 

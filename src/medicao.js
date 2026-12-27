@@ -1,5 +1,5 @@
 /* Medição de anúncios. Só entra nas páginas com "ads.ativo" ligado e IDs válidos em site.config.json (CAMPANHAS.md).
-   Independe de site.js: se falhar, os contatos continuam iguais. Não lê o texto dos campos; do rascunho, só confere se foi alterado. */
+   Independe de site.js: se falhar, os contatos continuam iguais. Não lê o texto dos campos; da mensagem sugerida, só confere se foi alterada. */
 (function () {
   'use strict';
   const $ = id => document.getElementById(id);

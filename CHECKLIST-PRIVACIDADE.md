@@ -17,17 +17,17 @@ Documento interno, fora de `src/`: não vai para o site. **O repositório é pú
 | [ ] | Transferência internacional | Mecanismo aplicável a cada provedor, conforme a LGPD (arts. 33 a 36) e a regulamentação da ANPD em vigor | Pendente |
 | [ ] | Texto do aviso | Leitura final de `src/paginas/privacidade.html` e data da revisão | Pendente |
 | [ ] | Página de usucapião | Redação sobre justo título e boa-fé (art. 1.242 do Código Civil). Conferir também "Dispensa contrato e boa-fé", no extraordinário: o art. 1.238 fala em título | Pendente |
-| [ ] | Convite para avaliar e mensagem padrão do WhatsApp | Compatibilidade com o Provimento 205/2021 e o Código de Ética | Pendente |
+| [ ] | Convite para avaliar, no rodapé de todas as páginas, e mensagem sugerida para o WhatsApp | Compatibilidade com o Provimento 205/2021 e o Código de Ética | Pendente |
 
 ## 2. Operações: fundamento, prazo e comprovação
 
 | | Operação | O que acontece hoje | A confirmar |
 |---|---|---|---|
 | [ ] | Registros de conexão | A Cloudflare recebe IP, navegador, página e horário. O site não tem servidor próprio nem grava registros | Fundamento, prazo, quem acessa os registros no painel e se há dever de guarda |
-| [ ] | Rascunho | Fica na memória da página. Não é gravado nem enviado | Confirmar o texto do aviso |
-| [ ] | Área de transferência | Recebe o rascunho só quando a pessoa toca em "Copiar texto". Outros aplicativos ou a sincronização do aparelho podem ter acesso | Suficiência do aviso ao lado do botão |
-| [ ] | WhatsApp e telefone | O link leva o número e a mensagem padrão. Depois do envio, tratam os dados o serviço e o escritório | Fundamento, prazo das conversas e descarte de quem não contratou |
-| [ ] | Mapa do Google | Só é pedido depois do clique em "Exibir mapa do Google", com aviso antes. A escolha não é gravada e não autoriza publicidade | Fundamento e suficiência do aviso |
+| [ ] | Mensagem sugerida | Já vem escrita e pode ser editada. A edição fica na memória da página: não é gravada nem enviada | Confirmar o texto do aviso |
+| [ ] | Área de transferência | Recebe a mensagem só quando a pessoa toca em "Copiar mensagem". Outros aplicativos ou a sincronização do aparelho podem ter acesso | Suficiência do aviso ao lado do botão |
+| [ ] | WhatsApp e telefone | O link leva só o número do escritório. Depois do envio, tratam os dados o serviço e o escritório | Fundamento, prazo das conversas e descarte de quem não contratou |
+| [ ] | Mapa do Google | Está em todas as páginas e só é pedido depois do clique em "Exibir mapa do Google", com aviso antes. A escolha não é gravada e não autoriza publicidade | Fundamento e suficiência do aviso |
 | [ ] | Escolhas opcionais (anúncios) | Desligadas. Se ligadas, o navegador guarda a resposta por fornecedor, a versão e a validade, por até 180 dias | Fundamento, prazo e **como comprovar o consentimento**: o registro fica só no aparelho do visitante, e o escritório não tem cópia |
 
 ## 3. Meta nas páginas de tema: bloqueada

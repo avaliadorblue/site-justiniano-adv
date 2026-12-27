@@ -1,5 +1,7 @@
 /* Comportamento comum a todas as páginas. Sem dependências e sem envio de dados a servidor.
-   Os links do WhatsApp são gerados pelo build, com o número e a mensagem padrão; este script não os altera. */
+   Os links do WhatsApp são gerados pelo build só com o número do escritório, sem texto nem origem; este script não os altera.
+   Nas páginas com aviso de contato, são dois: "Abrir WhatsApp", junto do aviso, e "Abrir de novo", depois da tentativa.
+   O mapa do Google existe em todas as páginas e só é pedido no clique; a CSP aceita quadros apenas de www.google.com. */
 (function () {
   'use strict';
   var $ = function (id) { return document.getElementById(id); };
@@ -46,7 +48,7 @@
     clearTimeout(avisoWaEspera);
     avisoWaTexto.textContent = '';                 // esvazia antes para que uma nova tentativa seja anunciada
     avisoWaEspera = setTimeout(function () {
-      avisoWaTexto.textContent = 'Falta enviar a mensagem no WhatsApp: a conversa só começa depois disso. Se ele não abriu, tente de novo ou ligue.';
+      avisoWaTexto.textContent = 'Se o WhatsApp não abriu, tente de novo ou ligue para o escritório.';
       avisoWa.classList.add('visivel');
       avisoWaAcoes.hidden = false;
     }, 150);
@@ -142,27 +144,36 @@
     ativacoes.push(function () { exibir.hidden = false; });
   });
 
-  /* ---------- Rascunho opcional: só copia quando a pessoa pede ----------
-     O texto fica no campo: não vai para links, eventos, armazenamento nem servidor. */
-  const copiar = $('copiar');
-  if (copiar) {
-    const campo = $('rascunho');
-    copiar.addEventListener('click', async () => {
-      if (!campo.value.trim()) {
-        $('estado').textContent = 'Escreva algo para copiar.';
+  /* ---------- Mensagem sugerida: só copia ou restaura quando a pessoa pede ----------
+     O texto fica no campo: não vai para links, eventos, armazenamento nem servidor. Se for apagado, continua apagado. */
+  const campo = $('rascunho'), estado = $('estado'), copiar = $('copiar'), restaurar = $('restaurar');
+  if (campo && estado) {
+    if (copiar) {
+      copiar.addEventListener('click', async () => {
+        if (!campo.value.trim()) {
+          estado.textContent = 'Digite uma mensagem ou restaure o texto original.';
+          campo.focus();
+          return;
+        }
+        try {
+          await navigator.clipboard.writeText(campo.value);
+          estado.textContent = 'Mensagem copiada. Abra o WhatsApp e cole o texto na conversa.';
+        } catch {
+          campo.focus();
+          campo.select();
+          estado.textContent = 'Não foi possível copiar automaticamente. Selecione o texto e use a opção Copiar do seu dispositivo.';
+        }
+      });
+      ativacoes.push(() => { copiar.hidden = false; });
+    }
+    if (restaurar) {
+      restaurar.addEventListener('click', () => {
+        campo.value = campo.defaultValue;
+        estado.textContent = 'Mensagem original restaurada.';
         campo.focus();
-        return;
-      }
-      try {
-        await navigator.clipboard.writeText(campo.value);
-        $('estado').textContent = 'Texto copiado. Cole no WhatsApp se desejar.';
-      } catch {
-        campo.focus();
-        campo.select();
-        $('estado').textContent = 'Selecione e copie o texto manualmente.';
-      }
-    });
-    copiar.closest('details').hidden = false;
+      });
+      ativacoes.push(() => { restaurar.hidden = false; });
+    }
   }
 
   if ($('ano')) $('ano').textContent = new Date().getFullYear();

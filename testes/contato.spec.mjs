@@ -1,7 +1,7 @@
-// Contato, aviso e rascunho nas páginas com atendimento
-import { test, expect, PAGINAS, FLUXOS, DADOS, TEL, URL_WHATSAPP, abrirWhatsapp, abrirRascunho, areaDeTransferencia, direto, semTransbordo } from './apoio/base.mjs';
+// Contato, aviso e mensagem sugerida nas páginas com atendimento
+import { test, expect, CFG, PAGINAS, FLUXOS, DADOS, TEL, URL_WHATSAPP, abrirWhatsapp, conferirMensagem, areaDeTransferencia, direto, semTransbordo } from './apoio/base.mjs';
 
-test('são 11 páginas com contato e rascunho', () => { expect(FLUXOS.map(p => p.nome)).toHaveLength(11); });
+test('são 11 páginas com contato e mensagem sugerida', () => { expect(FLUXOS.map(p => p.nome)).toHaveLength(11); });
 
 for (const p of FLUXOS) test.describe(p.nome, () => {
   for (const [aparelho, viewport] of [['celular', { width: 390, height: 800 }], ['computador', { width: 1280, height: 900 }]])
@@ -10,26 +10,29 @@ for (const p of FLUXOS) test.describe(p.nome, () => {
       await areaDeTransferencia(page, 'funciona');
       await page.goto(p.rota);
       await abrirWhatsapp(page, direto(page));
-      await expect(page.locator('#aviso-wa-texto')).toContainText('Falta enviar a mensagem no WhatsApp');
+      await expect(page.locator('#aviso-wa-texto')).toHaveText('Se o WhatsApp não abriu, tente de novo ou ligue para o escritório.');
       await page.click('#aviso-wa-fechar');
       await expect(page.locator('#aviso-wa-texto')).toBeEmpty();
       await page.locator('#contato-direto a[href^="tel:"]').click();
       expect(await page.evaluate(() => window.__tel)).toEqual([TEL]);
-      // Rascunho opcional: recolhido, copia só a pedido e não abre conversa
-      const campo = page.locator('#rascunho'), estado = page.locator('#estado');
-      await expect(campo).toBeHidden();
-      await abrirRascunho(page);
+      // A mensagem do site já está no campo. Copiar e restaurar só a pedido
+      const campo = page.locator('#rascunho'), estado = page.locator('#estado'), copiado = () => page.evaluate(() => navigator.clipboard.readText());
+      await conferirMensagem(page);
+      expect(await copiado(), 'nada copiado sem pedido').toBe('');
       await page.click('#copiar');
-      await expect(estado).toHaveText('Escreva algo para copiar.');
-      await expect(campo).toBeFocused();
-      await campo.fill('  \n ');
-      await page.click('#copiar');
-      await expect(estado).toHaveText('Escreva algo para copiar.');
+      await expect(estado).toHaveText('Mensagem copiada. Abra o WhatsApp e cole o texto na conversa.');
+      expect(await copiado()).toBe(CFG.mensagemWhatsApp);
+      for (const vazio of ['', '  \n ']) {
+        await campo.fill(vazio);
+        await page.click('#copiar');
+        await expect(estado).toHaveText('Digite uma mensagem ou restaure o texto original.');
+        await expect(campo).toBeFocused();
+        await expect(campo, 'texto apagado não volta sozinho').toHaveValue(vazio);
+      }
       await campo.fill(DADOS.relato);
-      expect(await page.evaluate(() => navigator.clipboard.readText()), 'nada copiado sem pedido').toBe('');
       await page.click('#copiar');
-      await expect(estado).toHaveText('Texto copiado. Cole no WhatsApp se desejar.');
-      expect(await page.evaluate(() => navigator.clipboard.readText())).toBe(DADOS.relato);
+      await expect(estado).toHaveText('Mensagem copiada. Abra o WhatsApp e cole o texto na conversa.');
+      expect(await copiado()).toBe(DADOS.relato);
       expect(page.context().pages(), 'copiar não abre conversa').toHaveLength(1);
       await abrirWhatsapp(page, direto(page));
       await expect(campo).toHaveValue(DADOS.relato);
@@ -37,18 +40,22 @@ for (const p of FLUXOS) test.describe(p.nome, () => {
       await campo.press('End');
       await campo.pressSequentially('bcdef');
       expect((await campo.inputValue()).length, 'limite de 600').toBe(600);
+      await page.locator('#restaurar').press('Enter');
+      await expect(estado).toHaveText('Mensagem original restaurada.');
+      await expect(campo).toHaveValue(CFG.mensagemWhatsApp);
+      await expect(campo).toBeFocused();
+      expect(await copiado(), 'restaurar não copia').toBe(DADOS.relato);
       expect(await semTransbordo(page)).toBeLessThanOrEqual(0);
     });
 
-  test('sair, voltar e recarregar não restaura nem grava o rascunho', async ({ page }) => {
+  test('sair, voltar e recarregar volta à mensagem original e não grava a edição', async ({ page }) => {
     await page.goto(p.rota);
     for (const volta of ['voltar', 'recarregar']) {
-      await page.locator('details:has(#rascunho)').evaluate(e => { e.open = true; });
       await page.fill('#rascunho', DADOS.relato);
       if (volta === 'voltar') { await page.locator('footer a[href="/privacidade"]').click(); await page.waitForURL('**/privacidade'); await page.goBack(); } else await page.reload();
       await expect(page.locator('#rascunho')).toBeAttached();
       await page.waitForTimeout(150); // o navegador devolve os campos depois de carregar
-      expect(await page.inputValue('#rascunho'), 'rascunho restaurado pelo histórico').toBe('');
+      expect(await page.inputValue('#rascunho'), 'edição restaurada pelo histórico').toBe(CFG.mensagemWhatsApp);
     }
     expect(await page.evaluate(() => localStorage.length + sessionStorage.length + document.cookie.length), 'nada gravado').toBe(0);
   });

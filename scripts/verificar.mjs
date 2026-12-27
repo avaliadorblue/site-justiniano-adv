@@ -5,11 +5,11 @@ import { lerLocal } from './local.mjs';
 import { lerPolitica, linhaRevisao, RESIDUO } from './politica.mjs';
 import { destinosCsp, fornecedoresNa, lerAnuncios } from './anuncios.mjs';
 const dist = path.resolve(import.meta.dirname, '..', 'dist');
-const local = lerLocal(JSON.parse(fs.readFileSync(path.resolve(dist, '..', 'site.config.json'), 'utf8')), '55'), mensagemWa = local.WA.slice(local.WA.indexOf('?'));
+const cfg = JSON.parse(fs.readFileSync(path.resolve(dist, '..', 'site.config.json'), 'utf8')), local = lerLocal(cfg, (process.env.WHATSAPP_NUMERO || cfg.whatsapp).replace(/\D/g, '')); // mesmo número do build
 const erros = [], html = {}, dados = {}, ads = lerAnuncios(JSON.parse(fs.readFileSync(path.resolve(dist, '..', 'site.config.json'), 'utf8')));
 // Tipos reais de página. Toda página nova é tratada como de tema, com todas as exigências, até entrar aqui (e no build, em "tipo").
 const TIPOS = { 'index.html': 'inicial', '404.html': 'erro', 'privacidade.html': 'institucional' }, tipoDe = f => TIPOS[f] ?? 'tema';
-const deServico = f => /^(inicial|tema)$/.test(tipoDe(f)); // abertura com OAB, FAQ e rascunho. A 404 tem só o contato; a privacidade, nenhum bloco comercial
+const deServico = f => /^(inicial|tema)$/.test(tipoDe(f)); // abertura com OAB, FAQ e mensagem sugerida. A 404 tem só o contato; a privacidade, nenhum bloco comercial
 // Endereços já divulgados: retirar uma página daqui exige criar antes o redirecionamento
 const ROTAS = ['index', 'regularizacao-de-imoveis', 'usucapiao', 'adjudicacao-compulsoria', 'inventario', 'averbacao-de-construcao', 'retificacao-de-area', 'loteamento-irregular', 'imovel-rural', 'analise-de-compra', 'atuacao-em-cartorio', 'privacidade', '404'];
 for (const f of fs.readdirSync(dist)) if (f.endsWith('.html')) html[f] = fs.readFileSync(path.join(dist, f), 'utf8').replace(/<!--[\s\S]*?-->/g, '');
@@ -149,12 +149,13 @@ for (const [f, h] of Object.entries(html)) {
   const lic = fs.existsSync(path.join(dist, 'licencas.txt')) ? fs.readFileSync(path.join(dist, 'licencas.txt'), 'utf8') : '';
   if (!['Cormorant Project Authors', 'Montserrat Project Authors', 'SIL OPEN FONT LICENSE Version 1.1', 'PERMISSION & CONDITIONS'].every(t => lic.includes(t))) erros.push('licencas.txt: a licença das fontes precisa acompanhar os arquivos');
 }
-// WhatsApp: link neutro, só com o número, sempre junto do aviso. Rascunho local, sem formulário nem nome de campo
+const decodificar = t => t.replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot;/g, '"').replace(/&amp;/g, '&');
+// WhatsApp: link neutro, só com o número, sempre junto do aviso. Mensagem sugerida em campo local, sem formulário nem nome
 for (const [f, h] of Object.entries(html)) {
   const deve = (ok, msg) => { if (!ok) erros.push(`${f}: ${msg}`); };
   const links = [...h.matchAll(/<a [^>]*href="([^"]*(?:wa\.me|whatsapp\.com\/send)[^"]*)"[^>]*>/g)];
   for (const [a, u] of links) {
-    deve(/^https:\/\/wa\.me\/55\d{10,11}\?/.test(u) && u.slice(u.indexOf('?')) === mensagemWa, `link do WhatsApp com texto ou parâmetro diferente da mensagem padrão: ${u}`);
+    deve(u === local.WA && /^https:\/\/wa\.me\/55\d{10,11}$/.test(u), `link do WhatsApp com texto ou parâmetro, ou com outro número: ${u}`);
     deve(/target="_blank" rel="noopener noreferrer" aria-describedby="aviso-contato"/.test(a), 'link do WhatsApp sem noreferrer ou sem ligação com o aviso');
   }
   for (const m of h.matchAll(/<a [^>]*>((?!<\/a>)[\s\S])*?<a /g)) deve(false, `link dentro de link: ${m[0].slice(0, 80)}`);
@@ -162,13 +163,15 @@ for (const [f, h] of Object.entries(html)) {
   deve(![...h.matchAll(/<script([^>]*)>/g)].some(([, a]) => !/\ssrc="\/assets\//.test(a) && !/type="application\/(ld\+)?json"/.test(a)) && !/<[^>]+\son[a-z]+="/.test(h), 'script escrito na página, que a CSP bloqueia');
   if (tipoDe(f) === 'institucional') { deve(!links.length && h.includes('href="/#contato-direto"'), 'deve levar ao aviso de contato da página inicial'); continue; }
   const bloco = h.match(/<div id="contato-direto"[\s\S]*?<\/div>\s*<\/div>/)?.[0] ?? '', aviso = bloco.match(/<p id="aviso-contato"[\s\S]*?<\/p>/)?.[0] ?? '';
-  deve(/serviço externo/.test(aviso) && /não inclui seu relato no link/.test(aviso) && /dados sensíveis/.test(aviso) && /href="\/privacidade"/.test(aviso), 'falta o aviso de contato com o link de privacidade');
+  deve(/serviço externo/.test(aviso) && /não inclui seu texto no link/.test(aviso) && /dados sensíveis/.test(aviso) && /href="\/privacidade"/.test(aviso), 'falta o aviso de contato com o link de privacidade');
   deve(bloco.indexOf('wa.me/') > bloco.indexOf('</p>') && /href="tel:/.test(bloco), 'aviso deve vir antes do WhatsApp e da ligação');
   deve(links.length === 2 && links.every(([a]) => bloco.includes(a) || h.match(/<section id="aviso-wa"[\s\S]*?<\/section>/)?.[0].includes(a)), 'link direto do WhatsApp longe do aviso');
   if (!deServico(f)) continue;
-  const editor = h.match(/<details [^>]*\shidden>(?:(?!<\/details>)[\s\S])*<textarea id="rascunho"[\s\S]*?<\/details>/)?.[0] ?? '';
-  deve(/<label for="rascunho"/.test(editor) && /<textarea id="rascunho"[^>]*maxlength="600"[^>]*><\/textarea>/.test(editor) && /<button type="button" id="copiar"/.test(editor) && /<p role="status" id="estado"[^>]*><\/p>/.test(editor), 'rascunho ausente, visível antes de site.js ou incompleto');
-  deve(/área de transferência do seu dispositivo/.test(editor) && !/\srequired\b/.test(editor), 'rascunho sem a explicação da cópia ou com campo obrigatório');
+  const campos = [...h.matchAll(/<textarea id="rascunho" rows="6" maxlength="600" autocomplete="off" aria-describedby="rascunho-ajuda"[^>]*>([^<]*)<\/textarea>/g)].map(m => decodificar(m[1]));
+  deve(campos.length === 1 && (h.match(/<textarea/g) ?? []).length === 1 && campos[0] === cfg.mensagemWhatsApp, 'a mensagem inicial deve aparecer uma vez, igual a "mensagemWhatsApp"');
+  deve(/<label for="rascunho"/.test(h) && /<p role="status" id="estado"[^>]*><\/p>/.test(h) && /<p id="rascunho-ajuda"[^>]*>[^<]*área de transferência do seu dispositivo/.test(h), 'mensagem sugerida sem rótulo, sem a explicação da cópia ou sem a região de avisos');
+  deve(['copiar', 'restaurar'].every(b => new RegExp(`<button type="button" id="${b}" hidden`).test(h)), 'botões da mensagem ausentes ou visíveis antes de site.js');
+  deve(!/<(textarea|input)[^>]*\s(placeholder|required)\b/.test(h), 'campo com placeholder ou obrigatório');
 }
 // Cabeçalhos: a CSP publicada bloqueia scripts, conexões e formulários de fora. Só o rastreamento aprovado acrescenta domínios
 {
@@ -190,7 +193,6 @@ for (const [f, h] of Object.entries(html)) {
   }
 }
 // Contato sem barreiras e página utilizável sem JavaScript
-const cfg = JSON.parse(fs.readFileSync(path.resolve(dist, '..', 'site.config.json'), 'utf8'));
 const tel = 'tel:+55' + cfg.telefoneExibido.replace(/\D/g, '');
 for (const [f, h] of Object.entries(html)) {
   const deve = (ok, msg) => { if (!ok) erros.push(`${f}: ${msg}`); };
@@ -222,7 +224,11 @@ for (const [f, h] of Object.entries(html)) {
 for (const [f, h] of Object.entries(html)) {
   if (/<iframe/i.test(h)) erros.push(`${f}: quadro no HTML. O mapa só pode ser criado por site.js, depois do clique`);
   const mapas = [...h.matchAll(/data-mapa="([^"]*)"/g)].map(m => m[1]);
-  if (mapas.length !== (f === 'index.html' ? 1 : 0)) erros.push(`${f}: o mapa deve aparecer uma vez, só na página inicial`);
+  if (mapas.length !== 1) erros.push(`${f}: o mapa deve aparecer uma vez em cada página`);
+  const vezes = t => h.split(t).length - 1, convite = h.match(/<div id="avaliacoes">[\s\S]*?<\/div>/)?.[0] ?? '';
+  if (vezes('writereview') !== 1 || !convite.includes(`href="${local.AVALIAR}" target="_blank" rel="noopener noreferrer"`) || !convite.includes('A avaliação é opcional e pública. Evite citar dados pessoais, documentos ou detalhes do seu caso.')) erros.push(`${f}: o convite para avaliar deve aparecer uma vez, com o destino configurado e a ressalva`);
+  if ([local.ROTA_GOOGLE, local.ROTA_WAZE].some(u => vezes(`href="${u}"`) !== 1)) erros.push(`${f}: cada rota deve aparecer uma vez`);
+  if (!/<footer[\s\S]*<\/address>[\s\S]*data-mapa=[\s\S]*<\/footer>/.test(h)) erros.push(`${f}: mapa fora do rodapé`);
   if (mapas.some(m => m !== local.MAPA)) erros.push(`${f}: mapa diferente do configurado`);
   if (mapas.length && !/data-mapa="[^>]*>\s*<div[^>]*>\s*<p id="mapa-aviso">Ao exibir o mapa, seu navegador se conecta ao Google, que recebe dados técnicos do acesso e pode usar cookies\.[\s\S]*?<\/p>\s*<button type="button" hidden aria-describedby="mapa-aviso"[^>]*>Exibir mapa do Google<\/button>/.test(h)) erros.push(`${f}: o aviso deve vir antes do botão do mapa, e o botão deve começar oculto`);
   if (/<(script|iframe|img)[^>]*\ssrc="(https?:)?\/\//.test(h) || /googletagmanager|google-analytics|connect\.facebook|\b(gtag|fbq)\(/.test(h)) erros.push(`${f}: rastreador ou recurso externo ativo (veja docs/matriz-privacidade.md)`);

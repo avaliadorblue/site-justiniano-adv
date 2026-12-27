@@ -47,6 +47,8 @@ A página 404 e `/privacidade` não são destino de campanha e nunca carregam ta
 
 **Meta nas páginas de tema: bloqueada.** O Pixel lê sozinho o endereço, e `/inventario` ou `/usucapiao` revela à Meta o assunto consultado. Por isso ele só funciona na página inicial, e também não carrega ali se a página anterior, um parâmetro ou um fragmento puder indicar o assunto. O aceite do visitante não muda isso, nem elimina as restrições da própria plataforma. Tecnicamente, um anúncio da Meta poderia abrir uma página de tema, mas a visita e o contato não seriam medidos, e esse destino ainda não está aprovado. A decisão de 25/12/2026, de usar o Pixel nas 11 páginas, foi suspensa em 27/12/2026. Para liberar, é preciso a validação descrita em `CHECKLIST-PRIVACIDADE.md`, seção 3.
 
+O link do WhatsApp leva só o número do escritório: UTMs, textos e assunto da página nunca entram nele. Copiar ou restaurar a mensagem sugerida, exibir o mapa, abrir rotas e avaliar não contam como ativação, e exibir o mapa não autoriza publicidade.
+
 **O que os números significam:** alguém ativou um link do WhatsApp ou do telefone. Não é mensagem enviada, ligação atendida, contato recebido nem contratação. Recusas, bloqueadores e navegadores reduzem a contagem, e a atribuição nunca será completa.
 
 ## Roteiro de ativação

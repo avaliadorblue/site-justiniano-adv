@@ -54,14 +54,28 @@ reprova('sitemap incompleto', 'dist/sitemap.xml', h => h.replace(/ {2}<url>.*inv
 reprova('robots bloqueando o site', 'dist/robots.txt', h => h.replace('Allow: /', 'Disallow: /'), /robots\.txt/);
 reprova('404 indexável', 'dist/404.html', h => h.replace('content="noindex"', 'content="index"'), /404 deve ter noindex/);
 // Contato, privacidade e medição
-reprova('mensagem no link do WhatsApp', 'dist/inventario.html', h => h.replace(/(wa\.me\/\d+)\?text=[^"]*"/, '$1?text=Ol%C3%A1"'), /link do WhatsApp com texto ou parâmetro/);
+reprova('mensagem no link do WhatsApp', 'dist/inventario.html', h => h.replace(/(wa\.me\/\d+)"/, '$1?text=Ol%C3%A1"'), /link do WhatsApp com texto ou parâmetro/);
 reprova('link do WhatsApp escrito à mão', 'src/parciais/contato.html', s => s + '<a href="https://wa.me/5511">x</a>', /use \{\{WA\}\}/);
 reprova('link direto fora do aviso, na fonte', 'src/parciais/contato.html', s => s + '<a href="{{WA}}">x</a>', /link direto do WhatsApp fora do aviso/);
 reprova('link direto longe do aviso, na página', 'dist/usucapiao.html', h => h.replace('</footer>', h.match(/<a href="https:\/\/wa\.me[^>]*>/)[0] + 'x</a></footer>'), /longe do aviso/);
 reprova('aviso de contato sem link de privacidade', 'dist/404.html', h => h.replace(/ <a href="\/privacidade"[^>]*>Como tratamos seus dados<\/a>/, ''), /falta o aviso de contato/);
 reprova('link do WhatsApp que revela a página', 'dist/index.html', h => h.replace('noopener noreferrer', 'noopener'), /sem noreferrer/);
 reprova('formulário de volta', 'dist/inventario.html', noCorpo('<form method="get"><input name="nome"></form>'), /formulário ou campo com name/);
-reprova('rascunho visível antes de site.js', 'dist/inventario.html', h => h.replace(/(<details class="mt-8[^>]*) hidden/, '$1'), /rascunho ausente, visível/);
+reprova('WhatsApp com outro número', 'dist/inventario.html', h => h.replace(/wa\.me\/\d+"/, 'wa.me/5511900000000"'), /com outro número/);
+reprova('botão de copiar visível antes de site.js', 'dist/inventario.html', h => h.replace('id="copiar" hidden', 'id="copiar"'), /botões da mensagem ausentes ou visíveis/);
+reprova('botão de restaurar ausente', 'dist/inventario.html', h => h.replace('id="restaurar"', 'id="outro"'), /botões da mensagem ausentes ou visíveis/);
+reprova('mensagem diferente da configurada', 'dist/inventario.html', h => h.replace('>Olá! Conheci', '>Oi! Conheci'), /igual a "mensagemWhatsApp"/);
+reprova('campo vazio com placeholder', 'dist/index.html', h => h.replace(/(<textarea id="rascunho")([^>]*>)[^<]*/, '$1 placeholder="x"$2'), /campo com placeholder/);
+test('mensagem com símbolos: escapada no HTML e fiel depois de decodificada; acima de 200 caracteres, recusada', () => {
+  const c = arq('site.config.json'), antes = fs.readFileSync(c, 'utf8'), com = m => fs.writeFileSync(c, JSON.stringify({ ...JSON.parse(antes), mensagemWhatsApp: m }));
+  try {
+    com('Imóvel "A" & <b>B</b> &lt; </textarea>');
+    for (const s of ['build.mjs', 'verificar.mjs']) { const r = rodar(s, dir); assert.ok(r.ok, r.saida); }
+    assert.ok(fs.readFileSync(arq('dist', 'index.html'), 'utf8').includes('>Imóvel &quot;A&quot; &amp; &lt;b&gt;B&lt;/b&gt; &amp;lt; &lt;/textarea&gt;</textarea>'));
+    com('x'.repeat(200)); assert.ok(rodar('build.mjs', dir).ok);
+    com('x'.repeat(201)); const r = rodar('build.mjs', dir); assert.equal(r.ok, false); assert.match(r.saida, /mais de 200 caracteres/);
+  } finally { fs.writeFileSync(c, antes); assert.ok(rodar('build.mjs', dir).ok); }
+});
 reprova('página dependente de JavaScript', 'dist/inventario.html', h => h.replace(/<html/, '<html class="js"'), /classe js aplicada antes/);
 reprova('script embutido', 'dist/index.html', antesDe('</head>', '<script>document.title</script>'), /script escrito na página/);
 reprova('menu sem reserva', 'dist/usucapiao.html', h => h.replace('id="menu-reserva"', 'id="menu-x"'), /menu sem alternativa/);
@@ -119,7 +133,11 @@ for (const [nome, trecho, msg] of [['recurso ausente', '<img src="/assets/fachad
 
 // Localização: mapa único e só depois do clique, endereço igual em todo o site e nenhuma nota inventada
 reprova('mapa repetido', 'dist/index.html', noCorpo('<div data-mapa="x"></div>'), /o mapa deve aparecer uma vez/);
-reprova('mapa em página de tema', 'dist/inventario.html', noCorpo('<div data-mapa="x"></div>'), /o mapa deve aparecer uma vez/);
+for (const p of ['404', 'privacidade', 'inventario']) reprova(`página sem mapa: ${p}`, `dist/${p}.html`, h => h.replace('data-mapa=', 'data-x='), /o mapa deve aparecer uma vez/);
+reprova('convite para avaliar repetido', 'dist/index.html', h => h.replace('</footer>', () => h.match(/<div id="avaliacoes">[\s\S]*?<\/div>/)[0].replace('id="avaliacoes"', '') + '</footer>'), /convite para avaliar deve aparecer uma vez/);
+reprova('convite para avaliar sem a ressalva', 'dist/404.html', h => h.replace('A avaliação é opcional e pública.', ''), /convite para avaliar/);
+reprova('avaliação de outro lugar', 'dist/privacidade.html', h => h.replace('writereview?placeid=ChIJ', 'writereview?placeid=ChIX'), /convite para avaliar/);
+reprova('rota repetida', 'dist/index.html', h => h.replace('</footer>', () => h.match(/<a [^>]*href="https:\/\/waze[^>]*>/)[0] + 'x</a></footer>'), /cada rota deve aparecer uma vez/);
 reprova('mapa carregado sem clique', 'dist/index.html', noCorpo('<iframe src="https://www.google.com/maps/embed?pb=x" title="Mapa do escritório" loading="lazy"></iframe>'), /quadro no HTML/);
 reprova('mapa de outro endereço', 'dist/index.html', h => h.replace('data-mapa="https://www.google.com/', 'data-mapa="https://exemplo.invalid/'), /mapa diferente do configurado/);
 reprova('mapa sem o aviso', 'dist/index.html', h => h.replace(' e pode usar cookies.', '.'), /o aviso deve vir antes do botão/);

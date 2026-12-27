@@ -21,18 +21,18 @@ for (const p of PAGINAS) test.describe(p.nome, () => {
       await page.setViewportSize(viewport);
       await page.goto(p.rota);
       await auditar(page, info, 'página carregada');
-      // Estado com tudo aberto: rascunho, aviso do WhatsApp e menu
+      // Estado com tudo aberto: mensagem apagada, aviso do WhatsApp e menu
       if (await page.locator('#rascunho').count()) {
-        await page.locator('details:has(#rascunho) > summary').click();
+        await page.fill('#rascunho', '');
         await page.click('#copiar');
-        await expect(page.locator('#estado')).toHaveText('Escreva algo para copiar.');
+        await expect(page.locator('#estado')).toHaveText('Digite uma mensagem ou restaure o texto original.');
       }
       if (p.tipo !== 'institucional') {
         const [aba] = await Promise.all([page.context().waitForEvent('page'), direto(page).click()]);
         await aba.close();
         await expect(page.locator('#aviso-wa-acoes')).toBeVisible();
       }
-      await auditar(page, info, 'rascunho e aviso abertos');
+      await auditar(page, info, 'mensagem apagada e aviso aberto');
       if (await page.locator('#menu-botao').isVisible()) { await page.locator('#menu-botao').click(); await auditar(page, info, 'menu aberto'); }
     });
 
@@ -40,8 +40,6 @@ for (const p of PAGINAS) test.describe(p.nome, () => {
       await page.emulateMedia({ reducedMotion: 'reduce' });
       await page.setViewportSize(viewport);
       await page.goto(p.rota);
-      // Abre o rascunho sem clicar: o clique mudaria o ponto de partida do Tab
-      await page.evaluate(() => { const d = document.querySelector('details:has(#rascunho)'); if (d) d.open = true; });
       const problemas = [];
       for (const tecla of ['Tab', 'Shift+Tab']) {
         let passos = 0;

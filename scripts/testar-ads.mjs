@@ -218,7 +218,7 @@ for (const p of PAGINAS) test(`rota ${p}`, () => com(ambos, {}, async v => {
   assert.equal(v.sdk('meta'), p === 'index' ? 1 : 0);
   for (const e of v.google()) assert.deepEqual([e.q.url, e.q.ref, e.q.titulo, e.referer], [SITE + '/', SITE + '/', 'Site', SITE + '/']);
   if (p !== 'index') assert.doesNotMatch(JSON.stringify(v.externas), new RegExp(p), 'o tema não sai do site');
-  assert.deepEqual(v.contatos.map(u => u.replace(/\/$/, '')), Array(2).fill(`https://wa.me/551148133970?text=${encodeURIComponent(JSON.parse(fs.readFileSync(path.join(RAIZ, 'site.config.json'), 'utf8')).mensagemWhatsApp)}`));
+  assert.deepEqual(v.contatos.map(u => u.replace(/\/$/, '')), Array(2).fill('https://wa.me/551148133970'));
 }));
 
 /* ---------- Escolhas ---------- */
@@ -271,9 +271,9 @@ test('revogação: para, apaga cookies, recarrega e mantém a escolha', () => co
   const g = JSON.parse(await v.page.evaluate(() => localStorage.getItem('justiniano:preferencias')));
   assert.deepEqual(Object.keys(g).sort(), ['google', 'meta', 'validade', 'versao']); assert.deepEqual([g.google, g.meta], [false, false]);
 }));
-test('revogação com rascunho aberto: para na hora e não apaga o texto', () => com(ambos, {}, async v => {
+test('revogação com a mensagem editada: para na hora e não apaga o texto', () => com(ambos, {}, async v => {
   await v.abrir('index'); await v.escolher('aceitar'); await v.sossega();
-  await v.page.click('details:has(#rascunho) > summary'); await v.page.fill('#rascunho', 'texto sintético'); v.externas.length = 0;
+  await v.page.fill('#rascunho', 'texto sintético'); v.externas.length = 0;
   await v.page.click('#consentimento-rever'); await v.page.click('#consentimento-recusar');
   assert.ok(await v.page.isVisible('#consentimento-recarregar')); assert.equal(await v.page.inputValue('#rascunho'), 'texto sintético');
   await v.page.locator('#contato-direto a[href^="tel:"]').click(); await v.sossega();
@@ -332,9 +332,9 @@ async function conferirVencida(v) {
   v.externas.length = 0; await v.zap(); await v.page.click('#aviso-wa-fechar'); await v.tel(); await v.sossega();
   assert.equal(v.externas.length, 0, 'zero envios depois de vencer'); assert.ok(v.contatos.length > 0);
 }
-test('vence na mesma aba, sem recarregar: 180 dias em etapas, rascunho intacto e nenhum evento repetido', () => com(ambos, { relogio: true }, async v => {
+test('vence na mesma aba, sem recarregar: 180 dias em etapas, edição intacta e nenhum evento repetido', () => com(ambos, { relogio: true }, async v => {
   await v.abrir('index'); await v.escolher('aceitar'); await v.sossega();
-  await v.page.click('details:has(#rascunho) > summary'); await v.page.fill('#rascunho', 'texto sintético');
+  await v.page.fill('#rascunho', 'texto sintético');
   const { validade } = await v.guardada();
   for (const dias of [100, 79]) { await v.passar(dias); await v.sossega(); assert.equal(await v.painel.isVisible(), false, 'ainda vale'); }
   await v.tel(); await v.sossega(); assert.deepEqual([v.google().length, v.meta().length], [1, 2]);
@@ -372,13 +372,13 @@ test('armazenamento bloqueado: a escolha em memória também vence', () => com(a
 test('gravação recusada: a escolha nova vale na página e a antiga não volta', () => com(ambos, {}, async v => {
   await v.abrir('index'); await v.escolher('aceitar'); await v.sossega();
   await v.page.evaluate(() => { Storage.prototype.setItem = () => { throw new DOMException('simulado', 'QuotaExceededError'); }; });
-  await v.page.click('details:has(#rascunho) > summary'); await v.page.fill('#rascunho', 'texto sintético'); v.externas.length = 0;
+  await v.page.fill('#rascunho', 'texto sintético'); v.externas.length = 0;
   await v.page.click('#consentimento-rever'); await v.page.click('#consentimento-recusar'); await v.tel(); await v.sossega();
   assert.deepEqual([v.externas.length, await v.guardada()], [0, null]);
 }));
 test('outra aba: revogar para esta na hora, e uma escolha renovada é adotada', () => com(ambos, {}, async v => {
   await v.abrir('index'); await v.escolher('aceitar'); await v.sossega();
-  await v.page.click('details:has(#rascunho) > summary'); await v.page.fill('#rascunho', 'texto sintético');
+  await v.page.fill('#rascunho', 'texto sintético');
   const outra = await v.ctx.newPage(); await outra.goto(SITE + '/usucapiao'); await outra.waitForTimeout(100); v.externas.length = 0;
   await outra.evaluate(k => { const p = JSON.parse(localStorage.getItem(k)); p.validade -= 1000; p.meta = false; localStorage.setItem(k, JSON.stringify(p)); }, CHAVE);
   await v.page.waitForSelector('#consentimento-recarregar:not([hidden])');
@@ -388,19 +388,18 @@ test('outra aba: revogar para esta na hora, e uma escolha renovada é adotada', 
   await v.sossega(); await v.page.waitForTimeout(1050); await v.tel(); await v.sossega();
   assert.deepEqual([v.externas.length, await v.page.inputValue('#rascunho'), await v.cookies()], [0, 'texto sintético', []]);
 }));
-test('retirada: texto exato, e o valor inicial do rascunho não conta como edição', () => com(ambos, {}, async v => {
+test('retirada: texto exato, e a mensagem que já vem na página não conta como edição', () => com(ambos, {}, async v => {
   await v.abrir('index'); await v.escolher('aceitar'); await v.sossega();
-  const padrao = () => v.page.evaluate(() => { const r = document.getElementById('rascunho'); r.defaultValue = 'Olá, texto padrão'; });
-  await padrao(); await v.page.click('#consentimento-rever');
+  await v.page.click('#consentimento-rever');
   await Promise.all([v.page.waitForEvent('load'), v.page.click('#consentimento-recusar')]);
   await v.page.click('#consentimento-rever'); await v.escolher('aceitar'); await v.sossega();
-  await padrao(); await v.page.click('details:has(#rascunho) > summary'); await v.page.fill('#rascunho', ''); // apagar o padrão é edição
+  await v.page.fill('#rascunho', ''); // apagar a mensagem é edição
   await v.page.click('#consentimento-rever'); await v.page.click('#consentimento-recusar');
   assert.equal(await v.page.locator('#consentimento-recarregar p').textContent(), 'Autorização retirada. O site interrompeu o envio de novos eventos. Para remover o código já carregado, recarregue a página. Copie antes qualquer alteração que queira guardar.');
 }));
 test('código lento: o que estava na fila não sai depois da retirada', () => com(ambos, { segurar: true }, async v => {
   await v.abrir('index'); await v.escolher('aceitar'); await v.tel(); await v.sossega();
-  await v.page.click('details:has(#rascunho) > summary'); await v.page.fill('#rascunho', 'texto sintético');
+  await v.page.fill('#rascunho', 'texto sintético');
   await v.page.click('#consentimento-rever'); await v.page.click('#consentimento-recusar');
   v.soltar(); await v.page.waitForFunction(() => window.google_tag_manager && window.fbq.callMethod); await v.sossega();
   assert.deepEqual([v.google().length, v.meta(), await v.cookies()], [0, [], []]);
@@ -414,11 +413,12 @@ test('mapa: rolar não pede nada; o clique cria um quadro, sem evento nem autori
   await v.abrir('index'); await usar();
   assert.deepEqual([await v.guardada(), await v.painel.isVisible(), await v.cookies()], [null, true, []]);
   await v.escolher('aceitar'); await v.sossega(); await v.abrir('index'); await v.sossega(); v.externas.length = v.mapas.length = 0; await usar();
+  await v.abrir('privacidade'); await v.sossega(); v.externas.length = v.mapas.length = 0; await usar();
 }));
 test('ações que não contam: ir ao contato, menu, copiar e campos', () => com(ambos, {}, async v => {
   await v.abrir('index'); await v.escolher('aceitar'); await v.sossega(); v.externas.length = 0;
   await v.page.locator('.barra a[href="#contato-direto"]').click(); await v.page.click('#menu-botao'); await v.page.keyboard.press('Escape');
-  await v.page.click('details:has(#rascunho) > summary'); await v.page.fill('#rascunho', 'CPF sintético 000'); await v.page.click('#copiar'); await v.sossega();
+  await v.page.fill('#rascunho', 'CPF sintético 000'); await v.page.click('#copiar'); await v.page.click('#restaurar'); await v.sossega();
   assert.equal(v.externas.length, 0);
 }));
 test('toque duplo e teclado contam uma vez', () => com(ambos, {}, async v => {

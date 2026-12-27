@@ -8,9 +8,9 @@ import { RAIZ, copiar, rodar, trocar } from './apoio/copia.mjs';
 const js = d => path.join(d, 'src', 'site.js'), css = d => path.join(d, 'src', 'parciais', 'estilos-comuns.css');
 const PROVAS = [
   {
-    nome: 'rascunho-no-historico', erro: 'voltar ou recarregar restaura o rascunho',
+    nome: 'rascunho-no-historico', erro: 'voltar ou recarregar traz de volta o texto editado',
     mudar: d => trocar(path.join(d, 'src', 'parciais', 'editor.html'), ' autocomplete="off"', ''),
-    teste: 'contato.spec.mjs', filtro: 'inventario sair, voltar e recarregar', motivo: /restaurado pelo histórico/,
+    teste: 'contato.spec.mjs', filtro: 'inventario sair, voltar e recarregar', motivo: /restaurada pelo histórico/,
   },
   {
     nome: 'atalho-direto', erro: 'atalho abre o WhatsApp sem passar pelo aviso',
@@ -30,6 +30,16 @@ const PROVAS = [
     nome: 'dados-no-link', erro: 'o link do WhatsApp leva as respostas',
     mudar: d => trocar(js(d), 'await navigator.clipboard.writeText(campo.value);', 'await navigator.clipboard.writeText(campo.value); document.querySelector(\'#contato-direto a[href*="wa.me"]\').href += "?text=" + encodeURIComponent(campo.value);'),
     teste: 'contato.spec.mjs', filtro: 'inventario fluxo completo, celular', motivo: /sem consulta/,
+  },
+  {
+    nome: 'mapa-sem-clique', erro: 'o mapa do Google carrega sozinho',
+    mudar: d => trocar(js(d), 'exibir.hidden = false;', 'exibir.hidden = false; exibir.click();'),
+    teste: 'localizacao.spec.mjs', filtro: '404: um mapa, só depois do clique, e um convite para avaliar', motivo: /toBeVisible|nenhum quadro antes/,
+  },
+  {
+    nome: 'edicao-desfeita', erro: 'a mensagem apagada volta sozinha',
+    mudar: d => trocar(js(d), "estado.textContent = 'Digite uma mensagem ou restaure o texto original.';", "campo.value = campo.defaultValue; estado.textContent = 'Digite uma mensagem ou restaure o texto original.';"),
+    teste: 'contato.spec.mjs', filtro: 'inventario fluxo completo, computador', motivo: /texto apagado não volta sozinho/,
   },
   {
     nome: 'script-obrigatorio', erro: 'o conteúdo do FAQ some se site.js não carregar',
