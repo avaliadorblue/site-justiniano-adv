@@ -1,4 +1,4 @@
-<!--pagina {"situacao": "minuta"}-->
+<!--pagina {"situacao":"minuta","dataRevisao":null}-->
 <!DOCTYPE html>
 <html lang="pt-BR" class="scroll-smooth">
 <head>
@@ -74,28 +74,28 @@
 <main id="conteudo" class="bg-white">
   <div class="mx-auto max-w-7xl px-5 pb-20 pt-32 lg:px-8 lg:pt-40">
     <h1 class="max-w-3xl font-titulo text-[2.4rem] font-semibold leading-[1.08] text-verde sm:text-5xl">Privacidade</h1>
-    <p class="mt-6 max-w-2xl text-lg">Este site não recebe o que você escreve nele. Seus dados chegam ao escritório quando você envia uma mensagem ou liga. Abaixo está o caminho completo.</p>
+    <p class="mt-6 max-w-2xl text-lg">Este aviso explica quais dados são tratados ao visitar o site, abrir serviços externos ou entrar em contato com o escritório.</p>
 {{#minuta}}
-    <p id="minuta" class="mb-14 mt-8 max-w-2xl border-l-4 border-claro bg-suave p-5 text-tinta"><strong class="font-semibold">Minuta em revisão.</strong> O texto descreve o funcionamento atual do site, mas ainda não passou por validação jurídica.</p>
+    <p id="minuta" class="mb-14 mt-8 max-w-2xl border-l-4 border-claro bg-suave p-5 text-tinta"><strong class="font-semibold">Minuta em revisão.</strong> Este texto ainda não passou pela validação final do responsável.</p>
 {{/minuta}}
     <section id="no-aparelho" class="grid gap-4 border-t border-verde/20 py-10 lg:grid-cols-12 lg:gap-16">
       <h2 class="font-titulo text-3xl font-semibold leading-tight text-verde lg:col-span-4">O que fica no seu aparelho</h2>
       <div class="space-y-4 lg:col-span-8">
-        <p>O rascunho opcional, na área de contato, fica na memória da página aberta no navegador. O site não grava esse texto em cookies nem em outro armazenamento e não o envia ao escritório. Ao recarregar ou fechar a página, o rascunho é descartado.</p>
+        <p>Você pode editar a mensagem sugerida no navegador. O site não salva as alterações nem as envia ao escritório.</p>
         <p>A página também sinaliza internamente ações como “tocou no botão do WhatsApp”, sem guardar histórico. O sinal não inclui o que você escreveu.{{^anuncios}} Hoje nenhum serviço o recebe.{{/anuncios}}{{#anuncios}} {{FORNECEDORES}} só pode{{#doisFornecedores}}m{{/doisFornecedores}} recebê-lo com a sua autorização.{{/anuncios}}</p>
         <p>{{^anuncios}}O código do site não cria cookies.{{/anuncios}}{{#anuncios}}Sem a sua autorização, não há cookies de publicidade. A sua escolha fica guardada neste navegador por até {{DIAS_ESCOLHA}} dias: só a resposta para cada fornecedor, a versão da pergunta e a data de validade. Depois, perguntamos de novo.{{/anuncios}} O navegador pode guardar imagens e fontes do site para abrir mais rápido, e o preenchimento automático segue as configurações do seu aparelho.</p>
       </div>
     </section>
     <section id="copia" class="grid gap-4 border-t border-verde/20 py-10 lg:grid-cols-12 lg:gap-16">
-      <h2 class="font-titulo text-3xl font-semibold leading-tight text-verde lg:col-span-4">Quando você copia o rascunho</h2>
+      <h2 class="font-titulo text-3xl font-semibold leading-tight text-verde lg:col-span-4">Quando você copia a mensagem</h2>
       <div class="space-y-4 lg:col-span-8">
-        <p>A cópia é uma escolha sua. O texto vai para a área de transferência do aparelho, onde outros aplicativos ou recursos de sincronização podem ter acesso, conforme as suas configurações. O site não acompanha o que você faz com ele depois.</p>
+        <p>O texto copiado vai para a área de transferência do dispositivo. Outros aplicativos podem ter acesso a ela. Copiar não envia a mensagem. O site não acompanha o que você faz com ele depois.</p>
       </div>
     </section>
     <section id="whatsapp" class="grid gap-4 border-t border-verde/20 py-10 lg:grid-cols-12 lg:gap-16">
       <h2 class="font-titulo text-3xl font-semibold leading-tight text-verde lg:col-span-4">Quando você abre o WhatsApp</h2>
       <div class="space-y-4 lg:col-span-8">
-        <p>O link leva ao WhatsApp o número do escritório e uma mensagem padrão, igual em todas as páginas: “{{MENSAGEM}}” Você pode mudar o texto antes de enviar. O link não inclui o endereço da página nem o seu rascunho.</p>
+        <p>O link do WhatsApp contém apenas o número do escritório. Para usar a mensagem sugerida, copie o texto, abra a conversa e cole. O envio depende de você.</p>
         <p>Ao abrir o link, o WhatsApp também recebe dados técnicos da conexão, como o endereço IP e o tipo de navegador. Isso acontece antes mesmo de você enviar a mensagem.</p>
         <p>O WhatsApp trata esses dados segundo as próprias regras, na <a href="https://www.whatsapp.com/legal/privacy-policy?lang=pt_BR" target="_blank" rel="noopener" class="font-medium text-verde underline underline-offset-4">política de privacidade do serviço</a>.</p>
       </div>
@@ -141,13 +141,13 @@
           <div><dt class="font-semibold text-tinta">Atendimento</dt><dd class="mt-1">Começa quando você envia uma mensagem ou liga. Participam o escritório e o serviço que você escolheu, WhatsApp ou telefonia. A finalidade é responder ao seu pedido.</dd></div>
           <div><dt class="font-semibold text-tinta">Publicidade e medição</dt><dd class="mt-1">{{^anuncios}}Não há código de publicidade ou de medição ativo neste site. O site está preparado para recebê-lo, mas ele só pode ser ligado depois de aprovação do escritório e de atualização deste aviso. Mesmo assim, ficará bloqueado até você aceitar, com a opção de recusar no mesmo destaque e de mudar de ideia depois. Recusar não impede o contato com o escritório.{{/anuncios}}{{#anuncios}}<p>A finalidade é uma só: saber se os anúncios do escritório levam a contatos. A autorização é separada por fornecedor. Antes dela, ou se você recusar, nenhum código de publicidade é carregado.</p>
 {{#google}}<p class="mt-3"><strong class="font-semibold text-tinta">Google Ads.</strong> Recebe o aviso de que alguém abriu o WhatsApp ou o telefone, o identificador do clique no anúncio, quando houver, e dados técnicos da conexão, como o endereço IP. O site informa ao Google o endereço inicial, sem o assunto da página. Usa cookies com nomes iniciados por _gcl. Personalização de anúncios e análise de navegação ficam negadas. Veja a <a href="https://policies.google.com/privacy?hl=pt-BR" target="_blank" rel="noopener" class="font-medium text-verde underline underline-offset-4">política do Google</a>.</p>
-{{/google}}{{#meta}}<p class="mt-3"><strong class="font-semibold text-tinta">Meta (Facebook e Instagram).</strong> Recebe o endereço completo da página aberta e da página anterior no site, que indica o assunto jurídico consultado, como inventário ou usucapião. Recebe também o aviso de que alguém abriu o WhatsApp ou o telefone, o identificador do clique no anúncio, quando houver, e dados técnicos da conexão. A Meta pode ligar essas informações à sua conta. Usa os cookies _fbp e _fbc. O reconhecimento automático de dados pessoais fica desligado.</p>
-{{/meta}}<p class="mt-3">O texto do rascunho, nomes e telefones não são enviados às plataformas pelo site. Esta página e a página de erro nunca carregam código de publicidade.</p>
-<p class="mt-3">Para mudar de ideia, use “Rever preferências”, no rodapé. A partir daí, o site para de enviar avisos e apaga os cookies de publicidade que consegue alcançar. Isso não apaga o que as plataformas já receberam: para isso, use os controles da sua conta em cada uma ou fale com o escritório.</p>
+{{/google}}{{#meta}}<p class="mt-3"><strong class="font-semibold text-tinta">Meta (Facebook e Instagram).</strong> Só funciona na página inicial, e não nas páginas de cada assunto. Também não é carregada se o endereço anterior puder indicar o assunto consultado. Recebe o endereço da página inicial, o aviso de que alguém abriu o WhatsApp ou o telefone nela, o identificador do clique no anúncio, quando houver, e dados técnicos da conexão. A Meta pode ligar essas informações à sua conta. Usa os cookies _fbp e _fbc. O reconhecimento automático de dados pessoais fica desligado.</p>
+{{/meta}}<p class="mt-3">O texto da mensagem, nomes e telefones não são enviados às plataformas pelo site. Esta página e a página de erro nunca carregam código de publicidade.</p>
+<p class="mt-3">Para mudar de ideia, use “Rever preferências”, no rodapé. A partir daí, o site para de enviar avisos e apaga os cookies de publicidade que consegue alcançar. Se você tiver editado a mensagem sugerida, a página não recarrega sozinha e o texto continua lá. Copie o que quiser guardar e recarregue a página, para remover o código já carregado. Isso não apaga o que as plataformas já receberam: para isso, use os controles da sua conta em cada uma ou fale com o escritório.</p>
 <p class="mt-3">Prazo de guarda nas plataformas, países de destino e base da transferência internacional: <strong data-pendente class="font-semibold text-tinta">a confirmar pelo responsável</strong>.</p>{{/anuncios}}</dd></div>
           <div><dt class="font-semibold text-tinta">Transferência internacional</dt><dd class="mt-1">Cloudflare, WhatsApp e Google são serviços internacionais e podem tratar dados fora do Brasil, conforme as próprias políticas.</dd></div>
           <div><dt class="font-semibold text-tinta">Links externos</dt><dd class="mt-1">Instagram, Waze e os links do Google só recebem dados do seu acesso quando você toca neles, e seguem as próprias regras.</dd></div>
-          <div><dt class="font-semibold text-tinta">Mapa do Google</dt><dd class="mt-1">Na página inicial, há um mapa incorporado. Ele é carregado quando a área de contato se aproxima da tela, sem depender de um toque. Nesse momento, o Google recebe dados técnicos da conexão, como o endereço IP, e o endereço do site, e pode usar cookies próprios. As outras páginas não têm mapa. Veja a <a href="https://policies.google.com/privacy?hl=pt-BR" target="_blank" rel="noopener" class="font-medium text-verde underline underline-offset-4">política do Google</a>.</dd></div>
+          <div><dt class="font-semibold text-tinta">Mapa e avaliação no Google</dt><dd class="mt-1">Todas as páginas oferecem um mapa do escritório. Ao escolher exibi-lo, seu navegador se conecta ao Google, que recebe dados técnicos, como o endereço IP, e pode usar cookies. Essa escolha não ativa publicidade. O link de avaliação abre o Google em outra aba. Avaliações publicadas são públicas. Veja a <a href="https://policies.google.com/privacy?hl=pt-BR" target="_blank" rel="noopener" class="font-medium text-verde underline underline-offset-4">política do Google</a>.</dd></div>
         </dl>
       </div>
     </section>
@@ -160,7 +160,7 @@
     <section id="prazo" class="grid gap-4 border-t border-verde/20 py-10 lg:grid-cols-12 lg:gap-16">
       <h2 class="font-titulo text-3xl font-semibold leading-tight text-verde lg:col-span-4">Por quanto tempo</h2>
       <div class="space-y-4 lg:col-span-8">
-        <p>O rascunho dura enquanto a página estiver aberta.</p>
+        <p>As alterações na mensagem sugerida duram enquanto a página estiver aberta. Ao recarregar, volta o texto original.</p>
         <p>Mensagens e documentos são tratados enquanto forem necessários para a finalidade informada acima. Depois disso, a lei permite conservá-los para cumprir obrigação legal ou exercer direitos em processo, entre outras hipóteses (arts. 7º e 16).</p>
         <p>O WhatsApp e a hospedagem têm prazos próprios. Você também pode apagar mensagens no seu aparelho, o que não garante a exclusão da cópia de quem as recebeu.</p>
       </div>
@@ -184,7 +184,7 @@
     <section id="versao" class="grid gap-4 border-t border-verde/20 py-10 lg:grid-cols-12 lg:gap-16">
       <h2 class="font-titulo text-3xl font-semibold leading-tight text-verde lg:col-span-4">Versão deste aviso</h2>
       <div class="space-y-4 lg:col-span-8">
-        <p>Minuta de 25 de dezembro de 2026, sem aprovação final. A data será atualizada a cada mudança relevante.</p>
+        <p>{{VERSAO_AVISO}}{{^minuta}} A data é atualizada a cada mudança relevante.{{/minuta}}</p>
       </div>
     </section>
   </div>

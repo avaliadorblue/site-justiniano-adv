@@ -38,7 +38,7 @@
   <!-- Retorno à página principal -->
   <div class="bg-suave">
     <div class="mx-auto flex h-9 max-w-7xl items-center px-5 lg:px-8">
-      <a href="/regularizacao-de-imoveis" class="flex h-full items-center text-sm font-medium text-verde underline decoration-transparent underline-offset-4 hover:decoration-claro">←&nbsp;Regularização de Imóveis</a>
+      <a href="/" aria-label="Voltar à página inicial da Justiniano Advocacia" class="flex h-full items-center text-sm font-medium text-verde underline decoration-transparent underline-offset-4 hover:decoration-claro"><span aria-hidden="true">←</span>&nbsp;Página inicial</a>
     </div>
   </div>
   <div class="mx-auto flex h-20 max-w-7xl items-center justify-between gap-4 px-5 lg:px-8">
@@ -85,7 +85,7 @@
     <div class="px-5 pb-14 pt-8 sm:py-20 lg:col-span-7 lg:px-0 lg:pr-6">
 {{>trilha}}
       <h1 class="font-titulo text-[2.1rem] font-semibold leading-[1.08] text-verde sm:text-5xl xl:text-[3.6rem]">Imóvel quitado sem escritura: a adjudicação compulsória</h1>
-      <p class="mt-5 max-w-xl text-lg">A adjudicação compulsória pode suprir a escritura que o vendedor não assinou, se os requisitos da lei forem atendidos. Esta página explica o papel do contrato, a prova de quitação e as vias em cartório e na Justiça.</p>
+      <p class="mt-5 max-w-xl text-lg">Quando o preço foi pago e a escritura não foi outorgada, o contrato, os comprovantes de pagamento e a matrícula ajudam a avaliar se cabe adjudicação compulsória. Esta página explica o papel do contrato, a prova de quitação e as vias em cartório e na Justiça.</p>
       <p class="mt-5 max-w-xl border-l-4 border-claro pl-4 text-sm leading-relaxed"><strong class="font-semibold text-tinta">Diego Justiniano da Silva</strong>, advogado, <span class="whitespace-nowrap font-semibold text-tinta">OAB/SP nº 376.601</span><br>Atendimento presencial em Itu/SP e online para todo o Brasil.</p>
       <div class="mt-7 flex flex-col gap-3 sm:flex-row sm:items-center sm:gap-7">
         <a href="{{CONTATO}}" class="rounded bg-verde px-7 py-4 text-center font-semibold text-white transition-colors hover:bg-claro hover:text-tinta">Informações de atendimento</a>
@@ -97,7 +97,7 @@
       <figure class="mx-auto max-w-md bg-white p-6 shadow-[0_24px_60px_-20px_rgba(18,48,29,.55)] sm:p-8">
         <p class="border-b-2 border-verde pb-4 font-titulo text-3xl font-semibold leading-none text-verde">Compromisso de compra e venda</p>
         <p class="mt-5 text-sm">Pagamento: <strong class="font-semibold text-tinta">24 de 24 parcelas</strong></p>
-        <div class="anos mt-2" aria-hidden="true"><i class="fixo"></i><i class="fixo"></i><i class="fixo"></i><i class="fixo"></i><i class="fixo"></i><i class="fixo"></i><i class="fixo"></i><i class="fixo"></i><i class="fixo"></i><i class="fixo"></i><i class="fixo"></i><i class="fixo"></i><i class="fixo"></i><i class="fixo"></i><i class="fixo"></i><i class="fixo"></i><i class="fixo"></i><i class="fixo"></i><i class="fixo"></i><i class="fixo"></i><i class="fixo"></i><i class="fixo"></i><i class="fixo"></i><i class="fixo"></i></div>
+        <div class="mt-2 flex gap-[3px] [&>i]:h-6 [&>i]:flex-1 [&>i]:bg-verde" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
         <div class="mt-9 grid grid-cols-2 gap-6 text-sm">
           <div><svg class="h-14 w-full" viewBox="0 0 160 56" fill="none" stroke="#1E6B38" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M8 40C22 8 36 6 32 28S18 50 28 44s18-26 26-26-6 24 4 22 12-20 20-18-4 18 6 16 16-14 22-12-2 12 8 10 14-6 30-14"/></svg><p class="border-t border-tinta pt-2"><strong class="block font-semibold text-tinta">Comprador</strong>Assinou e pagou</p></div>
           <div><div class="grid h-14 place-items-center"><span class="border border-dashed border-grafite px-3 py-1.5">Sem assinatura</span></div><p class="border-t border-tinta pt-2"><strong class="block font-semibold text-tinta">Vendedor, na escritura</strong>Não localizado</p></div>
@@ -277,7 +277,7 @@
   <div class="mx-auto grid max-w-7xl gap-12 px-5 lg:grid-cols-12 lg:gap-16 lg:px-8">
     <div class="lg:col-span-4">
       <h2 class="font-titulo text-4xl font-semibold leading-tight text-verde sm:text-5xl">Perguntas frequentes</h2>
-      <p class="mt-5">As respostas são gerais e informativas. A orientação para o seu caso depende da análise dos documentos.</p>
+{{FONTES}}
     </div>
     <div class="border-t border-verde/20 lg:col-span-8">
       <div class="border-b border-verde/20">
@@ -328,6 +328,7 @@
     <div class="lg:col-span-5">
       <h2 class="font-titulo text-4xl font-semibold leading-tight text-verde sm:text-5xl">Informações de atendimento</h2>
       <p class="mt-5 text-lg">Fale com o escritório pelo WhatsApp ou por telefone.</p>
+      {{>ressalva}}
 {{>aviso-contato}}
     </div>
 

@@ -7,7 +7,8 @@ import tailwind from 'tailwindcss';
 import { transform } from 'esbuild';
 import temaTailwind from '../tailwind.config.cjs';
 import { lerLocal } from './local.mjs';
-import { destinosCsp, lerAnuncios, VALIDADE_DIAS } from './anuncios.mjs';
+import { INICIO, linhaRevisao, politicaDoSite, RESIDUO } from './politica.mjs';
+import { destinosCsp, fornecedoresNa, lerAnuncios, VALIDADE_DIAS } from './anuncios.mjs';
 
 const raiz = path.resolve(import.meta.dirname, '..');
 const src = path.join(raiz, 'src'), dist = path.join(raiz, 'dist');
@@ -42,6 +43,12 @@ const ATOS = {
   sumula239: 'https://scon.stj.jus.br/SCON/sumstj/toc.jsp?sumula=239.num.',
   tema985: 'https://processo.stj.jus.br/repetitivos/temas_repetitivos/pesquisa.jsp?novaConsulta=true&tipo_pesquisa=T&cod_tema_inicial=985&cod_tema_final=985',
 };
+// Nome de cada ato na lista "Fontes oficiais citadas", que o build monta com os atos usados na página
+const NOMES = {
+  cc: 'Código Civil', ctn: 'Código Tributário Nacional', cpc: 'Código de Processo Civil', l5868: 'Lei 5.868/1972', l6015: 'Lei 6.015/1973 (Registros Públicos)', l6766: 'Lei 6.766/1979', l10267: 'Lei 10.267/2001',
+  l13097: 'Lei 13.097/2015', l13465: 'Lei 13.465/2017', l14382: 'Lei 14.382/2022', d4449: 'Decreto 4.449/2002', d12689: 'Decreto 12.689/2025', cnj150: 'Provimento CNJ 150/2023', cnj571: 'Resolução CNJ 571/2024',
+  cg17: 'Provimento CG 17/2026 (TJSP)', itcmd: 'Lei estadual 10.705/2000 (SP)', itu38: 'Lei Complementar 38/2019 (Itu)', sumula239: 'Súmula 239 do STJ', tema985: 'Tema 985 do STJ',
+};
 const escapar = t => t.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 const jsonLd = d => JSON.stringify(d).replace(/</g, '\\u003c'); // "<" escapado: nenhum texto fecha o <script>
 // Serviço e trilha das páginas de tema. Dois níveis: todas são acessíveis direto da página inicial
@@ -53,7 +60,8 @@ const grafoServico = (tema, url) => `<script type="application/ld+json">${jsonLd
 // Anúncios: desligados, nenhum código, aviso ou identificador entra em dist/. Guia: CAMPANHAS.md
 const ads = lerAnuncios(cfg);
 for (const a of ads.avisos) console.warn('Aviso, anúncios: ' + a);
-if (ads.ativo && !/^<!--pagina .*"situacao": *"aprovada"/.test(ler('paginas', 'privacidade.html'))) throw new Error('Anúncios bloqueados: ads.ativo está ligado, mas o aviso de privacidade ainda é minuta. Veja CAMPANHAS.md');
+const politica = politicaDoSite(raiz);
+if (ads.ativo && !politica.aprovada) throw new Error('Anúncios bloqueados: ads.ativo está ligado, mas o aviso de privacidade ainda é minuta. Veja CAMPANHAS.md');
 
 fs.rmSync(dist, { recursive: true, force: true });
 fs.mkdirSync(path.join(dist, 'assets'), { recursive: true });
@@ -86,19 +94,19 @@ function expandir(h, pilha = []) {
   return pronto;
 }
 
-// Só configuração pública e validada. "elegivel": 404 e privacidade nunca disparam tags, mesmo com aceite; nelas só se revê a escolha
-const elegivel = tipo => /^(inicial|tema)$/.test(tipo);
-const medicaoJson = tipo => jsonLd({ host: ads.host, versao: ads.versao, dias: VALIDADE_DIAS, elegivel: elegivel(tipo), google: ads.google, meta: ads.meta });
+// Só configuração pública e validada. "aqui": fornecedores que podem funcionar nesta página. Nas demais, só se revê a escolha
+const medicaoJson = tipo => { const { google, meta } = fornecedoresNa(ads, tipo); return jsonLd({ host: ads.host, versao: ads.versao, dias: VALIDADE_DIAS, aqui: { google: !!google, meta: !!meta }, google: ads.google, meta: ads.meta }); };
 
+const tipoDe = nome => ({ 404: 'erro', index: 'inicial', privacidade: 'institucional' })[nome] ?? 'tema';
 const paginas = fs.readdirSync(path.join(src, 'paginas')).filter(f => f.endsWith('.html'));
 await Promise.all(paginas.map(async arq => {
   const bruto = ler('paginas', arq);
-  const inicio = /^<!--pagina (.*)-->\r?\n/, comentario = capturar(bruto, inicio, arq, 'o comentário <!--pagina {...}--> na primeira linha');
+  const comentario = capturar(bruto, INICIO, arq, 'o comentário <!--pagina {...}--> na primeira linha');
   let dados; try { dados = JSON.parse(comentario); } catch { throw new Error(`${arq}: JSON inválido no comentário da primeira linha`); }
-  const { situacao, tema } = dados;
-  let h; try { h = expandir(bruto.replace(inicio, '')); } catch (e) { throw new Error(`${arq}: ${e.message}`, { cause: e }); }
+  const { tema } = dados;
+  let h; try { h = expandir(bruto.replace(INICIO, '')); } catch (e) { throw new Error(`${arq}: ${e.message}`, { cause: e }); }
   const chave = arq === '404.html' ? 'erro_404' : arq.replace('.html', ''); // identificador fixo do arquivo, nunca o endereço acessado
-  const tipo = { erro_404: 'erro', index: 'inicial', privacidade: 'institucional' }[chave] ?? 'tema';
+  const tipo = tipoDe(arq.replace('.html', ''));
   if ((tipo === 'tema') !== (typeof tema === 'string' && tema.trim() !== '')) throw new Error(`${arq}: "tema" na primeira linha é obrigatório nas páginas de serviço, e só nelas`);
   // O menu sem JavaScript repete os links do menu móvel, que continua sendo a única fonte
   h = h.replace('{{MENU_RESERVA}}', () => (capturar(h, /<nav id="menu-movel"[^>]*>([\s\S]*?)<\/nav>/, arq, 'o menu móvel').match(/<a [\s\S]*?<\/a>/g) ?? []).filter(a => /href="(\/?#|\{\{CONTATO)/.test(a)).join(''));
@@ -107,9 +115,14 @@ await Promise.all(paginas.map(async arq => {
   const titulo = capturar(h, /<title>([^<]+)<\/title>/, arq, 'title'), descricao = capturar(h, /<meta name="description" content="([^"]+)"/, arq, 'description');
   h = h.replaceAll('{{TITULO}}', () => titulo.replace(/"/g, '&quot;')).replaceAll('{{DESCRICAO}}', () => descricao).replaceAll('{{URL}}', site + rota);
   if (tema) h = h.replaceAll('{{TEMA}}', () => escapar(tema)).replace('{{SERVICO_JSON}}', () => grafoServico(tema, site + rota));
+  if (tipo !== 'tema' && dados.revisao !== undefined) throw new Error(`${arq}: "revisao" só vale nas páginas de tema`);
+  h = h.replace('{{FONTES}}', () => {
+    const citados = [...new Set([...h.matchAll(/\{\{ATO (\w+)\|/g)].map(m => m[1]))];
+    return `<h3 class="mt-6 font-semibold text-verde">Fontes oficiais citadas</h3><ul class="mt-2">${citados.map(k => `<li>{{ATO ${k}|${NOMES[k] ?? k}}}</li>`).join('')}</ul>${linhaRevisao(dados, arq)}`;
+  });
   h = h.replace(/\{\{ATO (\w+)\|([^}]+)\}\}/g, (_, k, texto) => { if (!ATOS[k]) throw new Error(`${arq}: ato oficial desconhecido "${k}"`); return `<a class="underline underline-offset-4" href="${escapar(ATOS[k])}" target="_blank" rel="noopener">${texto}</a>`; });
-  // A política só deixa de ser minuta com aprovação expressa: campo ausente ou com outro valor mantém o noindex
-  const condicoes = { anuncios: ads.ativo, google: !!ads.google, meta: !!ads.meta, doisFornecedores: !!(ads.google && ads.meta), barra: tipo !== 'institucional', minuta: arq === 'privacidade.html' && situacao !== 'aprovada' };
+  h = h.replaceAll('{{VERSAO_AVISO}}', () => escapar(politica.versao));
+  const condicoes = { anuncios: ads.ativo, google: !!ads.google, meta: !!ads.meta, doisFornecedores: !!(ads.google && ads.meta), barra: tipo !== 'institucional', minuta: arq === 'privacidade.html' && !politica.aprovada };
   for (const [nome, vale] of Object.entries(condicoes)) h = h.replace(new RegExp(`\\{\\{([#^])${nome}\\}\\}\\n?([\\s\\S]*?)\\{\\{/${nome}\\}\\}\\n?`, 'g'), (_, t, c) => (t === '#') === vale ? c : '');
   const { css } = await postcss([tailwind({ ...temaTailwind, content: [{ raw: h + js, extension: 'html' }] })])
     .process('@tailwind base;@tailwind components;@tailwind utilities;', { from: undefined });
@@ -128,6 +141,8 @@ await Promise.all(paginas.map(async arq => {
     .replace(/\/assets\/([\w.-]+)/g, (_, n) => { if (!nomes[n]) throw new Error(`${arq}: falta src/assets/${n}`); return '/assets/' + nomes[n]; });
   const sobra = h.match(/\{\{[^\n<"]{0,40}/); // também sem as chaves de fechamento
   if (sobra) throw new Error(`${arq}: marcador não preenchido ${sobra[0]}`);
+  const resto = arq === 'privacidade.html' && politica.aprovada && h.replace(/<style>[\s\S]*?<\/style>/g, '').match(RESIDUO);
+  if (resto) throw new Error(`${arq}: versão aprovada ainda contém "${resto[0]}"`);
   fs.writeFileSync(path.join(dist, arq), h);
 }));
 
@@ -137,15 +152,16 @@ fs.writeFileSync(path.join(dist, 'sitemap.xml'), `<?xml version="1.0" encoding="
 fs.writeFileSync(path.join(dist, 'robots.txt'), `User-agent: *\nAllow: /\n\nSitemap: ${site}/sitemap.xml\n`);
 fs.copyFileSync(path.join(src, 'compartilhamento.jpg'), path.join(dist, 'compartilhamento.jpg'));
 fs.copyFileSync(path.join(src, 'licencas.txt'), path.join(dist, 'licencas.txt')); // a licença das fontes exige acompanhar cada cópia
-// A política de segurança (CSP) de src/_headers só aceita o próprio site. Com anúncios ligados, cada página elegível troca a regra geral
+// A política de segurança (CSP) de src/_headers só aceita o próprio site. Com anúncios ligados, cada página em que um fornecedor funciona troca a regra geral
 // por uma própria, só com os destinos dos fornecedores ligados. A 404, a privacidade e as prévias
 // ficam com a regra geral. O endereço completo é necessário: com só "/", a Cloudflare aplica a regra antes da geral e a inicial recebe as duas.
 let cabecalhos = ler('_headers');
 if (ads.ativo) for (const arq of paginas) {
   const chave = arq.replace('.html', '');
-  if (/^(404|privacidade)$/.test(chave)) continue;
+  const destinos = destinosCsp(fornecedoresNa(ads, tipoDe(chave)));
+  if (!Object.values(destinos).flat().length) continue;
   let csp = capturar(ler('_headers'), /Content-Security-Policy: (.*)/, '_headers', 'a CSP');
-  for (const [d, hosts] of Object.entries(destinosCsp(ads))) if (hosts.length) csp = csp.replace(new RegExp(`(${d} [^;]*)`), `$1 ${hosts.join(' ')}`);
+  for (const [d, hosts] of Object.entries(destinos)) if (hosts.length) csp = csp.replace(new RegExp(`(${d} [^;]*)`), `$1 ${hosts.join(' ')}`);
   cabecalhos = cabecalhos.trimEnd() + `\n\nhttps://${ads.host}/${chave === 'index' ? '' : chave}\n  ! Content-Security-Policy\n  Content-Security-Policy: ${csp}\n`;
 }
 fs.writeFileSync(path.join(dist, '_headers'), cabecalhos);

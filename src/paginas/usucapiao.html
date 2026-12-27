@@ -38,7 +38,7 @@
   <!-- Retorno à página principal -->
   <div class="bg-suave">
     <div class="mx-auto flex h-9 max-w-7xl items-center px-5 lg:px-8">
-      <a href="/regularizacao-de-imoveis" class="flex h-full items-center text-sm font-medium text-verde underline decoration-transparent underline-offset-4 hover:decoration-claro">←&nbsp;Regularização de Imóveis</a>
+      <a href="/" aria-label="Voltar à página inicial da Justiniano Advocacia" class="flex h-full items-center text-sm font-medium text-verde underline decoration-transparent underline-offset-4 hover:decoration-claro"><span aria-hidden="true">←</span>&nbsp;Página inicial</a>
     </div>
   </div>
   <div class="mx-auto flex h-20 max-w-7xl items-center justify-between gap-4 px-5 lg:px-8">
@@ -86,7 +86,7 @@
     <div class="px-5 pb-14 pt-8 sm:py-20 lg:col-span-7 lg:px-0 lg:pr-6">
 {{>trilha}}
       <h1 class="font-titulo text-[2.1rem] font-semibold leading-[1.08] text-verde sm:text-5xl xl:text-[3.6rem]">Usucapião de imóvel, em cartório ou na Justiça</h1>
-      <p class="mt-5 max-w-xl text-lg">O usucapião é uma forma de adquirir a propriedade pela posse, no prazo e nas condições da lei. Esta página explica as modalidades, as provas e por que o tempo, sozinho, não determina o direito.</p>
+      <p class="mt-5 max-w-xl text-lg">O tempo de ocupação, por si só, não determina o direito à usucapião. É preciso examinar como a posse começou, se houve oposição e quais documentos demonstram sua continuidade.</p>
       <p class="mt-5 max-w-xl border-l-4 border-claro pl-4 text-sm leading-relaxed"><strong class="font-semibold text-tinta">Diego Justiniano da Silva</strong>, advogado, <span class="whitespace-nowrap font-semibold text-tinta">OAB/SP nº 376.601</span><br>Atendimento presencial em Itu/SP e online para todo o Brasil.</p>
       <div class="mt-7 flex flex-col gap-3 sm:flex-row sm:items-center sm:gap-7">
         <a href="{{CONTATO}}" class="rounded bg-verde px-7 py-4 text-center font-semibold text-white transition-colors hover:bg-claro hover:text-tinta">Informações de atendimento</a>
@@ -175,7 +175,7 @@
   <div class="mx-auto max-w-7xl px-5 lg:px-8">
     <div class="max-w-2xl">
       <h2 class="font-titulo text-4xl font-semibold leading-tight text-verde sm:text-5xl">Principais modalidades de Usucapião</h2>
-      <p class="mt-5 text-lg">O tempo exigido muda conforme o tipo de posse, o uso e o tamanho do imóvel. Cada traço das barras equivale a um ano: o verde escuro é o prazo mínimo e o verde claro é a diferença entre o prazo base e o reduzido.</p>
+      <p class="mt-5 text-lg">O tempo exigido muda conforme o tipo de posse, o uso e o tamanho do imóvel. Cada traço representa um ano. Os traços preenchidos indicam o prazo mínimo. Os listrados mostram a diferença entre o prazo mínimo e o prazo base.</p>
     </div>
     <div class="mt-14 grid gap-x-12 gap-y-14 md:grid-cols-2 lg:grid-cols-3">
       <article class="flex flex-col border-t border-verde/20 pt-6">
@@ -190,14 +190,14 @@
         <p class="mt-4 text-sm"><strong class="font-semibold text-tinta">Base legal:</strong> {{ATO cc|Código Civil, art. 1.238}}</p>
       </article>
       <article class="flex flex-col border-t border-verde/20 pt-6">
-        <p class="self-start rounded-sm bg-suave px-2.5 py-1 text-[0.8125rem] font-medium leading-snug text-verde">Exige contrato e boa-fé</p>
+        <p class="self-start rounded-sm bg-suave px-2.5 py-1 text-[0.8125rem] font-medium leading-snug text-verde">Exige justo título e boa-fé</p>
         <h3 class="mt-4 font-titulo text-3xl font-semibold leading-tight text-verde">Usucapião Ordinário</h3>
         <dl class="mt-4 grid grid-cols-2 gap-4 lg:min-h-[8.75rem]">
           <div><dt class="text-sm">Prazo base</dt><dd class="mt-1"><span class="font-titulo text-5xl font-semibold leading-none text-verde">10</span> <span class="font-semibold text-tinta">anos</span></dd></div>
           <div class="border-l border-verde/20 pl-4"><dt class="text-sm">Prazo reduzido</dt><dd class="mt-1"><span class="font-titulo text-5xl font-semibold leading-none text-verde">5</span> <span class="font-semibold text-tinta">anos</span><span class="mt-1.5 block text-sm leading-snug">com registro cancelado e moradia ou investimento</span></dd></div>
         </dl>
         <div class="anos mt-4" aria-hidden="true"><i class="fixo"></i><i class="fixo"></i><i class="fixo"></i><i class="fixo"></i><i class="fixo"></i><i class="redutivel"></i><i class="redutivel"></i><i class="redutivel"></i><i class="redutivel"></i><i class="redutivel"></i><i></i><i></i><i></i><i></i><i></i></div>
-        <ul class="mt-5 list-disc space-y-2 pl-5 marker:text-claro"><li>Exige justo título, como um contrato, e boa-fé.</li><li>Cai para 5 anos se o imóvel foi comprado com base em registro depois cancelado e o possuidor nele mora ou fez investimentos de interesse social e econômico.</li></ul>
+        <ul class="mt-5 list-disc space-y-2 pl-5 marker:text-claro"><li>O documento apresentado precisa constituir justo título. Um contrato pode atender a esse requisito, conforme o caso.</li><li>Cai para 5 anos se o imóvel foi comprado com base em registro depois cancelado e o possuidor nele mora ou fez investimentos de interesse social e econômico.</li></ul>
         <p class="mt-4 text-sm"><strong class="font-semibold text-tinta">Base legal:</strong> {{ATO cc|Código Civil, art. 1.242}}</p>
       </article>
       <article class="flex flex-col border-t border-verde/20 pt-6">
@@ -370,7 +370,7 @@
   <div class="mx-auto grid max-w-7xl gap-12 px-5 lg:grid-cols-12 lg:gap-16 lg:px-8">
     <div class="lg:col-span-4">
       <h2 class="font-titulo text-4xl font-semibold leading-tight text-verde sm:text-5xl">Perguntas frequentes sobre Usucapião</h2>
-      <p class="mt-5">As respostas são gerais e informativas. A orientação para o seu caso depende da análise dos documentos.</p>
+{{FONTES}}
     </div>
     <div class="border-t border-verde/20 lg:col-span-8">
       <div class="border-b border-verde/20">
@@ -421,6 +421,7 @@
     <div class="lg:col-span-5">
       <h2 class="font-titulo text-4xl font-semibold leading-tight text-verde sm:text-5xl">Informações de atendimento</h2>
       <p class="mt-5 text-lg">Fale com o escritório pelo WhatsApp ou por telefone.</p>
+      {{>ressalva}}
 {{>aviso-contato}}
     </div>
 

@@ -20,7 +20,7 @@ export const PAGINAS = fs.readdirSync(path.join(raiz, 'src', 'paginas')).filter(
     tipo: { index: 'inicial', 404: 'erro', privacidade: 'institucional' }[nome] ?? 'tema',
   };
 });
-/** As 11 páginas com contato, rascunho e FAQ */
+/** As 11 páginas com contato, mensagem sugerida e FAQ */
 export const FLUXOS = PAGINAS.filter(p => p.tipo === 'inicial' || p.tipo === 'tema');
 
 // Todo dado digitado nos testes é sintético e leva esta marca: se ela aparecer em qualquer requisição, o teste falha
@@ -77,14 +77,14 @@ export const test = original.extend({
 });
 export { expect };
 
-export const URL_WHATSAPP = `https://wa.me/${NUMERO}?text=${encodeURIComponent(CFG.mensagemWhatsApp)}`;
+export const URL_WHATSAPP = `https://wa.me/${NUMERO}`;
 
 /** Toca no link, confere a nova aba interceptada e a fecha. Nada além do número pode sair. */
 export async function abrirWhatsapp(page, link, opcoes) {
   const [aba] = await Promise.all([page.context().waitForEvent('page'), link.click(opcoes)]);
   await aba.waitForLoadState().catch(() => {});
   const url = aba.url() === 'about:blank' || aba.url().startsWith('chrome-error') ? await link.getAttribute('href') : aba.url();
-  expect(url, 'só o número e a mensagem padrão, sem consulta').toBe(URL_WHATSAPP);
+  expect(url, 'só o número, sem consulta').toBe(URL_WHATSAPP);
   expect(await aba.evaluate(() => window.opener), 'a nova aba não controla o site').toBeNull();
   await aba.close();
 }
@@ -92,9 +92,11 @@ export async function abrirWhatsapp(page, link, opcoes) {
 export const direto = page => page.locator('#contato-direto a[href*="wa.me"]');
 export const eventos = page => page.evaluate(() => window.__eventos);
 export const semTransbordo = page => page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
-export async function abrirRascunho(page) {
-  await page.locator('details:has(#rascunho) > summary').click();
+/** A mensagem já vem escrita e visível, com os dois botões ligados por site.js */
+export async function conferirMensagem(page) {
   await expect(page.locator('#rascunho')).toBeVisible();
+  await expect(page.locator('#rascunho')).toHaveValue(CFG.mensagemWhatsApp);
+  for (const b of ['#copiar', '#restaurar']) await expect(page.locator(b)).toBeVisible();
 }
 /** Troca a área de transferência por uma versão controlada: "nega", "ausente" ou "funciona" */
 export const areaDeTransferencia = (page, modo) => page.addInitScript(modo => {

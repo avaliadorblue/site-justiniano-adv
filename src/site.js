@@ -1,5 +1,7 @@
 /* Comportamento comum a todas as páginas. Sem dependências e sem envio de dados a servidor.
-   Os links do WhatsApp são gerados pelo build, só com o número; este script não os altera. */
+   Os links do WhatsApp são gerados pelo build só com o número do escritório, sem texto nem origem; este script não os altera.
+   Nas páginas com aviso de contato, são dois: "Abrir WhatsApp", junto do aviso, e "Abrir de novo", depois da tentativa.
+   O mapa do Google existe em todas as páginas e só é pedido no clique; a CSP aceita quadros apenas de www.google.com. */
 (function () {
   'use strict';
   var $ = function (id) { return document.getElementById(id); };
@@ -46,7 +48,7 @@
     clearTimeout(avisoWaEspera);
     avisoWaTexto.textContent = '';                 // esvazia antes para que uma nova tentativa seja anunciada
     avisoWaEspera = setTimeout(function () {
-      avisoWaTexto.textContent = 'Falta enviar a mensagem no WhatsApp: a conversa só começa depois disso. Se ele não abriu, tente de novo ou ligue.';
+      avisoWaTexto.textContent = 'Se o WhatsApp não abriu, tente de novo ou ligue para o escritório.';
       avisoWa.classList.add('visivel');
       avisoWaAcoes.hidden = false;
     }, 150);
@@ -120,27 +122,58 @@
     document.querySelectorAll('section[id]').forEach(function (s) { obs.observe(s); });
   }
 
-  /* ---------- Rascunho opcional: só copia quando a pessoa pede ----------
-     O texto fica no campo: não vai para links, eventos, armazenamento nem servidor. */
-  const copiar = $('copiar');
-  if (copiar) {
-    const campo = $('rascunho');
-    copiar.addEventListener('click', async () => {
-      if (!campo.value.trim()) {
-        $('estado').textContent = 'Escreva algo para copiar.';
-        campo.focus();
-        return;
-      }
-      try {
-        await navigator.clipboard.writeText(campo.value);
-        $('estado').textContent = 'Texto copiado. Cole no WhatsApp se desejar.';
-      } catch {
-        campo.focus();
-        campo.select();
-        $('estado').textContent = 'Selecione e copie o texto manualmente.';
-      }
+  /* ---------- Mapa do Google: só depois do clique ----------
+     O endereço vem do build. A escolha vale para esta página: não é gravada nem autoriza publicidade. */
+  document.querySelectorAll('[data-mapa]').forEach(function (area) {
+    var exibir = area.querySelector('button');
+    if (!exibir) return;
+    exibir.addEventListener('click', function () {
+      if (area.querySelector('iframe')) return;
+      var q = document.createElement('iframe');
+      q.title = 'Mapa do Google com a localização da Justiniano Advocacia e Consultoria, em Itu/SP';
+      q.width = '600'; q.height = '450';
+      q.className = 'block h-[20rem] w-full rounded-lg border-0 sm:h-[25rem]';
+      q.setAttribute('loading', 'lazy');
+      q.allowFullscreen = true;
+      q.referrerPolicy = 'strict-origin-when-cross-origin';
+      q.src = area.dataset.mapa;
+      area.classList.remove('p-6');
+      area.replaceChildren(q);
+      area.focus({ preventScroll: true });         // o botão saiu: o próximo Tab entra no mapa
     });
-    copiar.closest('details').hidden = false;
+    ativacoes.push(function () { exibir.hidden = false; });
+  });
+
+  /* ---------- Mensagem sugerida: só copia ou restaura quando a pessoa pede ----------
+     O texto fica no campo: não vai para links, eventos, armazenamento nem servidor. Se for apagado, continua apagado. */
+  const campo = $('rascunho'), estado = $('estado'), copiar = $('copiar'), restaurar = $('restaurar');
+  if (campo && estado) {
+    if (copiar) {
+      copiar.addEventListener('click', async () => {
+        if (!campo.value.trim()) {
+          estado.textContent = 'Digite uma mensagem ou restaure o texto original.';
+          campo.focus();
+          return;
+        }
+        try {
+          await navigator.clipboard.writeText(campo.value);
+          estado.textContent = 'Mensagem copiada. Abra o WhatsApp e cole o texto na conversa.';
+        } catch {
+          campo.focus();
+          campo.select();
+          estado.textContent = 'Não foi possível copiar automaticamente. Selecione o texto e use a opção Copiar do seu dispositivo.';
+        }
+      });
+      ativacoes.push(() => { copiar.hidden = false; });
+    }
+    if (restaurar) {
+      restaurar.addEventListener('click', () => {
+        campo.value = campo.defaultValue;
+        estado.textContent = 'Mensagem original restaurada.';
+        campo.focus();
+      });
+      ativacoes.push(() => { restaurar.hidden = false; });
+    }
   }
 
   if ($('ano')) $('ano').textContent = new Date().getFullYear();

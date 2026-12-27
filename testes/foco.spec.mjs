@@ -10,7 +10,6 @@ async function percorrer(page) {
     const r = await page.evaluate(() => {
       const e = document.activeElement;
       if (!e || e === document.body) return null;
-      if (e.tagName === 'IFRAME') return []; // o foco está dentro do mapa, outro documento: contorno e rolagem são do Google
       const q = e.getBoundingClientRect(), s = getComputedStyle(e), nome = `${e.tagName}${e.id ? '#' + e.id : ''} "${(e.textContent || e.getAttribute('aria-label') || '').trim().slice(0, 30)}"`, erros = [];
       if (s.outlineStyle !== 'solid' || s.outlineWidth !== '3px' || s.outlineOffset !== '3px' || s.outlineColor !== 'rgb(18, 48, 29)' || !/^rgb\(255, 255, 255\) 0px 0px 0px 3px$/.test(s.boxShadow)) erros.push('contorno diferente do padrão');
       // O contorno ocupa 6 px em volta: não pode sair da tela nem de um ancestral que recorta
@@ -44,7 +43,6 @@ for (const p of PAGINAS) for (const [nome, width, height] of TELAS) test(`${p.no
   await page.goto(p.rota);
   expect(await page.locator('#topo').evaluate(e => getComputedStyle(e).position), 'cabeçalho solto só em tela muito baixa').toBe(height < 416 ? 'absolute' : 'fixed');
   expect(await semTransbordo(page), 'rolagem horizontal').toBeLessThanOrEqual(0);
-  await page.evaluate(() => { const d = document.querySelector('details:has(#rascunho)'); if (d) d.open = true; });
   expect(await percorrer(page)).toEqual([]);
 });
 
@@ -89,13 +87,24 @@ test('contraste forçado: o contorno usa a cor do sistema', async ({ page }) => 
   expect(await page.evaluate(() => { const s = getComputedStyle(document.activeElement); return [s.outlineStyle, s.outlineWidth, s.outlineColor]; })).toEqual(['solid', '3px', cor]);
 });
 
-test('seta do rascunho: gira ao abrir e não anima com movimento reduzido', async ({ page }) => {
+for (const p of PAGINAS.filter(x => x.tipo === 'tema' && x.nome !== 'regularizacao-de-imoveis')) test(`${p.nome}: o retorno do topo leva à inicial`, async ({ page }) => {
+  for (const viewport of [{ width: 320, height: 640 }, { width: 1280, height: 900 }]) {
+    await page.setViewportSize(viewport);
+    await page.goto(p.rota);
+    const volta = page.getByRole('link', { name: 'Voltar à página inicial da Justiniano Advocacia' });
+    await expect(volta).toHaveText('←\u00a0Página inicial');
+    const c = await volta.boundingBox(), alto = await volta.evaluate(a => parseFloat(getComputedStyle(a, '::after').height));
+    expect(Math.max(c.height, alto), 'área de toque').toBeGreaterThanOrEqual(36);
+    expect(c.x + c.width).toBeLessThanOrEqual(viewport.width);
+    await volta.click();
+    await expect(page).toHaveURL(u => u.pathname === '/');
+  }
+});
+
+test('movimento reduzido: nenhuma transição', async ({ page }) => {
   await page.goto('/usucapiao');
-  const seta = page.locator('details:has(#rascunho) .seta'), ler = () => seta.evaluate(e => { const s = getComputedStyle(e); return [s.transform, s.transitionDuration]; });
-  expect(await ler()).toEqual(['none', '0.2s']);
+  const sinal = page.locator('.faq-sinal').first(), ler = () => sinal.evaluate(e => getComputedStyle(e).transitionDuration);
+  expect(await ler()).toBe('0.3s');
   await page.emulateMedia({ reducedMotion: 'reduce' });
-  await page.locator('details:has(#rascunho) > summary').click();
-  const [giro, tempo] = await ler();
-  expect(giro).toMatch(/^matrix\(-1, /);
-  expect(parseFloat(tempo)).toBe(0);
+  expect(parseFloat(await ler())).toBe(0);
 });

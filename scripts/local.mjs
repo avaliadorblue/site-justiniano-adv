@@ -8,12 +8,12 @@ export function lerLocal(cfg, whatsapp) {
   exige([h.abre, h.fecha].every(x => /^([01]\d|2[0-3]):[0-5]\d$/.test(x)) && h.abre < h.fecha && typeof h.texto === 'string' && [h.abre, h.fecha].every(x => h.texto.includes(x.replace(':', 'h'))), '"horario" inválido, ou o texto não repete os horários');
   exige(/^ChIJ[\w-]{23}$/.test(id), '"googlePlaceId" inválido');
   exige(/^https:\/\/www\.google\.com\/maps\/embed\?pb=[^\s"'<>]+$/.test(mapa), '"mapaIncorporado" deve ser o endereço de "Incorporar um mapa", do Google Maps');
-  exige(typeof msg === 'string' && msg.trim() && msg.length <= 200, '"mensagemWhatsApp" ausente ou longa demais');
+  exige(typeof msg === 'string' && msg.trim() && msg.length <= 200, '"mensagemWhatsApp" ausente ou com mais de 200 caracteres');
   exige(Array.isArray(cidades) && cidades.length && cidades.every(c => /^[\p{L} '-]+$/u.test(c)), '"cidadesAtendidas" inválido');
   const linha = `${e.logradouro} - ${e.bairro}, ${e.cidade} - ${e.uf}`, destino = encodeURIComponent(`${linha}, ${e.cep}`);
   return {
-    WA: `https://wa.me/${whatsapp}?text=${encodeURIComponent(msg)}`,
-    MENSAGEM: msg.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/"/g, '&quot;'),
+    WA: `https://wa.me/${whatsapp}`, // só o número: a mensagem fica no campo da página, para copiar
+    MENSAGEM: msg.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;'),
     ENDERECO: `${linha}, CEP ${e.cep}`, LOGRADOURO: e.logradouro, BAIRRO: e.bairro, CIDADE: e.cidade, UF: e.uf, CEP: e.cep, HORARIO: h.texto,
     PLACE_ID: id, MAPA: mapa, LATITUDE: String(lat), LONGITUDE: String(lon), ABRE: h.abre, FECHA: h.fecha,
     ROTA_GOOGLE: `https://www.google.com/maps/dir/?api=1&amp;destination=${destino}&amp;destination_place_id=${id}`,

@@ -1,4 +1,4 @@
-import { expect, TEL, abrirWhatsapp, direto } from './base.mjs';
+import { expect, CFG, TEL, abrirWhatsapp, direto } from './base.mjs';
 
 /** Página em que site.js não rodou: links, navegação e FAQ precisam bastar. */
 export async function utilizavelSemScript(page, p) {
@@ -11,8 +11,19 @@ export async function utilizavelSemScript(page, p) {
     await rodape.locator('a[href="#contato-direto"]').click();
     await expect(page.locator('#aviso-contato')).toBeInViewport();
     await abrirWhatsapp(page, direto(page));
-    await expect(page.locator('#rascunho')).toBeHidden();
   }
+  // Mensagem pronta e selecionável; endereço, rotas e avaliação sem depender do mapa
+  if (p.tipo === 'inicial' || p.tipo === 'tema') {
+    const campo = page.locator('#rascunho');
+    await expect(campo).toBeVisible();
+    await campo.click();
+    await campo.press('ControlOrMeta+a');
+    await expect(campo).toHaveValue(CFG.mensagemWhatsApp);
+    expect(await campo.evaluate(t => t.value.slice(t.selectionStart, t.selectionEnd))).toBe(CFG.mensagemWhatsApp);
+  }
+  await expect(page.locator('iframe')).toHaveCount(0);
+  await expect(rodape).toContainText(CFG.endereco.logradouro);
+  for (const nome of [/rota no Google Maps/, /rota no Waze/, /Avaliar o escritório no Google/]) await expect(rodape.getByRole('link', { name: nome })).toBeVisible();
   // Menu nativo: abre, navega e não fica sobre o texto depois do toque
   const menu = page.locator('#menu-reserva');
   await page.evaluate(() => scrollTo({ top: 0, behavior: 'instant' })).catch(() => {});

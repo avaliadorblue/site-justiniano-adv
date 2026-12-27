@@ -1,5 +1,5 @@
 // Intenção de contato: uma ativação de WhatsApp ou telefone, um sinal, nenhum dado digitado e nenhuma confirmação de contato
-import { test, expect, PAGINAS, DADOS, MARCA, abrirWhatsapp, abrirRascunho, direto, eventos, areaDeTransferencia } from './apoio/base.mjs';
+import { test, expect, PAGINAS, DADOS, MARCA, abrirWhatsapp, conferirMensagem, direto, eventos, areaDeTransferencia } from './apoio/base.mjs';
 
 const conferirFormato = lista => {
   for (const { tipo, canal, posicao, ...resto } of lista) {
@@ -32,11 +32,13 @@ for (const p of PAGINAS) test(`eventos de ${p.nome}`, async ({ page }) => {
     await aba.close();
   }
   expect((await resumo()).slice(antes)).toEqual(['telefone rodape']);
-  if (p.tipo === 'inicial' || p.tipo === 'tema') { // o rascunho não gera evento, nem ao copiar
-    await abrirRascunho(page);
+  if (p.tipo === 'inicial' || p.tipo === 'tema') { // a mensagem não gera evento, nem ao editar, copiar ou restaurar
+    await conferirMensagem(page);
     await page.fill('#rascunho', DADOS.relato);
     await page.click('#copiar');
-    await expect(page.locator('#estado')).toContainText('Texto copiado');
+    await expect(page.locator('#estado')).toContainText('Mensagem copiada');
+    await page.click('#restaurar');
+    await expect(page.locator('#estado')).toHaveText('Mensagem original restaurada.');
     expect(await resumo()).toHaveLength(antes + 1);
   }
   conferirFormato(await eventos(page));
