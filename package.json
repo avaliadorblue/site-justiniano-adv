@@ -7,13 +7,14 @@
   "scripts": {
     "build": "node scripts/build.mjs && node scripts/verificar.mjs",
     "lint": "eslint .",
-    "test": "npm run lint && npm run build && npm run test:estatico && npm run test:anuncios && playwright test",
+    "test": "npm run lint && npm run build && npm run test:estatico && npm run test:anuncios && playwright test --project=comportamento && npm run test:acessibilidade:serie",
     "test:estatico": "node --test \"testes/estaticos/*.test.mjs\"",
     "test:comportamento": "npm run build && playwright test --project=comportamento",
-    "test:acessibilidade": "npm run build && playwright test --project=acessibilidade",
+    "test:acessibilidade": "npm run build && npm run test:acessibilidade:serie",
+    "test:acessibilidade:serie": "playwright test --project=acessibilidade --workers=1 --timeout=100000",
     "test:provas": "node testes/provas.mjs",
     "preview": "npm run build && wrangler dev",
-    "deploy": "npm run build && wrangler deploy",
+    "deploy": "node scripts/guarda-publicacao.mjs && npm run build && wrangler deploy",
     "test:anuncios": "node --test scripts/testar-ads.mjs"
   },
   "engines": {

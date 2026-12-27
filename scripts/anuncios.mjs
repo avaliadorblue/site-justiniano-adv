@@ -1,6 +1,6 @@
 // Lê e valida "ads" do site.config.json. Só valores públicos: nenhum token ou chave de API entra aqui. Guia: CAMPANHAS.md
-// O Pixel lê sozinho o endereço completo, que nas páginas de tema indica o assunto jurídico. O escritório decidiu usá-lo nas 11 páginas
-// (25/12/2026): por isso o painel e a política de privacidade avisam isso ao visitante antes do aceite.
+// O Pixel lê sozinho o endereço completo, que nas páginas de tema indica o assunto jurídico. Por isso só funciona na inicial.
+// Ampliar exige a validação registrada em CHECKLIST-PRIVACIDADE.md, item "Meta nas páginas de tema", e mudança em fornecedoresNa.
 export const VALIDADE_DIAS = 180;
 
 /** Problema de configuração vira aviso e desliga só a parte afetada. */
@@ -30,7 +30,13 @@ export function lerAnuncios(cfg) {
   return { ativo: !!(google || meta), google, meta, host: site, versao: ads.versaoPreferencias, avisos };
 }
 
-/** Destinos liberados na CSP, só nos 11 destinos. Sem frame-src e sem curingas. Conferir no Tag Assistant ao ativar */
+/** Fornecedores que podem funcionar em cada tipo de página. O aceite do visitante não amplia esta lista. */
+export const fornecedoresNa = (a, tipo) => ({
+  google: a.ativo && /^(inicial|tema)$/.test(tipo) ? a.google : null,
+  meta: a.ativo && tipo === 'inicial' ? a.meta : null,
+});
+
+/** Destinos liberados na CSP, só onde o fornecedor funciona. Sem frame-src e sem curingas. Conferir no Tag Assistant ao ativar */
 export function destinosCsp(a) {
   const d = { 'script-src': [], 'img-src': [], 'connect-src': [] }, soma = (k, ...h) => d[k].push(...h.map(x => 'https://' + x));
   if (a.google) {

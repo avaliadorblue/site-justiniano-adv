@@ -8,19 +8,21 @@ A pasta `docs/` e o `RELATORIO-FINAL.md`, citados aqui e em comentários do cód
 
 1. `npm ci` (só na primeira vez; instala exatamente as versões do `package-lock.json`)
 2. `npx wrangler login` (só na primeira vez; abre o navegador)
-3. `npm run deploy` (gera `dist/`, confere e publica na Cloudflare)
+3. `npm run deploy` (gera `dist/`, confere e publica na Cloudflare). **Recusa enquanto o aviso de privacidade for minuta**
 
 Para ver no computador antes: `npm run preview` e abrir http://localhost:8787.
 As páginas não funcionam corretamente com duplo clique no arquivo: use o preview.
 
-Alternativa sem terminal: no painel da Cloudflare, criar um projeto do Pages por envio direto e enviar a pasta `dist/`.
+Alternativa sem terminal: no painel da Cloudflare, criar um projeto do Pages por envio direto e enviar a pasta `dist/`. Antes, rode `node scripts/guarda-publicacao.mjs` e só envie se ele passar.
+
+**A guarda só protege `npm run deploy`.** Push ou merge no `main` (a Cloudflare publica sozinha), `npx wrangler deploy` direto e envio manual ao Pages não passam por ela. Confira antes o `CHECKLIST-PRIVACIDADE.md`. As prévias ficam livres, para a revisão.
 
 ## Alterar
 
 | O quê | Onde |
 |---|---|
 | WhatsApp e mensagem padrão, telefone, endereço, horário, cidades atendidas, mapa, avaliações, Instagram, perfil no Google e domínio | `site.config.json` (conferido por `scripts/local.mjs`) |
-| Localização, mapa e convite para avaliar (página inicial) | `src/parciais/localizacao.html` |
+| Localização, mapa (só depois do clique) e convite para avaliar (página inicial) | `src/parciais/localizacao.html` e `src/site.js` |
 | Aviso, "Abrir WhatsApp" e "Ligar" (único link direto do WhatsApp) | `src/parciais/aviso-contato.html` |
 | Texto ao lado do contato e rascunho opcional | `src/parciais/editor.html` |
 | Barra "Contato rápido" (celular) e botão redondo | `src/parciais/contato-rapido.html` |
@@ -34,7 +36,7 @@ Alternativa sem terminal: no painel da Cloudflare, criar um projeto do Pages por
 | Página inicial | `src/paginas/index.html` |
 | Página geral de regularização (antiga inicial) | `src/paginas/regularizacao-de-imoveis.html` |
 | Rodapé: advogado, OAB e aviso legal | `src/parciais/identificacao.html` |
-| Aviso de privacidade (página, em minuta) | `src/paginas/privacidade.html` |
+| Aviso de privacidade (página, em minuta) | `src/paginas/privacidade.html`; pendências em `CHECKLIST-PRIVACIDADE.md` |
 | Google Ads e Meta (desligados) | `ads`, em `site.config.json`: `CAMPANHAS.md` |
 
 Depois de qualquer alteração, rode `npm test` e, se tudo passar, `npm run deploy`. Não edite `dist/`: ela é refeita a cada build.
@@ -51,9 +53,9 @@ O rascunho é opcional, não tem formulário nem nome de campo, não é gravado 
 
 Os textos jurídicos foram revistos e aguardam aprovação do advogado responsável: veja o antes e depois em `docs/revisao-comunicacao.md`. O build recusa a volta das alegações retiradas.
 
-O aviso de privacidade é uma **minuta**: não publique como versão final antes de resolver `docs/pendencias-privacidade.md`. A análise de finalidade e hipótese legal está em `docs/matriz-privacidade.md`. A pasta `docs/` não vai para o site.
+O aviso de privacidade é uma **minuta**: não publique como versão final antes de resolver `CHECKLIST-PRIVACIDADE.md`. A análise de finalidade e hipótese legal está em `docs/matriz-privacidade.md`. A pasta `docs/` não vai para o site.
 
-Itens a definir não aparecem na página: ficam em `docs/pendencias-privacidade.md`, e o build recusa "a confirmar" em texto publicado. Para a versão final em `src/paginas/privacidade.html`, depois da aprovação do controlador, troque `"situacao": "minuta"` por `"situacao": "aprovada"` na primeira linha e atualize a data em "Versão deste aviso". O build então retira o aviso de minuta e o `noindex` e inclui a página no sitemap.
+Itens a definir não aparecem na página: ficam no `CHECKLIST-PRIVACIDADE.md`, e o build recusa "a confirmar" em texto publicado. Para a versão final em `src/paginas/privacidade.html`, depois da aprovação do controlador, registre na primeira linha `"situacao":"aprovada"` e a data real da revisão em `"dataRevisao":"AAAA-MM-DD"`. O texto de "Versão deste aviso" sai desses dados. O build recusa data impossível ou futura e qualquer frase de minuta que tenha sobrado; se tudo estiver certo, retira o aviso de minuta e o `noindex` e inclui a página no sitemap.
 
 ## Títulos e indexação
 
@@ -114,7 +116,7 @@ O build e a publicação não precisam de navegador. Para os testes, instale o C
 | `npm run test:estatico` | Confirma que o build e o verificador reprovam erros simulados; não usa navegador |
 | `npm run test:comportamento` | Contato, rascunho, FAQ, menu, barra, sem JavaScript, CSP, falhas simuladas, medição e rotas |
 | `npm run test:anuncios` | Consentimento, tags e eventos com Google e Meta simulados (`scripts/testar-ads.mjs`) |
-| `npm run test:acessibilidade` | axe-core e percurso por teclado, em celular e computador |
+| `npm run test:acessibilidade` | axe-core e percurso por teclado, em celular e computador. Um teste por vez, para não falhar por falta de CPU |
 | `npm test` | Todos os anteriores |
 | `npm run test:provas` | Reintroduz erros antigos em cópias e exige que os testes os detectem |
 
@@ -126,7 +128,7 @@ Links, telefone, navegação e FAQ funcionam direto do HTML. O menu vira um `det
 
 ## Segurança
 
-`src/_headers` define a política de conteúdo (CSP): só scripts, fontes, imagens e conexões do próprio site, e quadros só de `www.google.com`, para o mapa da inicial. A exceção `'unsafe-inline'` vale apenas para estilos. Não escreva `<script>` nem `onclick` nas páginas: a política bloqueia, e o build recusa.
+`src/_headers` define a política de conteúdo (CSP): só scripts, fontes, imagens e conexões do próprio site, e quadros só de `www.google.com`, para o mapa da inicial, pedido só depois do clique. A exceção `'unsafe-inline'` vale apenas para estilos. Não escreva `<script>` nem `onclick` nas páginas: a política bloqueia, e o build recusa.
 
 Se a Cloudflare injetar algo pelo painel (Web Analytics, Zaraz, ofuscação de e-mail, Rocket Loader), a política também bloqueia. Decida antes se o serviço é necessário e aprovado; só então ajuste a política. Os anúncios, quando aprovados e ligados, acrescentam no build só os domínios necessários, página por página.
 
@@ -144,7 +146,7 @@ Se a Cloudflare injetar algo pelo painel (Web Analytics, Zaraz, ofuscação de e
 
 Abrir um link do WhatsApp ou do telefone gera um único evento `site:intencao_contato`, só com `canal` e `posicao`. Ele não sai do navegador. **Não é contato recebido**: o número de conversas reais vem da contagem feita no atendimento.
 
-Google Ads e Meta Pixel estão **desligados** (`ads.ativo: false`). Nesse estado, `dist/` não tem painel, `medicao.js` nem domínio externo na CSP. O build recusa ligá-los enquanto o aviso de privacidade for minuta.
+Google Ads e Meta Pixel estão **desligados** (`ads.ativo: false`). Nesse estado, `dist/` não tem painel, `medicao.js` nem domínio externo na CSP. O build recusa ligá-los enquanto o aviso de privacidade for minuta. A Meta fica bloqueada nas páginas de tema mesmo com aceite (`CHECKLIST-PRIVACIDADE.md`, seção 3).
 
 | Parte | Arquivo |
 |---|---|

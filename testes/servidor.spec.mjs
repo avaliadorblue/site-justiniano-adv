@@ -111,11 +111,18 @@ test('Worker só com arquivos: nenhuma rota de API', async ({ request }) => {
 });
 
 test('fontes, logotipo SVG e imagens carregam com a CSP ativa', async ({ page }) => {
+  const status = {};
+  page.on('response', r => { status[r.url()] = r.status(); });
   await page.goto('/');
-  await page.evaluate(() => document.querySelectorAll('img').forEach(i => { i.loading = 'eager'; }));
-  await page.waitForLoadState('networkidle');
-  const r = await page.evaluate(async () => { await document.fonts.ready; return { fontes: [...document.fonts].map(f => f.status), logo: document.querySelector('header svg use').getBoundingClientRect().width, imagens: [...document.images].every(i => i.naturalWidth) }; });
+  const r = await page.evaluate(async () => { await document.fonts.ready; return { fontes: [...document.fonts].map(f => f.status), logo: document.querySelector('header svg use').getBoundingClientRect().width }; });
   expect(r.fontes).toEqual(['loaded', 'loaded']);
   expect(r.logo).toBeGreaterThan(20);
-  expect(r.imagens).toBe(true);
+  await page.evaluate(() => document.querySelectorAll('img').forEach(i => { i.loading = 'eager'; }));
+  const imagens = await page.locator('img').all();
+  expect(imagens.length).toBeGreaterThan(0);
+  for (const img of imagens) { // uma a uma: a falha diz qual imagem e que resposta ela teve
+    const alvo = await img.evaluate(el => el.currentSrc || el.src);
+    await img.evaluate(el => el.decode()).catch(e => { throw new Error(`${alvo} não decodificou (resposta ${status[alvo] ?? 'nenhuma'}): ${e.message}`, { cause: e }); });
+    await expect.poll(() => img.evaluate(el => el.complete && el.naturalWidth > 0), { message: alvo }).toBe(true);
+  }
 });

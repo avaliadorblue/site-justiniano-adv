@@ -2,7 +2,8 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { lerLocal } from './local.mjs';
-import { destinosCsp, lerAnuncios } from './anuncios.mjs';
+import { lerPolitica, RESIDUO } from './politica.mjs';
+import { destinosCsp, fornecedoresNa, lerAnuncios } from './anuncios.mjs';
 const dist = path.resolve(import.meta.dirname, '..', 'dist');
 const local = lerLocal(JSON.parse(fs.readFileSync(path.resolve(dist, '..', 'site.config.json'), 'utf8')), '55'), mensagemWa = local.WA.slice(local.WA.indexOf('?'));
 const erros = [], html = {}, dados = {}, ads = lerAnuncios(JSON.parse(fs.readFileSync(path.resolve(dist, '..', 'site.config.json'), 'utf8')));
@@ -179,12 +180,13 @@ for (const [f, h] of Object.entries(html)) {
     for (const [k, v] of Object.entries(BASE)) { const certo = [v, ...(extra[k] ?? [])].join(' '); if (d[k] !== certo) erros.push(`_headers ${r}: ${k} deve ser ${certo}`); }
     for (const k of Object.keys(d)) if (!BASE[k]) erros.push(`_headers ${r}: diretiva não prevista ${k}`);
   };
+  const destinosNa = p => Object.values(destinosCsp(fornecedoresNa(ads, tipoDe(p + '.html')))).flat();
   confere('/*');
   for (const [r, v] of Object.entries(regras)) if (r !== '/*' && v['Content-Security-Policy'] !== undefined) {
     const p = r.startsWith(`https://${ads.host}/`) ? r.slice(`https://${ads.host}/`.length) || 'index' : '';
-    if (!ads.ativo || !html[p + '.html'] || !deServico(p + '.html')) erros.push(`_headers: ${r} não pode ter política própria`);
+    if (!ads.ativo || !html[p + '.html'] || !destinosNa(p).length) erros.push(`_headers: ${r} não pode ter política própria`);
     else if (!('! Content-Security-Policy' in v)) erros.push(`_headers ${r}: falta retirar a política geral antes da própria`);
-    else confere(r, destinosCsp(ads));
+    else confere(r, destinosCsp(fornecedoresNa(ads, tipoDe(p + '.html'))));
   }
 }
 // Contato sem barreiras e página utilizável sem JavaScript
@@ -217,16 +219,21 @@ for (const [f, h] of Object.entries(html)) {
 }
 // Transparência: rastreadores inativos, nenhuma promessa de conformidade e política identificada como minuta até a aprovação
 for (const [f, h] of Object.entries(html)) {
-  const quadros = h.match(/<iframe[^>]*>/g) ?? [];
-  if (quadros.length !== (f === 'index.html' ? 1 : 0)) erros.push(`${f}: o mapa deve aparecer uma vez, só na página inicial`);
-  for (const q of quadros) if (!q.includes(`src="${local.MAPA}"`) || !/\stitle="[^"]{10,}"/.test(q) || !/\sloading="lazy"/.test(q)) erros.push(`${f}: mapa diferente do configurado, sem title ou sem loading="lazy"`);
-  if (/<(script|iframe|img)[^>]*\ssrc="(https?:)?\/\//.test(quadros.reduce((t, q) => t.replace(q, ''), h)) || /googletagmanager|google-analytics|connect\.facebook|\b(gtag|fbq)\(/.test(h)) erros.push(`${f}: rastreador ou recurso externo ativo (veja docs/matriz-privacidade.md)`);
+  if (/<iframe/i.test(h)) erros.push(`${f}: quadro no HTML. O mapa só pode ser criado por site.js, depois do clique`);
+  const mapas = [...h.matchAll(/data-mapa="([^"]*)"/g)].map(m => m[1]);
+  if (mapas.length !== (f === 'index.html' ? 1 : 0)) erros.push(`${f}: o mapa deve aparecer uma vez, só na página inicial`);
+  if (mapas.some(m => m !== local.MAPA)) erros.push(`${f}: mapa diferente do configurado`);
+  if (mapas.length && !/data-mapa="[^>]*>\s*<div[^>]*>\s*<p id="mapa-aviso">Ao exibir o mapa, seu navegador se conecta ao Google, que recebe dados técnicos do acesso e pode usar cookies\.[\s\S]*?<\/p>\s*<button type="button" hidden aria-describedby="mapa-aviso"[^>]*>Exibir mapa do Google<\/button>/.test(h)) erros.push(`${f}: o aviso deve vir antes do botão do mapa, e o botão deve começar oculto`);
+  if (/<(script|iframe|img)[^>]*\ssrc="(https?:)?\/\//.test(h) || /googletagmanager|google-analytics|connect\.facebook|\b(gtag|fbq)\(/.test(h)) erros.push(`${f}: rastreador ou recurso externo ativo (veja docs/matriz-privacidade.md)`);
   if (/(conformidade com|adequad[oa] à|de acordo com|cumpre) a? ?(LGPD|Lei Geral de Proteção)|100% segur|totalmente segur/i.test(h)) erros.push(`${f}: declaração de conformidade sem validação jurídica`);
 }
-const politica = html['privacidade.html'] ?? '', minuta = dados['privacidade.html']?.situacao !== 'aprovada';
+const politica = html['privacidade.html'] ?? '';
+let aviso = { aprovada: false, versao: '' }; try { aviso = lerPolitica(dados['privacidade.html']); } catch (e) { erros.push(e.message); }
+const minuta = !aviso.aprovada, residuo = aviso.aprovada && politica.replace(/<style>[\s\S]*?<\/style>/g, '').match(RESIDUO);
 if (!politica) erros.push('falta privacidade.html');
 else if (minuta && !(/id="minuta"/.test(politica) && /name="robots" content="noindex"/.test(politica))) erros.push('privacidade.html: minuta sem o aviso visível ou sem noindex');
-else if (!minuta && /id="minuta"|noindex/.test(politica)) erros.push('privacidade.html: versão final ainda tem marcas de minuta');
+else if (residuo) erros.push(`privacidade.html: versão final ainda tem marcas de minuta: "${residuo[0]}"`);
+if (!politica.match(/<section id="versao"[\s\S]*?<\/section>/)?.[0].includes(aviso.versao)) erros.push('privacidade.html: "Versão deste aviso" diferente da situação registrada na primeira linha');
 for (const [f, h] of Object.entries(html)) if (/data-pendente|a confirmar|\bXX+\b|preencher/i.test(h)) erros.push(`${f}: campo pendente publicado (registre em docs/pendencias-privacidade.md)`);
 // Atos citados: só fontes oficiais. Revisor e data só entram depois da revisão registrada em docs/revisao-juridica.md
 for (const [f, h] of Object.entries(html)) {
@@ -252,8 +259,9 @@ for (const [f, h] of Object.entries(html)) {
   if (/<noscript|rel="(preconnect|dns-prefetch)"/.test(h)) erros.push(`${f}: noscript ou conexão antecipada, que contornam a escolha do visitante`);
   if (!ads.ativo) { if (/id="consentimento|medicao-config|assets\/medicao\./.test(h)) erros.push(`${f}: painel ou configuração de anúncios com anúncios desligados`); continue; }
   const cfgPag = JSON.parse(h.match(/<script id="medicao-config" type="application\/json">([\s\S]*?)<\/script>/)?.[1] ?? 'null');
-  if (!cfgPag || cfgPag.elegivel !== deServico(f)) erros.push(`${f}: configuração de medição ausente ou elegibilidade errada`);
-  if (ads.meta && !/<section id="consentimento"[\s\S]*?indica o assunto[\s\S]*?id="consentimento-aceitar"/.test(h)) erros.push(`${f}: o painel precisa avisar, antes do aceite, que a Meta recebe o endereço da página`);
+  const aqui = fornecedoresNa(ads, tipoDe(f));
+  if (!cfgPag || cfgPag.aqui?.google !== !!aqui.google || cfgPag.aqui?.meta !== !!aqui.meta) erros.push(`${f}: configuração de medição ausente ou fornecedor em página errada`);
+  if (ads.meta && !/<section id="consentimento"[\s\S]*?A Meta só é usada na página inicial[\s\S]*?id="consentimento-aceitar"/.test(h)) erros.push(`${f}: o painel precisa dizer, antes do aceite, onde a Meta é usada`);
   const estilo = id => h.match(new RegExp(`<button id="consentimento-${id}" type="button"[^>]* class="([^"]*)"`))?.[1];
   if (!/<section id="consentimento"[^>]*\shidden/.test(h) || !estilo('aceitar') || ['recusar', 'personalizar'].some(b => estilo(b) !== estilo('aceitar'))) erros.push(`${f}: Aceitar, Recusar e Personalizar devem existir com o mesmo destaque`);
   if (/id="consentimento-(google|meta)"[^>]*\schecked/.test(h)) erros.push(`${f}: autorização já marcada`);
@@ -267,4 +275,4 @@ for (const [f, h] of Object.entries(html)) {
 if (/EAA[A-Za-z0-9]{20,}|"[^"]*(token|secret|senha|chave|api_?key)[^"]*"\s*:/i.test(fs.readFileSync(path.resolve(dist, '..', 'site.config.json'), 'utf8'))) erros.push('site.config.json: token ou chave privada');
 if (erros.length) { console.error('Verificação reprovada:\n- ' + erros.join('\n- ')); process.exit(1); }
 console.log(`Verificação aprovada: ${Object.keys(html).length} páginas, links, âncoras, metatags, contato, CSP e rodapé OAB.`);
-if (minuta) console.log('Atenção: o aviso de privacidade é uma MINUTA. Veja docs/pendencias-privacidade.md antes de publicar a versão final.');
+if (minuta) console.log('Atenção: o aviso de privacidade é uma MINUTA. Veja CHECKLIST-PRIVACIDADE.md antes de aprovar.');

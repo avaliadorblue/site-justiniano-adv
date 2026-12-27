@@ -4,7 +4,8 @@ import { test, before, after } from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
-import { copiar, rodar } from '../testes/apoio/copia.mjs';
+import { copiar, RAIZ, rodar } from '../testes/apoio/copia.mjs';
+import { lerPolitica } from './politica.mjs';
 
 let dir;
 const arq = p => path.join(dir, ...p.split('/')), leia = p => fs.readFileSync(arq(p), 'utf8'), PAG = 'src/paginas/inventario.html';
@@ -70,6 +71,45 @@ test('WHATSAPP_NUMERO muda só o WhatsApp; o telefone de voz continua o do site.
 }), { WHATSAPP_NUMERO: '+55 (11) 90000-0000' }));
 test('mensagem somada ao link do WhatsApp na fonte', () => com({ 'src/parciais/aviso-contato.html': s => s.replace('{{WA}}', '{{WA}}%20Ol%C3%A1') }, TUDO, falha(/link do WhatsApp com texto ou parâmetro/)));
 
+// Aviso de privacidade: minuta, aprovação e guarda de publicação. Datas sintéticas, só nas cópias
+const POL = 'src/paginas/privacidade.html', DISTPOL = 'dist/privacidade.html', META = /^<!--pagina .*-->/;
+const situar = (meta, mudar = h => h) => h => mudar(h.replace(META, () => `<!--pagina ${typeof meta === 'string' ? meta : JSON.stringify(meta)}-->`));
+const APROVADA = { situacao: 'aprovada', dataRevisao: '2026-01-15' };
+test('repositório: minuta sem data, com noindex e fora do sitemap', () => {
+  assert.match(leia(POL), /^<!--pagina \{"situacao":"minuta","dataRevisao":null\}-->/);
+  const h = leia(DISTPOL);
+  assert.ok(h.includes('Minuta em revisão, sem aprovação final.') && h.includes('Este texto ainda não passou pela validação final do responsável.') && h.includes('content="noindex"'));
+  assert.ok(!leia('dist/sitemap.xml').includes('/privacidade'));
+});
+test('data da política: calendário, futuro e formato', () => {
+  const agora = new Date('2026-03-10T01:00:00Z'), le = (situacao, dataRevisao) => lerPolitica({ situacao, dataRevisao }, agora); // em São Paulo ainda é dia 9
+  assert.deepEqual(le('aprovada', '2026-03-09'), { aprovada: true, versao: 'Aviso de privacidade revisado em 9 de março de 2026.' });
+  assert.deepEqual(le('minuta', '2024-02-29'), { aprovada: false, versao: 'Minuta de 29 de fevereiro de 2024, sem aprovação final.' });
+  assert.deepEqual(le('minuta', null), { aprovada: false, versao: 'Minuta em revisão, sem aprovação final.' });
+  for (const d of ['2026-02-29', '2026-02-30', '2026-13-01', '2026-3-9', '09/03/2026', '', 20260309, true]) assert.throws(() => le('aprovada', d), /"dataRevisao" inválida/, String(d));
+  assert.throws(() => le('aprovada', '2026-03-10'), /no futuro/); assert.throws(() => le('aprovada', null), /exige "dataRevisao"/);
+  for (const s of ['Aprovada', 'final', '', undefined, null, true]) assert.throws(() => le(s, '2026-03-09'), /"situacao" deve ser/, String(s));
+});
+for (const [nome, meta] of [['compacto', JSON.stringify(APROVADA)], ['com espaços e outra ordem', '{ "dataRevisao" : "2026-01-15",  "situacao" : "aprovada" }']])
+  test(`versão aprovada, JSON ${nome}: sem marcas de minuta, indexável e com data`, () => com({ [POL]: situar(meta) }, [...TUDO, 'guarda-publicacao.mjs'], passa(() => {
+    const h = leia(DISTPOL);
+    assert.ok(h.includes('Aviso de privacidade revisado em 15 de janeiro de 2026.')); assert.doesNotMatch(h, /minuta|noindex/i);
+    assert.ok(leia('dist/sitemap.xml').includes('/privacidade</loc>'));
+  })));
+for (const [nome, trecho] of [['frase de minuta', '<p>Minuta de 25 de dezembro de 2026, sem aprovação final.</p>'], ['"Minuta em revisão"', '<p>Minuta em revisão</p>'], ['campo pendente', '<b data-pendente>x</b>'], ['texto por preencher', '<p>CNPJ: a preencher</p>']])
+  test(`versão aprovada com ${nome} é recusada no build e no verificador`, () => {
+    com({ [POL]: situar(APROVADA, h => h.replace('</main>', () => trecho + '</main>')) }, TUDO, falha(/versão aprovada ainda contém/));
+    com({ [POL]: situar(APROVADA) }, TUDO, passa(() => { fs.writeFileSync(arq(DISTPOL), leia(DISTPOL).replace('</main>', () => trecho + '</main>')); falha(/ainda tem marcas de minuta/)(rodar('verificar.mjs', dir)); }));
+  });
+for (const [nome, meta, msg] of [['situação desconhecida', { situacao: 'final', dataRevisao: '2026-01-15' }, /"situacao" deve ser/], ['aprovada sem data', { situacao: 'aprovada', dataRevisao: null }, /exige "dataRevisao"/], ['data impossível', { situacao: 'aprovada', dataRevisao: '2026-02-30' }, /"dataRevisao" inválida/], ['data futura', { situacao: 'aprovada', dataRevisao: '2999-01-01' }, /no futuro/]])
+  test(`política com ${nome} interrompe o build`, () => com({ [POL]: situar(meta) }, TUDO, falha(msg)));
+test('guarda de publicação: recusa a minuta e é o primeiro passo de "npm run deploy"', () => {
+  falha(/Publicação bloqueada: .*ainda não foi aprovado/)(rodar('guarda-publicacao.mjs', dir));
+  const { scripts } = JSON.parse(fs.readFileSync(path.join(RAIZ, 'package.json'), 'utf8')); // só confere o texto: nada é publicado
+  assert.equal(scripts.deploy, 'node scripts/guarda-publicacao.mjs && npm run build && wrangler deploy');
+  assert.doesNotMatch(scripts.build + scripts.preview, /guarda/);
+});
+
 // Verificador: cada erro é colocado direto na saída da cópia
 const D = 'dist/inventario.html';
 for (const [nome, mudancas, msg] of [
@@ -90,6 +130,7 @@ for (const [nome, mudancas, msg] of [
   ['marcador residual', { [D]: noRodape('<p>{{SITE</p>') }, /marcador residual/],
   ['fechamento de marcador residual', { [D]: noRodape('<p>x}}</p>') }, /marcador residual/],
   ['página acima do limite de tamanho', { [D]: noRodape(`<p>${'x'.repeat(50_000)}</p>`) }, /acima do limite de 100 kB/],
+  ['versão do aviso diferente da situação', { 'dist/privacidade.html': h => h.replace('Minuta em revisão, sem aprovação final.', 'Aviso final.') }, /diferente da situação registrada/],
   ['licença das fontes ausente', { 'dist/licencas.txt': 'x' }, /licencas\.txt/],
 ]) test(`verificador recusa: ${nome}`, () => com(mudancas, ['verificar.mjs'], falha(msg)));
 

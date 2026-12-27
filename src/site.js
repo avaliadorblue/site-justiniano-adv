@@ -1,5 +1,5 @@
 /* Comportamento comum a todas as páginas. Sem dependências e sem envio de dados a servidor.
-   Os links do WhatsApp são gerados pelo build, só com o número; este script não os altera. */
+   Os links do WhatsApp são gerados pelo build, com o número e a mensagem padrão; este script não os altera. */
 (function () {
   'use strict';
   var $ = function (id) { return document.getElementById(id); };
@@ -119,6 +119,28 @@
     }, { rootMargin: '-45% 0px -50% 0px' });
     document.querySelectorAll('section[id]').forEach(function (s) { obs.observe(s); });
   }
+
+  /* ---------- Mapa do Google: só depois do clique ----------
+     O endereço vem do build. A escolha vale para esta página: não é gravada nem autoriza publicidade. */
+  document.querySelectorAll('[data-mapa]').forEach(function (area) {
+    var exibir = area.querySelector('button');
+    if (!exibir) return;
+    exibir.addEventListener('click', function () {
+      if (area.querySelector('iframe')) return;
+      var q = document.createElement('iframe');
+      q.title = 'Mapa do Google com a localização da Justiniano Advocacia e Consultoria, em Itu/SP';
+      q.width = '600'; q.height = '450';
+      q.className = 'block h-[20rem] w-full rounded-lg border-0 sm:h-[25rem]';
+      q.setAttribute('loading', 'lazy');
+      q.allowFullscreen = true;
+      q.referrerPolicy = 'strict-origin-when-cross-origin';
+      q.src = area.dataset.mapa;
+      area.classList.remove('p-6');
+      area.replaceChildren(q);
+      area.focus({ preventScroll: true });         // o botão saiu: o próximo Tab entra no mapa
+    });
+    ativacoes.push(function () { exibir.hidden = false; });
+  });
 
   /* ---------- Rascunho opcional: só copia quando a pessoa pede ----------
      O texto fica no campo: não vai para links, eventos, armazenamento nem servidor. */

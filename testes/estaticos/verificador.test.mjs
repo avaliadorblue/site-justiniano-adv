@@ -115,11 +115,13 @@ for (const [nome, trecho, msg] of [['recurso ausente', '<img src="/assets/fachad
     assert.match(r.saida, msg);
   });
 
-// Localização: mapa único, endereço igual em todo o site e nenhuma nota inventada
-reprova('mapa repetido', 'dist/index.html', h => h.replace(/<iframe[\s\S]*?<\/iframe>/, m => m + m), /o mapa deve aparecer uma vez/);
-reprova('mapa em página de tema', 'dist/inventario.html', noCorpo('<iframe src="https://www.google.com/maps/embed?pb=x" title="Mapa do escritório" loading="lazy"></iframe>'), /o mapa deve aparecer uma vez/);
-reprova('quadro de outro endereço', 'dist/index.html', h => h.replace('https://www.google.com/maps/embed?', 'https://exemplo.invalid/maps/embed?'), /mapa diferente do configurado/);
-reprova('mapa sem title', 'dist/index.html', h => h.replace(/ title="Mapa[^"]*"/, ''), /sem title/);
+// Localização: mapa único e só depois do clique, endereço igual em todo o site e nenhuma nota inventada
+reprova('mapa repetido', 'dist/index.html', noCorpo('<div data-mapa="x"></div>'), /o mapa deve aparecer uma vez/);
+reprova('mapa em página de tema', 'dist/inventario.html', noCorpo('<div data-mapa="x"></div>'), /o mapa deve aparecer uma vez/);
+reprova('mapa carregado sem clique', 'dist/index.html', noCorpo('<iframe src="https://www.google.com/maps/embed?pb=x" title="Mapa do escritório" loading="lazy"></iframe>'), /quadro no HTML/);
+reprova('mapa de outro endereço', 'dist/index.html', h => h.replace('data-mapa="https://www.google.com/', 'data-mapa="https://exemplo.invalid/'), /mapa diferente do configurado/);
+reprova('mapa sem o aviso', 'dist/index.html', h => h.replace(' e pode usar cookies.', '.'), /o aviso deve vir antes do botão/);
+reprova('botão do mapa visível antes de site.js', 'dist/index.html', h => h.replace('<button type="button" hidden aria-describedby="mapa-aviso"', '<button type="button" aria-describedby="mapa-aviso"'), /deve começar oculto/);
 reprova('endereço escrito de outra forma', 'dist/usucapiao.html', noCorpo('<p>Avenida Prudente de Moraes</p>'), /endereço escrito de outra forma/);
 reprova('nota nos dados estruturados', 'dist/index.html', h => h.replace('"geo":', '"aggregateRating": {"ratingValue": 5}, "geo":'), /nota ou depoimento/);
 for (const [campo, valor, msg] of [['latitude', 23.28, /fora do Brasil/], ['googlePlaceId', 'abc', /googlePlaceId/], ['mapaIncorporado', 'https://exemplo.invalid/', /Incorporar um mapa/], ['horario', { abre: '18:00', fecha: '09:00', texto: '18h00 09h00' }, /"horario"/]])
